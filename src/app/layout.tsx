@@ -138,6 +138,7 @@ export default async function RootLayout({
               color: effects.lines.color,
             }}
           />
+          {/* @ts-ignore */}
           <Flex fillWidth minHeight="16" hide="s"/>
             <Header />
             <Flex

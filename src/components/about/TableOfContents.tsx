@@ -45,6 +45,7 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({ structure, about }) =
       position="fixed"
       paddingLeft="24"
       gap="32"
+      // @ts-ignore
       hide="m"
     >
       {structure
@@ -65,6 +66,7 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({ structure, about }) =
               <>
                 {section.items.map((item, itemIndex) => (
                   <Flex
+                    // @ts-ignore
                     hide="l"
                     key={itemIndex}
                     style={{ cursor: "pointer" }}

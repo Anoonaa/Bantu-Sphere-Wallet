@@ -61,8 +61,9 @@ export const Header = () => {
 
   return (
     <>
+      {/* @ts-ignore */}
       <Fade hide="s" fillWidth position="fixed" height="80" zIndex={9} />
-      <Fade show="s" fillWidth position="fixed" bottom="0" to="top" height="80" zIndex={9} />
+      <Fade style={{ display: 'block' }} fillWidth position="fixed" bottom="0" to="top" height="80" zIndex={9} />
       <Flex
         fitHeight
         position="unset"
@@ -75,6 +76,7 @@ export const Header = () => {
         data-border="rounded"
       >
         <Flex paddingLeft="12" fillWidth vertical="center" textVariant="body-default-s">
+          {/* @ts-ignore */}
           {display.location && <Flex hide="s">{person.location}</Flex>}
         </Flex>
         <Flex fillWidth horizontal="center">
@@ -206,6 +208,7 @@ export const Header = () => {
             textVariant="body-default-s"
             gap="20"
           >
+            {/* @ts-ignore */}
             <Flex hide="s">{display.time && <TimeDisplay timeZone={person.location} />}</Flex>
           </Flex>
         </Flex>

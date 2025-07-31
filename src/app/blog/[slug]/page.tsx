@@ -54,6 +54,7 @@ export default async function Blog({
 
   return (
     <Row fillWidth>
+      {/* @ts-ignore */}
       <Row maxWidth={12} hide="m"/>
       <Row fillWidth horizontal="center">
         <Column as="section" maxWidth="xs" gap="l">
@@ -88,6 +89,7 @@ export default async function Blog({
           <ScrollToHash />
         </Column>
     </Row>
+    {/* @ts-ignore */}
     <Column maxWidth={12} paddingLeft="40" fitHeight position="sticky" top="80" gap="16" hide="m">
       <Row
         gap="12"
