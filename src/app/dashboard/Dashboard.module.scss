@@ -1,0 +1,38 @@
+.transaction-row:hover {
+  background-color: var(--neutral-alpha-weak);
+  border-radius: var(--radius-s);
+  padding: 0.5rem;
+  margin: -0.5rem;
+}
+
+.quick-action-button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-m);
+}
+
+.balance-card {
+  transition: all 0.3s ease;
+}
+
+.balance-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-l);
+}
+
+.financial-widget {
+  transition: all 0.2s ease;
+}
+
+.financial-widget:hover {
+  background-color: var(--accent-alpha-weak);
+}
+
+@keyframes balanceGrow {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+.balance-amount {
+  animation: balanceGrow 2s ease-in-out infinite;
+}

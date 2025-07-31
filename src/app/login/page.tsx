@@ -1,4 +1,4 @@
-import { Flex, Heading, Text, Column } from "@once-ui-system/core";
+import { Flex, Heading, Text, Column, Button } from "@once-ui-system/core";
 import { LoginForm } from "@/components";
 
 export default function Login() {
@@ -16,6 +16,16 @@ export default function Login() {
         
         <Flex horizontal="center">
           <LoginForm />
+        </Flex>
+
+        {/* Signup Link */}
+        <Flex direction="column" gap="m" horizontal="center">
+          <Text variant="body-default-s" color="neutral-medium" align="center">
+            Don't have an account yet?
+          </Text>
+          <Button href="/signup" variant="secondary" size="m">
+            Create Your Account with Subscription
+          </Button>
         </Flex>
 
         {/* Feature highlights */}

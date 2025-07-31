@@ -54,16 +54,16 @@ const home = {
   label: "Home",
   title: `Bantu-Sphere Wallet - Your Money, Simplified`,
   description: `Securely manage your funds, send and receive payments, and track your financial journey`,
-  headline: <>Your Money, Simplified. Welcome to Bantu-Sphere.</>,
+  headline: <>Your Money, Simplified.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Welcome to Bantu-Sphere.</>,
   featured: {
-    display: true,
-    title: <>Current Balance: <strong className="ml-4">ZWL 0.00</strong></>,
+    display: false, // Hide the current balance
+    title: <></>,
     href: "/dashboard",
   },
   subline: (
     <>
-      Securely manage your funds, send and receive payments, and track your financial journey with Bantu-Sphere.
-      <br /> Your trusted digital wallet solution.
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Securely manage your funds, send and receive payments, and track your financial journey with Bantu-Sphere.
+      <br /> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Your trusted digital wallet solution.
     </>
   ),
 };

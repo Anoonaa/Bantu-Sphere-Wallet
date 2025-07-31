@@ -64,32 +64,35 @@ export const Header = () => {
       {/* @ts-ignore */}
       <Fade hide="s" fillWidth position="fixed" height="80" zIndex={9} />
       <Fade style={{ display: 'block' }} fillWidth position="fixed" bottom="0" to="top" height="80" zIndex={9} />
-      <Flex
-        fitHeight
-        position="unset"
-        className={styles.position}
-        as="header"
-        zIndex={9}
-        fillWidth
-        padding="8"
-        horizontal="center"
-        data-border="rounded"
-      >
-        <Flex paddingLeft="12" fillWidth vertical="center" textVariant="body-default-s">
-          {/* @ts-ignore */}
-          {display.location && <Flex hide="s">{person.location}</Flex>}
-        </Flex>
-        <Flex fillWidth horizontal="center">
-          <Flex
-            background="page"
-            border="neutral-alpha-weak"
-            radius="m-4"
-            shadow="l"
-            padding="4"
-            horizontal="center"
-            zIndex={1}
-          >
-            <Flex gap="4" vertical="center" textVariant="body-default-s" suppressHydrationWarning>
+      
+      {/* Only show navigation if user is authenticated */}
+      {isAuthenticated && (
+        <Flex
+          fitHeight
+          position="unset"
+          className={styles.position}
+          as="header"
+          zIndex={9}
+          fillWidth
+          padding="8"
+          horizontal="center"
+          data-border="rounded"
+        >
+          <Flex paddingLeft="12" fillWidth vertical="center" textVariant="body-default-s">
+            {/* @ts-ignore */}
+            {display.location && <Flex hide="s">{person.location}</Flex>}
+          </Flex>
+          <Flex fillWidth horizontal="center">
+            <Flex
+              background="page"
+              border="neutral-alpha-weak"
+              radius="m-4"
+              shadow="l"
+              padding="4"
+              horizontal="center"
+              zIndex={1}
+            >
+              <Flex gap="4" vertical="center" textVariant="body-default-s" suppressHydrationWarning>
               {routes["/"] && (
                 <ToggleButton prefixIcon="home" href="/" selected={pathname === "/"} />
               )}
@@ -213,6 +216,7 @@ export const Header = () => {
           </Flex>
         </Flex>
       </Flex>
+      )}
     </>
   );
 };

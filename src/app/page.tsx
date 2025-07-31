@@ -65,12 +65,21 @@ export default function Home() {
               </Button>
               
               <Button
-                href="/login"
+                href="/signup"
                 variant="primary"
                 size="m"
                 weight="default"
               >
-                Sign In to Wallet
+                Create Account
+              </Button>
+              
+              <Button
+                href="/login"
+                variant="secondary"
+                size="m"
+                weight="default"
+              >
+                Sign In
               </Button>
             </Flex>
           </RevealFx>

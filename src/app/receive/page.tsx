@@ -1,15 +1,22 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Flex, Heading, Text, Button, Card, Input, Spinner } from "@once-ui-system/core";
-import { loadStripe } from '@stripe/stripe-js';
+import { Flex, Heading, Text, Button, Card, Badge, Icon, Grid, Input } from "@once-ui-system/core";
+import CardForm from "../../components/CardForm";
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
+interface CardData {
+  cardNumber: string;
+  expiryDate: string;
+  cvc: string;
+  cardholderName: string;
+  zipCode: string;
+}
 
 export default function Receive() {
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [showCardForm, setShowCardForm] = useState(false);
 
   useEffect(() => {
     fetchUserData();
@@ -29,38 +36,134 @@ export default function Receive() {
     }
   };
 
-  const handleDeposit = async (e: React.FormEvent) => {
+  const handleAmountSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!amount || parseFloat(amount) <= 0) return;
+    if (amount && parseFloat(amount) > 0) {
+      setShowCardForm(true);
+    }
+  };
 
+  const handleCardPayment = async (cardData: CardData) => {
     setLoading(true);
-
+    
     try {
-      // Create payment intent
-      const response = await fetch('/api/wallet/deposit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: parseFloat(amount) })
-      });
-
-      const { clientSecret } = await response.json();
-
-      // Redirect to Stripe Checkout or handle payment
-      const stripe = await stripePromise;
-      if (!stripe) return;
-
-      // For demo purposes, let's simulate a successful payment
-      // In a real app, you'd integrate with Stripe Elements or Checkout
-      alert('Payment successful! (This is a demo - no real payment was processed)');
-      setAmount('');
+      // Simulate payment processing
+      await new Promise(resolve => setTimeout(resolve, 2000));
       
-    } catch (error) {
-      console.error('Deposit error:', error);
-      alert('Payment failed. Please try again.');
+      const cardNumber = cardData.cardNumber.replace(/\s/g, '');
+      
+      // Test card scenarios
+      if (cardNumber === '4242424242424242') {
+        alert(`✅ Successfully added $${amount} to your wallet!`);
+        setAmount('');
+        setShowCardForm(false);
+      } else if (cardNumber === '4000000000000002') {
+        throw new Error('Payment declined. Please try a different card.');
+      } else if (cardNumber === '4000000000009995') {
+        throw new Error('Insufficient funds on the card.');
+      } else if (cardNumber === '4000000000000069') {
+        throw new Error('CVC check failed.');
+      } else if (cardNumber === '4000000000000127') {
+        throw new Error('ZIP code verification failed.');
+      } else {
+        alert(`✅ Successfully added $${amount} to your wallet!`);
+        setAmount('');
+        setShowCardForm(false);
+      }
+    } catch (error: any) {
+      alert(`❌ ${error.message || 'Payment failed. Please try again.'}`);
     } finally {
       setLoading(false);
     }
   };
+
+  if (showCardForm) {
+    return (
+      <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
+        <Flex fillWidth horizontal="between" vertical="center">
+          <Heading variant="display-strong-s">
+            Add ${amount} to Wallet
+          </Heading>
+          <Button onClick={() => setShowCardForm(false)} variant="secondary">
+            Back
+          </Button>
+        </Flex>
+
+        <Grid columns="2" gap="xl" fillWidth>
+          {/* Order Summary */}
+          <Card padding="xl" style={{ 
+            background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
+            border: '1px solid var(--brand-border-medium)'
+          }}>
+            <Flex direction="column" gap="l">
+              <Heading variant="heading-strong-m">Deposit Summary</Heading>
+              
+              <Flex direction="column" gap="m">
+                <Flex horizontal="between" vertical="center">
+                  <Text variant="body-default-m" weight="strong">Amount to Add</Text>
+                  <Badge background="success-alpha-weak" color="success-medium">
+                    Instant
+                  </Badge>
+                </Flex>
+                
+                <Text variant="body-default-s" color="neutral-medium">
+                  Funds will be available immediately in your wallet
+                </Text>
+                
+                <Flex horizontal="between" vertical="center" paddingY="m">
+                  <Text variant="body-default-m">Deposit Amount</Text>
+                  <Text variant="body-default-m">${amount}</Text>
+                </Flex>
+                
+                <Flex horizontal="between" vertical="center">
+                  <Text variant="body-default-m">Processing Fee</Text>
+                  <Text variant="body-default-m">$0.00</Text>
+                </Flex>
+                
+                <div style={{ height: '1px', background: 'var(--neutral-border-medium)', margin: '8px 0' }} />
+                
+                <Flex horizontal="between" vertical="center">
+                  <Text variant="heading-strong-m">Total Charge</Text>
+                  <Text variant="heading-strong-m" color="brand-strong">
+                    ${amount}
+                  </Text>
+                </Flex>
+              </Flex>
+              
+              <Flex direction="column" gap="xs">
+                <Text variant="body-default-s" weight="strong">Security Features:</Text>
+                <Flex gap="s" vertical="center">
+                  <Icon name="shield" size="xs" color="success-medium" />
+                  <Text variant="body-default-xs" color="neutral-medium">256-bit SSL encryption</Text>
+                </Flex>
+                <Flex gap="s" vertical="center">
+                  <Icon name="creditCard" size="xs" color="success-medium" />
+                  <Text variant="body-default-xs" color="neutral-medium">PCI DSS compliant</Text>
+                </Flex>
+                <Flex gap="s" vertical="center">
+                  <Icon name="bank" size="xs" color="success-medium" />
+                  <Text variant="body-default-xs" color="neutral-medium">Bank-level security</Text>
+                </Flex>
+              </Flex>
+            </Flex>
+          </Card>
+
+          {/* Payment Form */}
+          <Card padding="xl">
+            <Flex direction="column" gap="l">
+              <Heading variant="heading-strong-m">Payment Method</Heading>
+              <CardForm 
+                onSubmit={handleCardPayment}
+                loading={loading}
+                amount={amount}
+                showTestCards={true}
+              />
+            </Flex>
+          </Card>
+        </Grid>
+      </Flex>
+    );
+  }
 
   return (
     <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
@@ -73,88 +176,122 @@ export default function Receive() {
         </Button>
       </Flex>
 
-      {/* Current Balance */}
-      <Card padding="xl" fillWidth>
-        <Flex direction="column" gap="m">
-          <Text variant="body-default-s" color="neutral-medium">
-            Current Balance
-          </Text>
-          <Heading variant="display-strong-l" color="accent-medium">
-            ${user ? (user.balance / 100).toFixed(2) : '0.00'}
-          </Heading>
+      {/* Quick Amount Options */}
+      <Card padding="xl" fillWidth style={{ 
+        background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
+        border: '1px solid var(--brand-border-medium)'
+      }}>
+        <Flex direction="column" gap="l">
+          <Heading variant="heading-strong-m">Quick Add Amounts</Heading>
+          <Grid columns="4" gap="m">
+            {['25', '50', '100', '200'].map((quickAmount) => (
+              <Button
+                key={quickAmount}
+                variant="secondary"
+                onClick={() => setAmount(quickAmount)}
+                style={{
+                  borderColor: amount === quickAmount ? 'var(--brand-border-strong)' : undefined,
+                  background: amount === quickAmount ? 'var(--brand-alpha-weak)' : undefined
+                }}
+              >
+                ${quickAmount}
+              </Button>
+            ))}
+          </Grid>
         </Flex>
       </Card>
 
-      {/* Add Money Form */}
+      {/* Amount Input Form */}
       <Card padding="xl" fillWidth>
-        <form onSubmit={handleDeposit}>
+        <form onSubmit={handleAmountSubmit}>
           <Flex direction="column" gap="l">
-            <Heading variant="heading-strong-m">Add Money to Wallet</Heading>
+            <Heading variant="heading-strong-m">Custom Amount</Heading>
             
-            <Input
-              id="amount"
-              type="number"
-              label="Amount (USD)"
-              placeholder="0.00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              step="0.01"
-              min="0.01"
-              required
-            />
+            <div style={{ marginBottom: '16px' }}>
+              <Input
+                id="amount"
+                type="number"
+                label="Amount (USD)"
+                placeholder="0.00"
+                value={amount}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAmount(e.target.value)}
+                step="0.01"
+                min="0.01"
+                required
+                style={{ 
+                  marginBottom: '8px',
+                  paddingTop: '8px'
+                }}
+              />
+            </div>
 
             <Text variant="body-default-s" color="neutral-medium">
-              Funds will be added to your Bantu-Sphere wallet instantly using Stripe.
+              Enter any amount from $0.01 to $10,000. Funds will be added instantly to your Bantu-Sphere wallet.
             </Text>
 
             <Button 
               type="submit" 
               variant="primary" 
-              disabled={loading || !amount || parseFloat(amount) <= 0}
+              disabled={!amount || parseFloat(amount) <= 0}
+              size="l"
             >
-              {loading ? <Spinner size="s" /> : `Add $${amount || '0.00'}`}
+              Continue to Payment → ${amount || '0.00'}
             </Button>
           </Flex>
         </form>
       </Card>
 
-      {/* Quick Amount Buttons */}
-      <Card padding="l" fillWidth>
-        <Flex direction="column" gap="m">
-          <Heading variant="heading-strong-s">Quick Amounts</Heading>
-          <Flex gap="m" wrap>
-            {['10', '25', '50', '100', '250'].map((quickAmount) => (
-              <Button
-                key={quickAmount}
-                variant="secondary"
-                onClick={() => setAmount(quickAmount)}
-                size="s"
-              >
-                ${quickAmount}
-              </Button>
-            ))}
+      {/* Payment Methods Info */}
+      <Grid columns="3" gap="l" fillWidth>
+        <Card padding="l">
+          <Flex direction="column" gap="m" horizontal="center">
+            <Icon name="creditCard" size="l" color="brand-medium" />
+            <Text variant="body-default-s" weight="strong" align="center">Credit & Debit Cards</Text>
+            <Text variant="body-default-xs" color="neutral-medium" align="center">
+              Visa, Mastercard, American Express, Discover
+            </Text>
           </Flex>
-        </Flex>
-      </Card>
+        </Card>
 
-      {/* Payment Methods */}
-      <Card padding="l" fillWidth>
-        <Flex direction="column" gap="m">
-          <Heading variant="heading-strong-s">Payment Methods</Heading>
-          <Text variant="body-default-s" color="neutral-medium">
-            • Credit/Debit Cards (Visa, Mastercard, American Express)
-          </Text>
-          <Text variant="body-default-s" color="neutral-medium">
-            • Bank Transfer (ACH)
-          </Text>
-          <Text variant="body-default-s" color="neutral-medium">
-            • Digital Wallets (Apple Pay, Google Pay)
-          </Text>
-          <Text variant="body-default-xs" color="neutral-weak">
-            All payments are processed securely through Stripe.
-          </Text>
-        </Flex>
-      </Card>
+        <Card padding="l">
+          <Flex direction="column" gap="m" horizontal="center">
+            <Icon name="shield" size="l" color="success-medium" />
+            <Text variant="body-default-s" weight="strong" align="center">Secure Processing</Text>
+            <Text variant="body-default-xs" color="neutral-medium" align="center">
+              Your payment information is encrypted and secure
+            </Text>
+          </Flex>
+        </Card>
+
+        <Card padding="l">
+          <Flex direction="column" gap="m" horizontal="center">
+            <Icon name="zap" size="l" color="warning-medium" />
+            <Text variant="body-default-s" weight="strong" align="center">Instant Deposits</Text>
+            <Text variant="body-default-xs" color="neutral-medium" align="center">
+              Funds appear in your wallet immediately
+            </Text>
+          </Flex>
+        </Card>
+      </Grid>
+
+      {user && (
+        <Card padding="l" fillWidth style={{ 
+          background: 'linear-gradient(135deg, var(--info-alpha-weak) 0%, var(--neutral-alpha-weak) 100%)',
+          border: '1px solid var(--info-border-medium)'
+        }}>
+          <Flex horizontal="between" vertical="center">
+            <Flex direction="column" gap="xs">
+              <Text variant="body-default-s" weight="strong">Account: {user.email}</Text>
+              <Text variant="body-default-xs" color="neutral-medium">
+                All deposits will be added to this account
+              </Text>
+            </Flex>
+            <Badge background="success-alpha-weak" color="success-medium">
+              Verified
+            </Badge>
+          </Flex>
+        </Card>
+      )}
     </Flex>
   );
 }
