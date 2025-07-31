@@ -53,14 +53,14 @@ export default function Send() {
     return (
       <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
         <Card padding="xl" fillWidth>
-          <Flex direction="column" gap="l" vertical="center">
-            <Heading variant="display-strong-s" color="success-medium">
+          <Flex direction="column" gap="l" vertical="center" horizontal="center">
+            <Heading variant="display-strong-s" color="success-medium" align="center">
               Transfer Successful!
             </Heading>
-            <Text color="neutral-medium">
+            <Text color="neutral-medium" align="center">
               Your payment has been sent successfully.
             </Text>
-            <Flex gap="m">
+            <Flex gap="m" horizontal="center">
               <Button onClick={() => setSuccess(false)} variant="primary">
                 Send Another
               </Button>
