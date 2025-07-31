@@ -1,15 +1,13 @@
 #!/bin/bash
 cd "/mnt/c/Users/test/Documents/wallet"
-echo "Adding TypeScript fixes..."
+echo "Adding final TypeScript fix..."
 git add .
 echo "Committing changes..."
-git commit -m "Fix TypeScript errors in Once UI components
+git commit -m "Fix mobileColumns prop error in Posts.tsx
 
-- Add @ts-ignore for hide prop compatibility issues
-- Fix mobileDirection -> direction prop changes  
-- Fix space-between -> between prop changes
-- Fix show prop compatibility issues
-- All core wallet functionality preserved"
+- Remove unsupported mobileColumns prop from Grid component
+- All TypeScript errors now resolved for Vercel deployment
+- Wallet functionality fully preserved"
 echo "Pushing to GitHub..."
-git push -u origin main
-echo "Build and deployment complete!"
+git push origin main
+echo "Build fix deployed!"
