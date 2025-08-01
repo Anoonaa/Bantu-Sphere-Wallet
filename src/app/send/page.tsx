@@ -2,14 +2,8 @@
 
 import { useState } from "react";
 import { Flex, Heading, Text, Button, Card, Input, Spinner, Grid, Icon, Badge } from "@once-ui-system/core";
-
-interface BankAccount {
-  id: string;
-  bankName: string;
-  accountNumber: string;
-  accountType: string;
-  isDefault: boolean;
-}
+import CardForm from "../../components/CardForm";
+import { CardData, BankAccount } from "../../types";
 
 const savedBankAccounts: BankAccount[] = [
   {
@@ -30,6 +24,7 @@ const savedBankAccounts: BankAccount[] = [
 
 export default function Send() {
   const [currentStep, setCurrentStep] = useState(1);
+  const [paymentMethod, setPaymentMethod] = useState('bank'); // 'bank' or 'card'
   const [formData, setFormData] = useState({
     recipientEmail: '',
     amount: '',
@@ -74,6 +69,39 @@ export default function Send() {
       manualEntry: !prev.manualEntry, 
       selectedBank: '' 
     }));
+  };
+
+  const handleCardPayment = async (cardData: CardData) => {
+    setLoading(true);
+    setError('');
+
+    try {
+      // Simulate payment processing
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      const cardNumber = cardData.cardNumber.replace(/\s/g, '');
+      
+      // Test card scenarios
+      if (cardNumber === '4242424242424242') {
+        setSuccess(true);
+        setFormData({ recipientEmail: '', amount: '', description: '' });
+        setCurrentStep(1);
+        alert(`✅ Successfully sent $${formData.amount} to ${formData.recipientEmail}!`);
+      } else if (cardNumber === '4000000000000002') {
+        throw new Error('Payment declined. Please try a different card.');
+      } else if (cardNumber === '4000000000009995') {
+        throw new Error('Insufficient funds on the card.');
+      } else {
+        setSuccess(true);
+        setFormData({ recipientEmail: '', amount: '', description: '' });
+        setCurrentStep(1);
+        alert(`✅ Successfully sent $${formData.amount} to ${formData.recipientEmail}!`);
+      }
+    } catch (error: any) {
+      setError(error.message || 'Payment failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
@@ -131,12 +159,32 @@ export default function Send() {
       <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
         <Flex fillWidth horizontal="between" vertical="center">
           <Heading variant="display-strong-s">
-            Select Bank Account
+            Choose Payment Method
           </Heading>
           <Button onClick={() => setCurrentStep(1)} variant="secondary">
             Back
           </Button>
         </Flex>
+
+        {/* Payment Method Selection */}
+        <Card padding="l" fillWidth>
+          <Flex gap="m" horizontal="center">
+            <Button 
+              variant={paymentMethod === 'bank' ? "primary" : "secondary"}
+              onClick={() => setPaymentMethod('bank')}
+            >
+              <Icon name="bank" size="s" />
+              Bank Transfer
+            </Button>
+            <Button 
+              variant={paymentMethod === 'card' ? "primary" : "secondary"}
+              onClick={() => setPaymentMethod('card')}
+            >
+              <Icon name="creditCard" size="s" />
+              Debit Card
+            </Button>
+          </Flex>
+        </Card>
 
         <Grid columns="2" gap="xl" fillWidth>
           {/* Transfer Summary */}
@@ -182,67 +230,67 @@ export default function Send() {
             </Flex>
           </Card>
 
-          {/* Bank Selection */}
+          {/* Payment Method Forms */}
           <Card padding="xl">
-            <form onSubmit={handleFinalSubmit}>
-              <Flex direction="column" gap="l">
-                <Heading variant="heading-strong-m">Choose Funding Source</Heading>
-                
-                {/* Saved Bank Accounts */}
-                <Flex direction="column" gap="m">
-                  <Text variant="body-default-s" weight="strong">Saved Bank Accounts</Text>
-                  {savedBankAccounts.map((bank) => (
-                    <Card 
-                      key={bank.id}
-                      padding="m"
-                      style={{
-                        border: bankData.selectedBank === bank.id ? '2px solid var(--brand-border-strong)' : '1px solid var(--neutral-border-weak)',
-                        cursor: 'pointer'
-                      }}
-                      onClick={() => handleBankSelection(bank.id)}
-                    >
-                      <Flex horizontal="between" vertical="center">
-                        <Flex direction="column" gap="xs">
-                          <Flex gap="s" vertical="center">
-                            <Text variant="body-default-s" weight="strong">{bank.bankName}</Text>
-                            {bank.isDefault && (
-                              <Badge background="brand-alpha-weak" color="brand-medium">
-                                Default
-                              </Badge>
-                            )}
-                          </Flex>
-                          <Text variant="body-default-xs" color="neutral-medium">
-                            {bank.accountType} {bank.accountNumber}
-                          </Text>
-                        </Flex>
-                        <Icon 
-                          name={bankData.selectedBank === bank.id ? "check" : "radio"} 
-                          size="s" 
-                          color={bankData.selectedBank === bank.id ? "brand-medium" : "neutral-medium"} 
-                        />
-                      </Flex>
-                    </Card>
-                  ))}
-                </Flex>
-
-                {/* Manual Entry Toggle */}
-                <Button 
-                  type="button"
-                  onClick={toggleManualEntry}
-                  variant="secondary"
-                  style={{
-                    border: bankData.manualEntry ? '2px solid var(--brand-border-strong)' : undefined
-                  }}
-                >
-                  {bankData.manualEntry ? '✓ ' : '+ '}Add New Bank Account
-                </Button>
-
-                {/* Manual Bank Entry */}
-                {bankData.manualEntry && (
+            {paymentMethod === 'bank' ? (
+              <form onSubmit={handleFinalSubmit}>
+                <Flex direction="column" gap="l">
+                  <Heading variant="heading-strong-m">Choose Funding Source</Heading>
+                  
+                  {/* Saved Bank Accounts */}
                   <Flex direction="column" gap="m">
-                    <Text variant="body-default-s" weight="strong">Bank Account Details</Text>
-                    
-                    <div style={{ marginBottom: '16px' }}>
+                    <Text variant="body-default-s" weight="strong">Saved Bank Accounts</Text>
+                    {savedBankAccounts.map((bank) => (
+                      <Card 
+                        key={bank.id}
+                        padding="m"
+                        style={{
+                          border: bankData.selectedBank === bank.id ? '2px solid var(--brand-border-strong)' : '1px solid var(--neutral-border-weak)',
+                          cursor: 'pointer'
+                        }}
+                        onClick={() => handleBankSelection(bank.id)}
+                      >
+                        <Flex horizontal="between" vertical="center">
+                          <Flex direction="column" gap="xs">
+                            <Flex gap="s" vertical="center">
+                              <Text variant="body-default-s" weight="strong">{bank.bankName}</Text>
+                              {bank.isDefault && (
+                                <Badge background="brand-alpha-weak" color="brand-medium">
+                                  Default
+                                </Badge>
+                              )}
+                            </Flex>
+                            <Text variant="body-default-xs" color="neutral-medium">
+                              {bank.accountType} {bank.accountNumber}
+                            </Text>
+                          </Flex>
+                          <Icon 
+                            name={bankData.selectedBank === bank.id ? "check" : "radio"} 
+                            size="s" 
+                            color={bankData.selectedBank === bank.id ? "brand-medium" : "neutral-medium"} 
+                          />
+                        </Flex>
+                      </Card>
+                    ))}
+                  </Flex>
+
+                  {/* Manual Entry Toggle */}
+                  <Button 
+                    type="button"
+                    onClick={toggleManualEntry}
+                    variant="secondary"
+                    style={{
+                      border: bankData.manualEntry ? '2px solid var(--brand-border-strong)' : undefined
+                    }}
+                  >
+                    {bankData.manualEntry ? '✓ ' : '+ '}Add New Bank Account
+                  </Button>
+
+                  {/* Manual Bank Entry */}
+                  {bankData.manualEntry && (
+                    <Flex direction="column" gap="m">
+                      <Text variant="body-default-s" weight="strong">Bank Account Details</Text>
+                      
                       <Input
                         id="bankName"
                         name="bankName"
@@ -252,14 +300,8 @@ export default function Send() {
                         value={bankData.bankName}
                         onChange={handleBankInputChange}
                         required={bankData.manualEntry}
-                        style={{ 
-                          marginBottom: '8px',
-                          paddingTop: '8px'
-                        }}
                       />
-                    </div>
 
-                    <div style={{ marginBottom: '16px' }}>
                       <Input
                         id="accountHolderName"
                         name="accountHolderName"
@@ -269,15 +311,9 @@ export default function Send() {
                         value={bankData.accountHolderName}
                         onChange={handleBankInputChange}
                         required={bankData.manualEntry}
-                        style={{ 
-                          marginBottom: '8px',
-                          paddingTop: '8px'
-                        }}
                       />
-                    </div>
 
-                    <Grid columns="2" gap="m">
-                      <div style={{ marginBottom: '16px' }}>
+                      <Grid columns="2" gap="m">
                         <Input
                           id="routingNumber"
                           name="routingNumber"
@@ -287,14 +323,8 @@ export default function Send() {
                           value={bankData.routingNumber}
                           onChange={handleBankInputChange}
                           required={bankData.manualEntry}
-                          style={{ 
-                            marginBottom: '8px',
-                            paddingTop: '8px'
-                          }}
                         />
-                      </div>
 
-                      <div style={{ marginBottom: '16px' }}>
                         <Input
                           id="accountNumber"
                           name="accountNumber"
@@ -304,32 +334,53 @@ export default function Send() {
                           value={bankData.accountNumber}
                           onChange={handleBankInputChange}
                           required={bankData.manualEntry}
-                          style={{ 
-                            marginBottom: '8px',
-                            paddingTop: '8px'
-                          }}
                         />
-                      </div>
-                    </Grid>
-                  </Flex>
-                )}
+                      </Grid>
+                    </Flex>
+                  )}
 
+                  {error && (
+                    <Text variant="body-default-s" color="danger-medium">
+                      {error}
+                    </Text>
+                  )}
+
+                  <Button 
+                    type="submit" 
+                    variant="primary" 
+                    disabled={loading || (!bankData.selectedBank && !bankData.manualEntry)}
+                    size="l"
+                  >
+                    {loading ? (
+                      <Flex gap="s" vertical="center">
+                        <Spinner size="s" />
+                        Processing...
+                      </Flex>
+                    ) : (
+                      `Send $${formData.amount}`
+                    )}
+                  </Button>
+                </Flex>
+              </form>
+            ) : (
+              <Flex direction="column" gap="l">
+                <Heading variant="heading-strong-m">Debit Card Payment</Heading>
+                <Text variant="body-default-s" color="neutral-medium">
+                  Pay instantly using your debit card. Funds will be sent immediately.
+                </Text>
                 {error && (
-                  <Text color="danger-medium">
+                  <Text variant="body-default-s" color="danger-medium">
                     {error}
                   </Text>
                 )}
-
-                <Button 
-                  type="submit" 
-                  variant="primary" 
-                  disabled={loading || (!bankData.selectedBank && !bankData.manualEntry)}
-                  size="l"
-                >
-                  {loading ? <Spinner size="s" /> : `Send $${formData.amount}`}
-                </Button>
+                <CardForm 
+                  onSubmit={handleCardPayment}
+                  loading={loading}
+                  amount={formData.amount}
+                  showTestCards={true}
+                />
               </Flex>
-            </form>
+            )}
           </Card>
         </Grid>
       </Flex>

@@ -10,20 +10,13 @@ import {
   Icon,
   Badge
 } from "@once-ui-system/core";
+import { CardData } from "../types";
 
 interface CardFormProps {
   onSubmit: (cardData: CardData) => Promise<void>;
   loading?: boolean;
   amount?: string;
   showTestCards?: boolean;
-}
-
-interface CardData {
-  cardNumber: string;
-  expiryDate: string;
-  cvc: string;
-  cardholderName: string;
-  zipCode: string;
 }
 
 interface CardType {

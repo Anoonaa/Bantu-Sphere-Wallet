@@ -207,23 +207,17 @@ export default function Receive() {
           <Flex direction="column" gap="l">
             <Heading variant="heading-strong-m">Custom Amount</Heading>
             
-            <div style={{ marginBottom: '16px' }}>
-              <Input
-                id="amount"
-                type="number"
-                label="Amount (USD)"
-                placeholder="0.00"
-                value={amount}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAmount(e.target.value)}
-                step="0.01"
-                min="0.01"
-                required
-                style={{ 
-                  marginBottom: '8px',
-                  paddingTop: '8px'
-                }}
-              />
-            </div>
+            <Input
+              id="amount"
+              type="number"
+              label="Amount (USD)"
+              placeholder="0.00"
+              value={amount}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAmount(e.target.value)}
+              step="0.01"
+              min="0.01"
+              required
+            />
 
             <Text variant="body-default-s" color="neutral-medium">
               Enter any amount from $0.01 to $10,000. Funds will be added instantly to your Bantu-Sphere wallet.

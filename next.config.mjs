@@ -22,6 +22,8 @@ const nextConfig = {
   experimental: {
     forceSwcTransforms: true,
   },
+  output: 'standalone',
+  poweredByHeader: false,
 };
 
 export default withMDX(nextConfig);
