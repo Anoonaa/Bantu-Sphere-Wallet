@@ -196,8 +196,8 @@ export default function Send() {
               <Heading variant="heading-strong-m">Transfer Summary</Heading>
               
               <Flex direction="column" gap="m">
-                <Flex horizontal="between" vertical="center">
-                  <Text variant="body-default-m" weight="strong">Recipient</Text>
+                <Flex horizontal="between" vertical="center" gap="m">
+                  <Text variant="body-default-m" weight="strong">Recipient:</Text>
                   <Text variant="body-default-m">{formData.recipientEmail}</Text>
                 </Flex>
                 
@@ -288,53 +288,77 @@ export default function Send() {
 
                   {/* Manual Bank Entry */}
                   {bankData.manualEntry && (
-                    <Flex direction="column" gap="m">
-                      <Text variant="body-default-s" weight="strong">Bank Account Details</Text>
+                    <Flex direction="column" gap="m" horizontal="center">
+                      <Text variant="body-default-s" weight="strong" align="center">Bank Account Details</Text>
                       
-                      <Input
-                        id="bankName"
-                        name="bankName"
-                        type="text"
-                        label="Bank Name"
-                        placeholder="Chase Bank"
-                        value={bankData.bankName}
-                        onChange={handleBankInputChange}
-                        required={bankData.manualEntry}
-                      />
+                      {/* Bank Name Field */}
+                      <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+                        <Text variant="body-default-s" weight="strong" align="center">
+                          Bank Name
+                        </Text>
+                        <Input
+                          id="bankName"
+                          name="bankName"
+                          type="text"
+                          placeholder="Chase Bank"
+                          value={bankData.bankName}
+                          onChange={handleBankInputChange}
+                          required={bankData.manualEntry}
+                          style={{ textAlign: 'center' }}
+                        />
+                      </Flex>
 
-                      <Input
-                        id="accountHolderName"
-                        name="accountHolderName"
-                        type="text"
-                        label="Account Holder Name"
-                        placeholder="John Doe"
-                        value={bankData.accountHolderName}
-                        onChange={handleBankInputChange}
-                        required={bankData.manualEntry}
-                      />
+                      {/* Account Holder Name Field */}
+                      <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+                        <Text variant="body-default-s" weight="strong" align="center">
+                          Account Holder Name
+                        </Text>
+                        <Input
+                          id="accountHolderName"
+                          name="accountHolderName"
+                          type="text"
+                          placeholder="John Doe"
+                          value={bankData.accountHolderName}
+                          onChange={handleBankInputChange}
+                          required={bankData.manualEntry}
+                          style={{ textAlign: 'center' }}
+                        />
+                      </Flex>
 
                       <Grid columns="2" gap="m">
-                        <Input
-                          id="routingNumber"
-                          name="routingNumber"
-                          type="text"
-                          label="Routing Number"
-                          placeholder="123456789"
-                          value={bankData.routingNumber}
-                          onChange={handleBankInputChange}
-                          required={bankData.manualEntry}
-                        />
+                        {/* Routing Number Field */}
+                        <Flex direction="column" gap="s">
+                          <Text variant="body-default-s" weight="strong" align="center">
+                            Routing Number
+                          </Text>
+                          <Input
+                            id="routingNumber"
+                            name="routingNumber"
+                            type="text"
+                            placeholder="123456789"
+                            value={bankData.routingNumber}
+                            onChange={handleBankInputChange}
+                            required={bankData.manualEntry}
+                            style={{ textAlign: 'center' }}
+                          />
+                        </Flex>
 
-                        <Input
-                          id="accountNumber"
-                          name="accountNumber"
-                          type="text"
-                          label="Account Number"
-                          placeholder="1234567890"
-                          value={bankData.accountNumber}
-                          onChange={handleBankInputChange}
-                          required={bankData.manualEntry}
-                        />
+                        {/* Account Number Field */}
+                        <Flex direction="column" gap="s">
+                          <Text variant="body-default-s" weight="strong" align="center">
+                            Account Number
+                          </Text>
+                          <Input
+                            id="accountNumber"
+                            name="accountNumber"
+                            type="text"
+                            placeholder="1234567890"
+                            value={bankData.accountNumber}
+                            onChange={handleBankInputChange}
+                            required={bankData.manualEntry}
+                            style={{ textAlign: 'center' }}
+                          />
+                        </Flex>
                       </Grid>
                     </Flex>
                   )}
@@ -399,61 +423,61 @@ export default function Send() {
         </Button>
       </Flex>
 
-      <Card padding="xl" fillWidth style={{ margin: '0 auto', maxWidth: '600px' }}>
+      <Card padding="xl" fillWidth style={{ margin: '0 auto', maxWidth: '500px' }}>
         <form onSubmit={handleRecipientSubmit}>
-          <Flex direction="column" gap="l">
-            <Heading variant="heading-strong-m">Transfer Details</Heading>
+          <Flex direction="column" gap="l" horizontal="center">
+            <Heading variant="heading-strong-m" align="center">Transfer Details</Heading>
             
-            <div style={{ marginBottom: '16px' }}>
+            {/* Recipient Email Field with Custom Header */}
+            <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+              <Text variant="body-default-s" weight="strong" align="center">
+                Recipient Email
+              </Text>
               <Input
                 id="recipientEmail"
                 name="recipientEmail"
                 type="email"
-                label="Recipient Email"
                 placeholder="Enter recipient's email address"
                 value={formData.recipientEmail}
                 onChange={handleInputChange}
                 required
-                style={{ 
-                  marginBottom: '8px',
-                  paddingTop: '8px'
-                }}
+                style={{ textAlign: 'center' }}
               />
-            </div>
+            </Flex>
 
-            <div style={{ marginBottom: '16px' }}>
+            {/* Amount Field with Custom Header */}
+            <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+              <Text variant="body-default-s" weight="strong" align="center">
+                Amount (USD)
+              </Text>
               <Input
                 id="amount"
                 name="amount"
                 type="number"
-                label="Amount (USD)"
                 placeholder="0.00"
                 value={formData.amount}
                 onChange={handleInputChange}
                 step="0.01"
                 min="0.01"
                 required
-                style={{ 
-                  marginBottom: '8px',
-                  paddingTop: '8px'
-                }}
+                style={{ textAlign: 'center' }}
               />
-            </div>
+            </Flex>
 
-            <div style={{ marginBottom: '16px' }}>
+            {/* Description Field with Custom Header */}
+            <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+              <Text variant="body-default-s" weight="strong" align="center">
+                Description (Optional)
+              </Text>
               <Input
                 id="description"
                 name="description"
-                label="Description (Optional)"
                 placeholder="What's this payment for?"
                 value={formData.description}
                 onChange={handleInputChange}
-                style={{ 
-                  marginBottom: '8px',
-                  paddingTop: '8px'
-                }}
+                style={{ textAlign: 'center' }}
               />
-            </div>
+            </Flex>
 
             {error && (
               <Text color="danger-medium">

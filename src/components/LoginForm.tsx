@@ -26,7 +26,8 @@ export const LoginForm = () => {
       const data = await response.json();
 
       if (response.ok) {
-        window.location.reload(); // Reload to update auth state
+        // Redirect to dashboard after successful login
+        window.location.href = '/dashboard';
       } else {
         setError(data.message || 'Login failed');
       }
@@ -47,34 +48,46 @@ export const LoginForm = () => {
   };
 
   return (
-    <Card padding="xl" maxWidth={24}>
+    <Card padding="xl" maxWidth={24} className="login-form" style={{ margin: '0 auto' }}>
       <form onSubmit={handleSubmit}>
-        <Flex direction="column" gap="l">
+        <Flex direction="column" gap="l" horizontal="center">
           <Heading variant="heading-strong-l" align="center">
             Sign In to Bantu-Sphere
           </Heading>
           
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            label="Email"
-            placeholder="Enter your email"
-            value={formData.email}
-            onChange={handleInputChange}
-            required
-          />
+          {/* Email Field with Custom Header */}
+          <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+            <Text variant="body-default-s" weight="strong" align="center">
+              Email
+            </Text>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="Enter your email"
+              value={formData.email}
+              onChange={handleInputChange}
+              required
+              style={{ textAlign: 'center' }}
+            />
+          </Flex>
 
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            label="Password"
-            placeholder="Enter your password"
-            value={formData.password}
-            onChange={handleInputChange}
-            required
-          />
+          {/* Password Field with Custom Header */}
+          <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+            <Text variant="body-default-s" weight="strong" align="center">
+              Password
+            </Text>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={handleInputChange}
+              required
+              style={{ textAlign: 'center' }}
+            />
+          </Flex>
 
           {error && (
             <Text color="danger-medium" variant="body-default-s">

@@ -48,6 +48,17 @@ export const Header = () => {
 
   useEffect(() => {
     checkAuthStatus();
+    
+    // Listen for custom auth events
+    const handleAuthChange = () => {
+      checkAuthStatus();
+    };
+    
+    window.addEventListener('auth-change', handleAuthChange);
+    
+    return () => {
+      window.removeEventListener('auth-change', handleAuthChange);
+    };
   }, [pathname]);
 
   const checkAuthStatus = async () => {

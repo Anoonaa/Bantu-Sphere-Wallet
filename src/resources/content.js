@@ -54,7 +54,7 @@ const home = {
   label: "Home",
   title: `Bantu-Sphere Wallet - Your Money, Simplified`,
   description: `Securely manage your funds, send and receive payments, and track your financial journey`,
-  headline: <>Your Money, Simplified. Welcome to Bantu-Sphere.</>,
+  headline: <>Welcome to Bantu-Sphere</>,
   featured: {
     display: false, // Hide the current balance
     title: <></>,
@@ -62,8 +62,7 @@ const home = {
   },
   subline: (
     <>
-      Securely manage your funds, send and receive payments, and track your financial journey with Bantu-Sphere.
-      <br />Your trusted digital wallet solution.
+      Your secure digital wallet for fast, easy payments and transfers
     </>
   ),
 };
