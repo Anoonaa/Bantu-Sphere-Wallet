@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Flex, Heading, Text, Button, Card, Input, Spinner, Grid, Icon, Badge } from "@once-ui-system/core";
 import CardForm from "../../components/CardForm";
 import { CardData, BankAccount } from "../../types";
@@ -42,6 +42,13 @@ export default function Send() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+
+  // Log when confirmation dialog shows/hides
+  useEffect(() => {
+    if (showConfirmation) {
+      console.log("✅ CONFIRMATION DIALOG IS NOW VISIBLE - Dialog state changed to true");
+    }
+  }, [showConfirmation]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -108,10 +115,12 @@ export default function Send() {
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!showConfirmation) {
+      console.log("🚀 SHOWING CONFIRMATION DIALOG - This should appear in browser console");
       setShowConfirmation(true);
       return;
     }
     
+    console.log("💳 PROCESSING PAYMENT - Dialog was confirmed");
     setLoading(true);
     setError('');
 
