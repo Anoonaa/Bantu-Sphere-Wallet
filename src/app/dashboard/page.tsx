@@ -209,15 +209,13 @@ export default function Dashboard() {
           </Flex>
           <Grid columns="3" gap="m" fillWidth>
             <Card 
-              as="a"
-              href="/analytics"
               padding="m" 
               style={{ 
                 border: '1px solid var(--neutral-border-weak)',
                 cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                textDecoration: 'none'
+                transition: 'all 0.2s ease'
               }}
+              onClick={() => window.location.href = '/analytics'}
             >
               <Flex direction="column" gap="xs">
                 <Text variant="body-default-xs" color="neutral-medium">Spending</Text>
@@ -226,15 +224,13 @@ export default function Dashboard() {
               </Flex>
             </Card>
             <Card 
-              as="a"
-              href="/savings"
               padding="m" 
               style={{ 
                 border: '1px solid var(--neutral-border-weak)',
                 cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                textDecoration: 'none'
+                transition: 'all 0.2s ease'
               }}
+              onClick={() => window.location.href = '/savings'}
             >
               <Flex direction="column" gap="xs">
                 <Text variant="body-default-xs" color="neutral-medium">Savings Goals</Text>
@@ -243,15 +239,13 @@ export default function Dashboard() {
               </Flex>
             </Card>
             <Card 
-              as="a"
-              href="/investment"
               padding="m" 
               style={{ 
                 border: '1px solid var(--neutral-border-weak)',
                 cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                textDecoration: 'none'
+                transition: 'all 0.2s ease'
               }}
+              onClick={() => window.location.href = '/investment'}
             >
               <Flex direction="column" gap="xs">
                 <Text variant="body-default-xs" color="neutral-medium">Portfolio</Text>

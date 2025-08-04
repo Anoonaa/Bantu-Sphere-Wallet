@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f093fb;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f5576c;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="150" height="150" rx="75" fill="url(#bg3)"/>
+  <!-- Security Shield Icon -->
+  <g transform="translate(37.5, 37.5)">
+    <!-- Shield shape -->
+    <path d="M37.5 10 L60 25 L60 50 Q60 65 37.5 70 Q15 65 15 50 L15 25 Z" fill="#fff" opacity="0.95"/>
+    <path d="M37.5 15 L55 27 L55 48 Q55 60 37.5 64 Q20 60 20 48 L20 27 Z" fill="#f8f9fa"/>
+    
+    <!-- Checkmark -->
+    <path d="M30 37 L35 42 L45 30" stroke="#f093fb" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <!-- Lock icon at top -->
+    <g transform="translate(33, 20)">
+      <rect x="0" y="4" width="9" height="8" rx="1" fill="#f093fb" opacity="0.8"/>
+      <rect x="2" y="2" width="5" height="4" rx="2.5" fill="none" stroke="#f093fb" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

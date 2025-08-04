@@ -25,6 +25,7 @@ const savedBankAccounts: BankAccount[] = [
 export default function Send() {
   const [currentStep, setCurrentStep] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState('bank'); // 'bank' or 'card'
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const [formData, setFormData] = useState({
     recipientEmail: '',
     amount: '',
@@ -106,6 +107,11 @@ export default function Send() {
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!showConfirmation) {
+      setShowConfirmation(true);
+      return;
+    }
+    
     setLoading(true);
     setError('');
 
@@ -124,6 +130,7 @@ export default function Send() {
         bankName: ''
       });
       setCurrentStep(1);
+      setShowConfirmation(false);
       alert(`✅ Successfully sent $${formData.amount} to ${formData.recipientEmail}!`);
     } catch (err) {
       setError('Network error. Please try again.');
@@ -529,6 +536,155 @@ export default function Send() {
           </Flex>
         </Card>
       </Grid>
+
+      {/* Professional Banking Confirmation Dialog */}
+      {showConfirmation && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.85)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 10000,
+          padding: '20px'
+        }}>
+          <div style={{
+            backgroundColor: 'var(--neutral-0)',
+            border: '1px solid var(--neutral-6)',
+            borderRadius: '16px',
+            padding: '24px',
+            maxWidth: '420px',
+            width: '100%',
+            maxHeight: '85vh',
+            overflowY: 'auto',
+            boxShadow: '0 24px 48px rgba(0, 0, 0, 0.5)',
+            position: 'relative'
+          }}>
+            {/* Header with Warning Icon */}
+            <Flex direction="column" gap="s" style={{ marginBottom: '20px' }}>
+              <Flex direction="row" gap="s" horizontal="center" vertical="center">
+                <Icon name="alertTriangle" size="m" color="warning-medium" />
+                <Heading variant="heading-strong-m" align="center">
+                  Confirm Transfer
+                </Heading>
+              </Flex>
+              <Text variant="body-default-s" color="neutral-medium" align="center">
+                Please review the details before proceeding
+              </Text>
+            </Flex>
+            
+            {/* Transaction Details Card */}
+            <div style={{
+              backgroundColor: 'var(--neutral-1)',
+              border: '1px solid var(--neutral-5)',
+              borderRadius: '12px',
+              padding: '16px',
+              marginBottom: '20px'
+            }}>
+              {/* Amount - Prominent Display */}
+              <Flex direction="column" gap="xs" style={{ marginBottom: '16px' }}>
+                <Text variant="body-default-xs" color="neutral-medium" weight="strong">
+                  TRANSFER AMOUNT
+                </Text>
+                <Text variant="heading-strong-l" color="neutral-high">
+                  ${formData.amount}
+                </Text>
+              </Flex>
+
+              {/* Recipient Details */}
+              <Flex direction="column" gap="s" style={{ marginBottom: '16px' }}>
+                <div style={{ height: '1px', backgroundColor: 'var(--neutral-5)' }} />
+                <Flex direction="row" horizontal="between" vertical="center">
+                  <Text variant="body-default-s" color="neutral-medium" weight="strong">
+                    To
+                  </Text>
+                  <Text variant="body-default-s" color="neutral-high" weight="strong">
+                    {formData.recipientEmail}
+                  </Text>
+                </Flex>
+                
+                {formData.description && (
+                  <Flex direction="row" horizontal="between" vertical="start">
+                    <Text variant="body-default-s" color="neutral-medium" weight="strong">
+                      Note
+                    </Text>
+                    <Text variant="body-default-s" color="neutral-high" style={{ maxWidth: '240px', textAlign: 'right' }}>
+                      {formData.description}
+                    </Text>
+                  </Flex>
+                )}
+              </Flex>
+
+              {/* Source Account */}
+              <div style={{ height: '1px', backgroundColor: 'var(--neutral-5)', marginBottom: '16px' }} />
+              <Flex direction="column" gap="xs">
+                <Text variant="body-default-xs" color="neutral-medium" weight="strong">
+                  FROM ACCOUNT
+                </Text>
+                <Flex direction="row" gap="s" vertical="center">
+                  <Icon name="creditCard" size="s" color="neutral-medium" />
+                  <Flex direction="column" gap="xs">
+                    <Text variant="body-default-s" color="neutral-high" weight="strong">
+                      {bankData.selectedBank || bankData.bankName || 'Manual Entry'}
+                    </Text>
+                    <Text variant="body-default-xs" color="neutral-medium">
+                      {bankData.selectedBank 
+                        ? 'Checking ****1234' 
+                        : `****${bankData.accountNumber?.slice(-4) || '0000'}`}
+                    </Text>
+                  </Flex>
+                </Flex>
+              </Flex>
+            </div>
+
+            {/* Security Notice */}
+            <div style={{
+              backgroundColor: 'var(--warning-1)',
+              border: '1px solid var(--warning-5)',
+              borderRadius: '8px',
+              padding: '12px',
+              marginBottom: '20px'
+            }}>
+              <Flex direction="row" gap="s" vertical="start">
+                <Icon name="shield" size="s" color="warning-medium" style={{ marginTop: '2px' }} />
+                <Flex direction="column" gap="xs">
+                  <Text variant="body-default-xs" color="warning-high" weight="strong">
+                    Security Notice
+                  </Text>
+                  <Text variant="body-default-xs" color="warning-medium">
+                    This transfer cannot be reversed. Verify recipient details before proceeding.
+                  </Text>
+                </Flex>
+              </Flex>
+            </div>
+
+            {/* Action Buttons */}
+            <Flex direction="row" gap="m">
+              <Button
+                onClick={() => setShowConfirmation(false)}
+                size="l"
+                variant="secondary"
+                style={{ flex: 1 }}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleFinalSubmit}
+                size="l"
+                variant="primary"
+                style={{ flex: 1 }}
+                loading={loading}
+              >
+                {loading ? 'Processing...' : 'Confirm & Send'}
+              </Button>
+            </Flex>
+          </div>
+        </div>
+      )}
     </Flex>
   );
 }

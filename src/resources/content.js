@@ -7,7 +7,7 @@ const person = {
     return `${this.firstName} ${this.lastName}`;
   },
   role: "Digital Wallet Platform",
-  avatar: "/images/avatar.jpg",
+  avatar: "/images/avatar-wallet.svg",
   email: "support@bantu-sphere.com",
   location: "Africa/Harare", // Expecting the IANA time zone identifier, e.g., 'Europe/Vienna'
   languages: ["English", "Shona"], // optional: Leave the array empty if you don't want to display languages

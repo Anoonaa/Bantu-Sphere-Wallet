@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150">
+  <defs>
+    <linearGradient id="bgDev" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="150" height="150" rx="75" fill="url(#bgDev)"/>
+  <!-- Developer/Tech Icon -->
+  <g transform="translate(37.5, 37.5)">
+    <!-- Code brackets -->
+    <text x="15" y="45" fill="#fff" font-family="monospace" font-size="32" font-weight="bold">&lt;/&gt;</text>
+    
+    <!-- Wallet integration symbol -->
+    <g transform="translate(40, 25)">
+      <rect x="5" y="10" width="25" height="18" rx="3" fill="#fff" opacity="0.9"/>
+      <rect x="5" y="13" width="25" height="12" rx="1.5" fill="#fff"/>
+      <circle cx="25" cy="19" r="2" fill="#667eea"/>
+    </g>
+    
+    <!-- Connection lines -->
+    <line x1="30" y1="40" x2="45" y2="35" stroke="#fff" stroke-width="2" opacity="0.7"/>
+  </g>
+</svg>
