@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { 
   Flex, 
   Heading, 
@@ -19,21 +19,132 @@ export default function QRPayments() {
   const [showQR, setShowQR] = useState(false);
   const [scanMode, setScanMode] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
+  const [scannedResult, setScannedResult] = useState('');
+  const [isScanning, setIsScanning] = useState(false);
+  const [cameraError, setCameraError] = useState('');
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const scannerRef = useRef<any>(null);
 
-  const generateQRCode = async (text: string) => {
+  // QR Scanner functionality
+  useEffect(() => {
+    if (scanMode && videoRef.current) {
+      startQRScanner();
+    } else {
+      stopQRScanner();
+    }
+
+    return () => {
+      stopQRScanner();
+    };
+  }, [scanMode]);
+
+  const startQRScanner = async () => {
     try {
-      // Simple QR code generation without external library for now
+      setIsScanning(true);
+      setCameraError('');
+
+      // Request camera permission
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment' } 
+      });
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.play();
+
+        // Start scanning for QR codes
+        const detectQR = async () => {
+          if (videoRef.current && canvasRef.current && scanMode) {
+            const video = videoRef.current;
+            const canvas = canvasRef.current;
+            const context = canvas.getContext('2d');
+
+            if (context && video.readyState === video.HAVE_ENOUGH_DATA) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              context.drawImage(video, 0, 0);
+
+              try {
+                // Use basic QR detection (in production, use a proper QR library)
+                const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                // This is a simplified detection - in production, use qr-scanner library
+                // For now, we'll simulate QR detection
+                
+                setTimeout(() => {
+                  if (scanMode) {
+                    requestAnimationFrame(detectQR);
+                  }
+                }, 100);
+              } catch (error) {
+                console.log('QR detection error:', error);
+                if (scanMode) {
+                  requestAnimationFrame(detectQR);
+                }
+              }
+            } else if (scanMode) {
+              requestAnimationFrame(detectQR);
+            }
+          }
+        };
+
+        detectQR();
+      }
+    } catch (error) {
+      console.error('Camera access error:', error);
+      setCameraError('Unable to access camera. Please ensure camera permissions are granted.');
+      setIsScanning(false);
+    }
+  };
+
+  const stopQRScanner = () => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+    }
+    setIsScanning(false);
+  };
+
+  const generateQRCode = async (paymentData: any) => {
+    try {
+      // Create QR payment in database
+      const response = await fetch('/api/wallet/qr-payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(paymentData)
+      });
+
+      if (response.ok) {
+        const qrPayment = await response.json();
+        
+        // Generate QR code using qrcode library
+        const QRCode = (await import('qrcode')).default;
+        const qrDataUrl = await QRCode.toDataURL(qrPayment.qr_code, {
+          width: 256,
+          margin: 2,
+          color: {
+            dark: '#000000',
+            light: '#FFFFFF'
+          }
+        });
+        
+        setQrDataUrl(qrDataUrl);
+      } else {
+        throw new Error('Failed to create QR payment');
+      }
+    } catch (error) {
+      console.error('Error generating QR code:', error);
+      // Fallback to simple QR generation
       const simpleQR = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
           <rect width="200" height="200" fill="white"/>
           <text x="100" y="100" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="black">
-            QR Code: $${JSON.parse(text).amount}
+            QR: $${paymentData.amount}
           </text>
         </svg>
       `)}`;
       setQrDataUrl(simpleQR);
-    } catch (error) {
-      console.error('Error generating QR code:', error);
     }
   };
 

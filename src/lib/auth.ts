@@ -1,58 +1,77 @@
-// Simple in-memory user database for demo purposes
-// In production, this would be a real database
+// Database-backed authentication system
+import { authenticateUser, getUserById } from './database'
 
 export interface User {
   id: string;
   email: string;
-  password: string; // In production, this should be hashed
   name: string;
-  stripeCustomerId?: string;
-  balance: number; // Demo balance in cents
-  createdAt: Date;
+  balance: number;
 }
 
-// Demo users for testing
-const users: User[] = [
-  {
-    id: '1',
-    email: 'demo@bantu-sphere.com',
-    password: 'demo123', // In production, use proper hashing
-    name: 'Demo User',
-    balance: 50000, // $500.00 in cents
-    createdAt: new Date(),
-  },
-  {
-    id: '2',
-    email: 'test@bantu-sphere.com',
-    password: 'test123',
-    name: 'Test User',
-    balance: 25000, // $250.00 in cents
-    createdAt: new Date(),
+// Authentication functions using database
+export async function findUserByCredentials(email: string, password: string): Promise<User | null> {
+  try {
+    const user = await authenticateUser(email, password)
+    if (!user) return null
+
+    // Get wallet balance
+    const { getUserWallet } = await import('./database')
+    const wallet = await getUserWallet(user.id)
+    
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      balance: wallet?.balance || 0
+    }
+  } catch (error) {
+    console.error('Authentication error:', error)
+    return null
   }
-];
+}
 
-export const findUserByEmail = (email: string): User | undefined => {
-  return users.find(user => user.email === email);
-};
+export async function findUserById(id: string): Promise<User | null> {
+  try {
+    const user = await getUserById(id)
+    if (!user) return null
 
-export const findUserById = (id: string): User | undefined => {
-  return users.find(user => user.id === id);
-};
-
-export const validatePassword = (user: User, password: string): boolean => {
-  // In production, use proper password hashing comparison
-  return user.password === password;
-};
-
-export const updateUserBalance = (userId: string, newBalance: number): boolean => {
-  const userIndex = users.findIndex(user => user.id === userId);
-  if (userIndex !== -1) {
-    users[userIndex].balance = newBalance;
-    return true;
+    // Get wallet balance
+    const { getUserWallet } = await import('./database')
+    const wallet = await getUserWallet(user.id)
+    
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      balance: wallet?.balance || 0
+    }
+  } catch (error) {
+    console.error('User lookup error:', error)
+    return null
   }
-  return false;
-};
+}
 
-export const getAllUsers = (): User[] => {
-  return users;
-};
+// Legacy functions for backward compatibility
+export const findUserByEmail = async (email: string): Promise<User | undefined> => {
+  const user = await findUserByCredentials(email, '')
+  return user || undefined
+}
+
+export const validatePassword = async (user: User, password: string): Promise<boolean> => {
+  const validUser = await findUserByCredentials(user.email, password)
+  return validUser !== null
+}
+
+export const updateUserBalance = async (userId: string, newBalance: number): Promise<boolean> => {
+  try {
+    const { getUserWallet, updateWalletBalance } = await import('./database')
+    const wallet = await getUserWallet(userId)
+    if (!wallet) return false
+    
+    await updateWalletBalance(wallet.id, newBalance)
+    return true
+  } catch (error) {
+    console.error('Balance update error:', error)
+    return false
+  }
+}

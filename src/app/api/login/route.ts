@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cookie from "cookie";
-import { findUserByEmail, validatePassword } from "@/lib/auth";
+import { findUserByCredentials } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,17 +14,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Find user by email
-    const user = findUserByEmail(email);
+    // Authenticate user with database
+    const user = await findUserByCredentials(email, password);
     if (!user) {
-      return NextResponse.json(
-        { message: "Invalid credentials" },
-        { status: 401 }
-      );
-    }
-
-    // Validate password
-    if (!validatePassword(user, password)) {
       return NextResponse.json(
         { message: "Invalid credentials" },
         { status: 401 }
@@ -48,17 +40,14 @@ export async function POST(request: NextRequest) {
       { status: 200 }
     );
 
-    // Set authentication cookie
-    response.headers.set(
-      "Set-Cookie",
-      cookie.serialize("authToken", user.id, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        maxAge: 60 * 60 * 24, // 24 hours
-        sameSite: "strict",
-        path: "/",
-      })
-    );
+    // Set authentication cookie using NextResponse cookies API
+    response.cookies.set("auth-token", JSON.stringify(userData), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 60 * 60 * 24, // 24 hours
+      sameSite: "strict",
+      path: "/",
+    });
 
     return response;
   } catch (error) {

@@ -1,59 +1,46 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cookie from "cookie";
-import { findUserById } from "@/lib/auth";
-
-// Mock transaction history for demo
-const mockTransactions = [
-  {
-    id: 'tx_1',
-    type: 'deposit',
-    amount: 50000, // $500.00
-    description: 'Initial deposit',
-    status: 'completed',
-    created: new Date(Date.now() - 86400000).toISOString(), // Yesterday
-  },
-  {
-    id: 'tx_2',
-    type: 'transfer',
-    amount: -10000, // -$100.00
-    description: 'Payment to John Doe',
-    status: 'completed',
-    created: new Date(Date.now() - 43200000).toISOString(), // 12 hours ago
-  },
-  {
-    id: 'tx_3',
-    type: 'deposit',
-    amount: 25000, // $250.00
-    description: 'Stripe payment',
-    status: 'completed',
-    created: new Date(Date.now() - 21600000).toISOString(), // 6 hours ago
-  },
-];
+import { getUserTransactions } from "@/lib/database";
 
 export async function GET(request: NextRequest) {
   try {
-    const cookies = cookie.parse(request.headers.get("cookie") || "");
-    const authToken = cookies.authToken;
+    const cookieHeader = request.headers.get("cookie") || "";
+    const cookies = cookie.parse(cookieHeader);
+    const authToken = cookies["auth-token"];
 
-    if (!authToken || authToken === "authenticated") {
-      return NextResponse.json({ message: "Authentication required" }, { status: 401 });
+    if (!authToken) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const user = findUserById(authToken);
-    if (!user) {
-      return NextResponse.json({ message: "User not found" }, { status: 404 });
+    // Parse user data from auth cookie
+    const userData = JSON.parse(authToken);
+    if (!userData || !userData.id) {
+      return NextResponse.json({ error: "Invalid authentication" }, { status: 401 });
     }
 
-    // In a real app, you'd fetch transactions from a database
-    const transactions = mockTransactions.map(tx => ({
-      ...tx,
-      formattedAmount: (Math.abs(tx.amount) / 100).toFixed(2),
-      isNegative: tx.amount < 0,
+    // Fetch transactions from database
+    const transactions = await getUserTransactions(userData.id);
+
+    // Transform transactions to match frontend expectations
+    const formattedTransactions = transactions.map(tx => ({
+      id: tx.id,
+      type: tx.type,
+      amount: tx.amount,
+      formattedAmount: `$${tx.amount.toFixed(2)}`,
+      description: tx.description,
+      status: tx.status,
+      created: tx.created_at,
+      isNegative: tx.type === 'send'
     }));
 
-    return NextResponse.json({ transactions });
+    return NextResponse.json({
+      transactions: formattedTransactions
+    });
   } catch (error) {
-    console.error('History fetch error:', error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    console.error("Error fetching transaction history:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch transaction history" },
+      { status: 500 }
+    );
   }
 }

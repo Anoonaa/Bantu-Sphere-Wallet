@@ -17,16 +17,21 @@ export const LoginForm = () => {
     setError('');
 
     try {
+      // Clear any existing cookies first
+      document.cookie = "authToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      document.cookie = "auth-token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      
       const response = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(formData),
+        credentials: 'include'
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        // Redirect to dashboard after successful login
+        // Force a full page reload to ensure the auth state is properly refreshed
         window.location.href = '/dashboard';
       } else {
         setError(data.message || 'Login failed');

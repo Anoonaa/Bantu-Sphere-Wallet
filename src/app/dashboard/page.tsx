@@ -79,7 +79,9 @@ export default function Dashboard() {
 
   const fetchUserData = async () => {
     try {
-      const response = await fetch('/api/check-auth');
+      const response = await fetch('/api/check-auth', {
+        credentials: 'include'
+      });
       if (response.ok) {
         const data = await response.json();
         if (data.user) {
@@ -93,10 +95,12 @@ export default function Dashboard() {
 
   const fetchBalance = async () => {
     try {
-      const response = await fetch('/api/wallet/balance');
+      const response = await fetch('/api/wallet/balance', {
+        credentials: 'include'
+      });
       if (response.ok) {
         const data = await response.json();
-        setBalance(data.balance);
+        setBalance(data.balance || 0);
       }
     } catch (error) {
       console.error('Error fetching balance:', error);
@@ -105,10 +109,12 @@ export default function Dashboard() {
 
   const fetchTransactions = async () => {
     try {
-      const response = await fetch('/api/wallet/history');
+      const response = await fetch('/api/wallet/history', {
+        credentials: 'include'
+      });
       if (response.ok) {
         const data = await response.json();
-        setTransactions(data.transactions.slice(0, 5)); // Show last 5 transactions
+        setTransactions(data.transactions?.slice(0, 5) || []); // Show last 5 transactions
       }
     } catch (error) {
       console.error('Error fetching transactions:', error);

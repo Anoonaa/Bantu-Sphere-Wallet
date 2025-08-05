@@ -24,13 +24,20 @@ export default function History() {
 
   const fetchTransactions = async () => {
     try {
-      const response = await fetch('/api/wallet/history');
+      const response = await fetch('/api/wallet/history', {
+        credentials: 'include'
+      });
       if (response.ok) {
         const data = await response.json();
-        setTransactions(data.transactions);
+        // The API returns transactions directly as an array
+        setTransactions(Array.isArray(data) ? data : []);
+      } else {
+        console.error('Failed to fetch transactions:', response.status);
+        setTransactions([]);
       }
     } catch (error) {
       console.error('Error fetching transactions:', error);
+      setTransactions([]);
     } finally {
       setLoading(false);
     }
@@ -72,7 +79,7 @@ export default function History() {
               Total Transactions
             </Text>
             <Heading variant="heading-strong-l">
-              {transactions.length}
+              {transactions?.length || 0}
             </Heading>
           </Flex>
         </Card>

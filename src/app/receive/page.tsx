@@ -47,17 +47,10 @@ export default function Receive() {
     setLoading(true);
     
     try {
-      // Simulate payment processing
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
       const cardNumber = cardData.cardNumber.replace(/\s/g, '');
       
-      // Test card scenarios
-      if (cardNumber === '4242424242424242') {
-        alert(`✅ Successfully added $${amount} to your wallet!`);
-        setAmount('');
-        setShowCardForm(false);
-      } else if (cardNumber === '4000000000000002') {
+      // Test card scenarios - reject certain test cards
+      if (cardNumber === '4000000000000002') {
         throw new Error('Payment declined. Please try a different card.');
       } else if (cardNumber === '4000000000009995') {
         throw new Error('Insufficient funds on the card.');
@@ -66,9 +59,28 @@ export default function Receive() {
       } else if (cardNumber === '4000000000000127') {
         throw new Error('ZIP code verification failed.');
       } else {
-        alert(`✅ Successfully added $${amount} to your wallet!`);
-        setAmount('');
-        setShowCardForm(false);
+        // Valid card - proceed with adding funds to wallet
+        const response = await fetch('/api/wallet/add-funds', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            amount: parseFloat(amount),
+            description: `Wallet deposit of $${amount}`
+          })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          alert(`✅ Successfully added $${amount} to your wallet! New balance: $${result.formattedBalance}`);
+          setAmount('');
+          setShowCardForm(false);
+        } else {
+          throw new Error(result.message || 'Deposit failed. Please try again.');
+        }
       }
     } catch (error: any) {
       alert(`❌ ${error.message || 'Payment failed. Please try again.'}`);

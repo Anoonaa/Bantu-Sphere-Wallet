@@ -5,27 +5,12 @@ import { Flex, Heading, Text, Button, Card, Input, Spinner, Grid, Icon, Badge } 
 import CardForm from "../../components/CardForm";
 import { CardData, BankAccount } from "../../types";
 
-const savedBankAccounts: BankAccount[] = [
-  {
-    id: '1',
-    bankName: 'Chase Bank',
-    accountNumber: '****1234',
-    accountType: 'Checking',
-    isDefault: true
-  },
-  {
-    id: '2',
-    bankName: 'Bank of America',
-    accountNumber: '****5678',
-    accountType: 'Savings',
-    isDefault: false
-  }
-];
-
 export default function Send() {
   const [currentStep, setCurrentStep] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState('bank'); // 'bank' or 'card'
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [savedBankAccounts, setSavedBankAccounts] = useState<BankAccount[]>([]);
+  const [loadingBanks, setLoadingBanks] = useState(false);
   const [formData, setFormData] = useState({
     recipientEmail: '',
     amount: '',
@@ -49,6 +34,28 @@ export default function Send() {
       console.log("✅ CONFIRMATION DIALOG IS NOW VISIBLE - Dialog state changed to true");
     }
   }, [showConfirmation]);
+
+  // Load bank accounts when component mounts or step changes
+  useEffect(() => {
+    if (currentStep === 2) {
+      fetchBankAccounts();
+    }
+  }, [currentStep]);
+
+  const fetchBankAccounts = async () => {
+    try {
+      setLoadingBanks(true);
+      const response = await fetch('/api/wallet/bank-accounts');
+      if (response.ok) {
+        const accounts = await response.json();
+        setSavedBankAccounts(accounts);
+      }
+    } catch (error) {
+      console.error('Error fetching bank accounts:', error);
+    } finally {
+      setLoadingBanks(false);
+    }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -84,26 +91,43 @@ export default function Send() {
     setError('');
 
     try {
-      // Simulate payment processing
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
+      // For demo purposes, we'll accept the test card and call the send API
       const cardNumber = cardData.cardNumber.replace(/\s/g, '');
       
-      // Test card scenarios
-      if (cardNumber === '4242424242424242') {
-        setSuccess(true);
-        setFormData({ recipientEmail: '', amount: '', description: '' });
-        setCurrentStep(1);
-        alert(`✅ Successfully sent $${formData.amount} to ${formData.recipientEmail}!`);
-      } else if (cardNumber === '4000000000000002') {
+      // Test card scenarios - if it's a valid test card, proceed with API call
+      if (cardNumber === '4000000000000002') {
         throw new Error('Payment declined. Please try a different card.');
       } else if (cardNumber === '4000000000009995') {
         throw new Error('Insufficient funds on the card.');
+      } else if (cardNumber === '4000000000000069') {
+        throw new Error('CVC check failed.');
+      } else if (cardNumber === '4000000000000127') {
+        throw new Error('ZIP code verification failed.');
       } else {
-        setSuccess(true);
-        setFormData({ recipientEmail: '', amount: '', description: '' });
-        setCurrentStep(1);
-        alert(`✅ Successfully sent $${formData.amount} to ${formData.recipientEmail}!`);
+        // Valid card - proceed with the transfer
+        const response = await fetch('/api/wallet/send', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            recipientEmail: formData.recipientEmail,
+            amount: parseFloat(formData.amount),
+            description: formData.description || `Transfer to ${formData.recipientEmail}`
+          })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          setSuccess(true);
+          setFormData({ recipientEmail: '', amount: '', description: '' });
+          setCurrentStep(1);
+          alert(`✅ Successfully sent $${formData.amount} to ${formData.recipientEmail}! New balance: $${result.formattedBalance}`);
+        } else {
+          throw new Error(result.message || 'Transfer failed. Please try again.');
+        }
       }
     } catch (error: any) {
       setError(error.message || 'Payment failed. Please try again.');
@@ -125,22 +149,39 @@ export default function Send() {
     setError('');
 
     try {
-      // Simulate payment processing
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      setSuccess(true);
-      setFormData({ recipientEmail: '', amount: '', description: '' });
-      setBankData({
-        selectedBank: '',
-        manualEntry: false,
-        routingNumber: '',
-        accountNumber: '',
-        accountHolderName: '',
-        bankName: ''
+      // Call the actual send API
+      const response = await fetch('/api/wallet/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          recipientEmail: formData.recipientEmail,
+          amount: parseFloat(formData.amount),
+          description: formData.description || `Transfer to ${formData.recipientEmail}`
+        })
       });
-      setCurrentStep(1);
-      setShowConfirmation(false);
-      alert(`✅ Successfully sent $${formData.amount} to ${formData.recipientEmail}!`);
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setSuccess(true);
+        setFormData({ recipientEmail: '', amount: '', description: '' });
+        setBankData({
+          selectedBank: '',
+          manualEntry: false,
+          routingNumber: '',
+          accountNumber: '',
+          accountHolderName: '',
+          bankName: ''
+        });
+        setCurrentStep(1);
+        setShowConfirmation(false);
+        alert(`✅ Successfully sent $${formData.amount} to ${formData.recipientEmail}! New balance: $${result.formattedBalance}`);
+      } else {
+        setError(result.message || 'Transfer failed. Please try again.');
+      }
     } catch (err) {
       setError('Network error. Please try again.');
     } finally {

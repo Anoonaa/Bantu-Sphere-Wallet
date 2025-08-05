@@ -1,19 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cookie from "cookie";
-import { findUserById, updateUserBalance } from "@/lib/auth";
+import { createTransaction, getUserWallet, updateWalletBalance, getUserByEmail } from "@/lib/database";
 
 export async function POST(request: NextRequest) {
   try {
     const cookies = cookie.parse(request.headers.get("cookie") || "");
-    const authToken = cookies.authToken;
+    const authToken = cookies["auth-token"];
 
-    if (!authToken || authToken === "authenticated") {
+    if (!authToken) {
       return NextResponse.json({ message: "Authentication required" }, { status: 401 });
     }
 
-    const user = findUserById(authToken);
-    if (!user) {
-      return NextResponse.json({ message: "User not found" }, { status: 404 });
+    // Parse user data from auth cookie
+    const userData = JSON.parse(authToken);
+    if (!userData || !userData.id) {
+      return NextResponse.json({ message: "Invalid authentication" }, { status: 401 });
     }
 
     const body = await request.json();
@@ -23,39 +24,86 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Invalid transfer data" }, { status: 400 });
     }
 
-    const amountInCents = Math.round(amount * 100);
+    // Get sender's wallet
+    const senderWallet = await getUserWallet(userData.id);
+    if (!senderWallet) {
+      return NextResponse.json({ message: "Wallet not found" }, { status: 404 });
+    }
 
     // Check if sender has sufficient balance
-    if (user.balance < amountInCents) {
+    if (senderWallet.balance < amount) {
       return NextResponse.json({ message: "Insufficient funds" }, { status: 400 });
     }
 
-    // For demo purposes, we'll just deduct from sender's balance
-    // In a real app, you'd find the recipient and add to their balance
-    const newBalance = user.balance - amountInCents;
-    const updated = updateUserBalance(user.id, newBalance);
-
-    if (!updated) {
-      return NextResponse.json({ message: "Transfer failed" }, { status: 500 });
-    }
-
-    // Create a transaction record (in a real app, you'd save this to a database)
-    const transaction = {
-      id: `tx_${Date.now()}`,
-      from: user.email,
-      to: recipientEmail,
-      amount: amountInCents,
-      description,
+    // Check if recipient exists (optional - you might want to allow sending to non-users)
+    const recipient = await getUserByEmail(recipientEmail);
+    
+    console.log('Send transaction details:', {
+      sender: userData.email,
+      recipient: recipientEmail,
+      amount,
+      recipientExists: !!recipient
+    });
+    
+    // Create transaction record for sender
+    const senderTransaction = await createTransaction(userData.id, {
+      recipient_email: recipientEmail,
+      amount: amount,
+      type: 'send',
       status: 'completed',
-      created: new Date().toISOString(),
-      type: 'transfer',
-    };
+      description: description || `Transfer to ${recipientEmail}`
+    });
+
+    // Update sender's balance
+    const newSenderBalance = senderWallet.balance - amount;
+    await updateWalletBalance(senderWallet.id, newSenderBalance);
+
+    console.log('Sender balance updated:', {
+      oldBalance: senderWallet.balance,
+      newBalance: newSenderBalance
+    });
+
+    // If recipient exists and has a wallet, update their balance and create receive transaction
+    let recipientTransaction = null;
+    if (recipient) {
+      const recipientWallet = await getUserWallet(recipient.id);
+      if (recipientWallet) {
+        // Update recipient's balance
+        const newRecipientBalance = recipientWallet.balance + amount;
+        await updateWalletBalance(recipientWallet.id, newRecipientBalance);
+        
+        // Create receive transaction for recipient
+        recipientTransaction = await createTransaction(recipient.id, {
+          recipient_email: recipient.email,
+          amount: amount,
+          type: 'receive',
+          status: 'completed',
+          description: `Payment from ${userData.email}`
+        });
+
+        console.log('Recipient balance updated:', {
+          recipientEmail: recipient.email,
+          oldBalance: recipientWallet.balance,
+          newBalance: newRecipientBalance,
+          transactionCreated: !!recipientTransaction
+        });
+      } else {
+        console.log('Recipient wallet not found for user:', recipient.email);
+      }
+    } else {
+      console.log('Recipient user not found:', recipientEmail);
+    }
 
     return NextResponse.json({
       success: true,
-      transaction,
-      newBalance: newBalance,
-      formattedBalance: (newBalance / 100).toFixed(2),
+      senderTransaction,
+      recipientTransaction,
+      newBalance: newSenderBalance,
+      formattedBalance: newSenderBalance.toFixed(2),
+      recipientExists: !!recipient,
+      message: recipient ? 
+        `Successfully sent $${amount} to ${recipientEmail}` : 
+        `Sent $${amount} to ${recipientEmail} (external recipient)`
     });
   } catch (error) {
     console.error('Send error:', error);

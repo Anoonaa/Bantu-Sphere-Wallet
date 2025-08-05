@@ -49,9 +49,14 @@ const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
         setIsPasswordRequired(true);
 
         try {
-          const response = await fetch("/api/check-auth");
+          const response = await fetch("/api/check-auth", {
+            credentials: 'include' // Important for cookies
+          });
           if (response.ok) {
-            setIsAuthenticated(true);
+            const data = await response.json();
+            if (data.authenticated) {
+              setIsAuthenticated(true);
+            }
           }
         } catch (error) {
           console.error("Auth check failed:", error);

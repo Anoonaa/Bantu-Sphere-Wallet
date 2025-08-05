@@ -6,6 +6,7 @@ const baseURL = "https://wallet.bantu-sphere.com";
 const routes = {
   "/": true,
   "/login": true,
+  "/signup": true,
   "/dashboard": true,
   "/send": true,
   "/receive": true,
@@ -14,6 +15,14 @@ const routes = {
   "/about": true,
   "/blog": true,
   "/work": true,
+  "/qr": true,
+  "/pricing": true,
+  "/investment": true,
+  "/currencies": true,
+  "/analytics": true,
+  "/savings": true,
+  "/security": true,
+  "/gallery": true,
 };
 
 const display = {
@@ -31,6 +40,13 @@ const protectedRoutes = {
   "/receive": true,
   "/history": true,
   "/profile": true,
+  "/qr": true,
+  "/pricing": true,
+  "/investment": true,
+  "/currencies": true,
+  "/analytics": true,
+  "/savings": true,
+  "/security": true,
 };
 
 // Import and set font for each variant
