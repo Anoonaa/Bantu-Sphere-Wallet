@@ -1,84 +1,94 @@
 /* Custom CSS for Bantu-Sphere Wallet */
 
-/* Simplified CSS - Input labels now handled manually in components */
-
 /* Center text in input fields */
 input[type="email"],
 input[type="password"],
 input[type="text"],
 input[type="number"],
 textarea {
-  text-align: center !important;
+  text-align: center;
 }
 
 /* Hide placeholder text when user focuses or types - prevents overlap */
 input:focus::placeholder,
 textarea:focus::placeholder {
-  opacity: 0 !important;
+  opacity: 0;
   transition: opacity 0.15s ease;
 }
 
 /* Hide placeholder when field has content */
 input:not(:placeholder-shown)::placeholder,
 textarea:not(:placeholder-shown)::placeholder {
-  opacity: 0 !important;
+  opacity: 0;
 }
 
 /* Cross-browser placeholder hiding on focus */
-input:focus::-webkit-input-placeholder { opacity: 0 !important; }
-input:focus::-moz-placeholder { opacity: 0 !important; }
-input:focus:-ms-input-placeholder { opacity: 0 !important; }
+input:focus::-webkit-input-placeholder { opacity: 0; }
+input:focus::-moz-placeholder { opacity: 0; }
+input:focus:-ms-input-placeholder { opacity: 0; }
 
 /* Center placeholders for all browsers */
 input::-webkit-input-placeholder { text-align: center; }
 input::-moz-placeholder { text-align: center; }
 input:-ms-input-placeholder { text-align: center; }
 
-/* Ensure form containers are properly centered */
+/* Visual debugging for centering */
 .login-form {
-  margin: 0 auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 2px solid var(--brand-alpha-weak);
+  position: relative;
 }
 
-/* Center form content */
-form {
-  width: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
+.login-form::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  background: var(--brand-medium);
+  border-radius: 50%;
 }
 
-/* Ensure input fields are centered within their containers */
-[data-once-ui="Input"] {
-  width: 100% !important;
-  max-width: 400px !important;
-  margin: 0 auto !important;
+/* Visual center indicator for cards containing forms */
+.once-ui-card:has(form) {
+  border: 1px solid var(--brand-alpha-weak);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* Center buttons */
-button[type="submit"] {
-  margin: 0 auto !important;
+/* Ensure all form inputs have consistent centering */
+.once-ui-input,
+input {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
 }
 
-/* Center cards and form containers */
-[data-once-ui="Card"] {
-  margin: 0 auto !important;
+/* Add visual centering cue */
+.centered-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
 }
 
-/* Ensure proper centering for all form layouts */
-[data-once-ui="Flex"] {
-  justify-content: center !important;
+/* Button centering */
+.once-ui-button {
+  margin: 0 auto;
 }
 
-/* Override any left alignment */
-.form-container,
-.card-container {
-  margin: 0 auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .login-form,
+  .once-ui-card {
+    margin: 0 auto;
+    max-width: 95%;
+  }
 }
 
 /* Fix text overlapping and improve spacing */
@@ -267,4 +277,13 @@ h1, h2, h3, h4, h5, h6 {
 .login-form > *,
 .signup-form > * {
   margin-bottom: 1.5rem;
+}
+
+/* Responsive form centering */
+@media (max-width: 768px) {
+  .once-ui-card:has(form) {
+    margin: 0 auto;
+    max-width: 95%;
+    padding: 1rem;
+  }
 }

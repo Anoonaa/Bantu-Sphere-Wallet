@@ -3,8 +3,8 @@ import { LoginForm } from "@/components";
 
 export default function Login() {
   return (
-    <Column paddingY="128" fillWidth horizontal="center">
-      <Flex direction="column" gap="xl" maxWidth={32} fillWidth>
+    <Column paddingY="128" fillWidth horizontal="center" className="centered-form">
+      <Flex direction="column" gap="xl" maxWidth={32} horizontal="center" style={{ width: '100%' }}>
         <Flex direction="column" gap="m" horizontal="center">
           <Heading variant="display-strong-l" align="center">
             Welcome to Bantu-Sphere
@@ -14,7 +14,7 @@ export default function Login() {
           </Text>
         </Flex>
         
-        <Flex horizontal="center">
+        <Flex horizontal="center" style={{ width: '100%' }}>
           <LoginForm />
         </Flex>
 

@@ -161,8 +161,8 @@ export default function Signup() {
 
   if (currentStep === 2) {
     return (
-      <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
-        <Flex fillWidth horizontal="between" vertical="center">
+      <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl" horizontal="center">
+        <Flex horizontal="between" vertical="center" style={{ width: '100%', maxWidth: '1200px' }}>
           <Heading variant="display-strong-s">
             Complete Your Registration
           </Heading>
@@ -171,7 +171,8 @@ export default function Signup() {
           </Button>
         </Flex>
 
-        <Grid columns="2" gap="xl" fillWidth>
+        <Flex fillWidth horizontal="center">
+          <Grid columns="2" gap="xl" style={{ width: '100%', maxWidth: '1200px' }}>
           {/* Account Summary */}
           <Card padding="xl" style={{ 
             background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
@@ -263,20 +264,22 @@ export default function Signup() {
             </Flex>
           </Card>
         </Grid>
+        </Flex>
       </Flex>
     );
   }
 
   return (
-    <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
-      <Flex fillWidth horizontal="center" vertical="center">
-        <Heading variant="display-strong-s">
+    <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl" horizontal="center">
+      <Flex horizontal="center" vertical="center">
+        <Heading variant="display-strong-s" align="center">
           Create Your Bantu-Sphere Account
         </Heading>
       </Flex>
 
       {/* Step 1: Account Information */}
-      <Card padding="xl" fillWidth style={{ margin: '0 auto', maxWidth: '600px' }}>
+      <Flex fillWidth horizontal="center">
+        <Card padding="xl" style={{ width: '100%', maxWidth: '600px' }}>
         <form onSubmit={handleSignupSubmit}>
           <Flex direction="column" gap="l">
             <Flex horizontal="between" vertical="center">
@@ -513,6 +516,7 @@ export default function Signup() {
           </Grid>
         </Flex>
       </Card>
+      </Flex>
     </Flex>
   );
 }

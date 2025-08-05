@@ -191,12 +191,11 @@ export default function ProfilePage() {
             flexDirection: 'column',
             gap: '0.25rem',
             borderRadius: 'var(--radius-m)',
-            background: 'var(--success-medium)',
-            color: 'var(--neutral-on-solid-strong)'
+            background: 'var(--success-medium)'
           }}
         >
-          <Icon name="download" size="s" color="neutral-on-solid-strong" />
-          <Text variant="body-default-xs" weight="strong" style={{ color: 'var(--neutral-on-solid-strong)' }}>Request</Text>
+          <Icon name="download" size="s" style={{ color: 'var(--neutral-solid-strong)' }} />
+          <Text variant="body-default-xs" weight="strong" style={{ color: 'var(--neutral-solid-strong)' }}>Request</Text>
         </Button>
         
         <Button
@@ -207,12 +206,11 @@ export default function ProfilePage() {
             flexDirection: 'column',
             gap: '0.25rem',
             borderRadius: 'var(--radius-m)',
-            background: 'var(--info-medium)',
-            color: 'var(--neutral-on-solid-strong)'
+            background: 'var(--info-medium)'
           }}
         >
-          <Icon name="upload" size="s" color="neutral-on-solid-strong" />
-          <Text variant="body-default-xs" weight="strong" style={{ color: 'var(--neutral-on-solid-strong)' }}>Deposit</Text>
+          <Icon name="upload" size="s" style={{ color: 'var(--neutral-solid-strong)' }} />
+          <Text variant="body-default-xs" weight="strong" style={{ color: 'var(--neutral-solid-strong)' }}>Deposit</Text>
         </Button>
         
         <Button
@@ -224,12 +222,11 @@ export default function ProfilePage() {
             flexDirection: 'column',
             gap: '0.25rem',
             borderRadius: 'var(--radius-m)',
-            background: 'var(--warning-medium)',
-            color: 'var(--neutral-on-solid-strong)'
+            background: 'var(--warning-medium)'
           }}
         >
-          <Icon name="qrCode" size="s" color="neutral-on-solid-strong" />
-          <Text variant="body-default-xs" weight="strong" style={{ color: 'var(--neutral-on-solid-strong)' }}>Scan</Text>
+          <Icon name="qrCode" size="s" style={{ color: 'var(--neutral-solid-strong)' }} />
+          <Text variant="body-default-xs" weight="strong" style={{ color: 'var(--neutral-solid-strong)' }}>Scan</Text>
         </Button>
       </Grid>
 
@@ -240,8 +237,8 @@ export default function ProfilePage() {
           <Grid columns="4" gap="s" fillWidth>
             {currencies.slice(0, 4).map((currency) => (
               <Flex key={currency.code} 
-                paddingX="s" 
-                paddingY="xs" 
+                paddingX="m" 
+                paddingY="s" 
                 direction="column"
                 gap="xs"
                 horizontal="center"
@@ -250,7 +247,8 @@ export default function ProfilePage() {
                   border: '1px solid var(--neutral-border-weak)',
                   borderRadius: 'var(--radius-s)',
                   background: currency.isPrimary ? 'var(--brand-alpha-weak)' : 'var(--neutral-alpha-weak)',
-                  minHeight: '60px'
+                  minHeight: '70px',
+                  minWidth: '80px'
                 }}
               >
                 <Text style={{ fontSize: '1rem' }}>{currency.flag}</Text>

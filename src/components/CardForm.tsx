@@ -190,8 +190,9 @@ export default function CardForm({ onSubmit, loading = false, amount, showTestCa
   };
 
   return (
-    <Flex direction="column" gap="l">
-      {/* Professional Card Display */}
+    <Flex fillWidth horizontal="center">
+      <Flex direction="column" gap="l" style={{ width: '100%', maxWidth: '500px' }}>
+        {/* Professional Card Display */}
       <Card 
         padding="l" 
         style={{ 
@@ -474,11 +475,10 @@ export default function CardForm({ onSubmit, loading = false, amount, showTestCa
 
           <Button 
             type="submit" 
-            variant="primary" 
+            variant="tertiary" 
             disabled={loading}
             size="l"
             style={{ 
-              background: loading ? undefined : 'linear-gradient(135deg, var(--brand-medium) 0%, var(--accent-medium) 100%)',
               fontSize: '16px',
               fontWeight: '600'
             }}
@@ -525,6 +525,7 @@ export default function CardForm({ onSubmit, loading = false, amount, showTestCa
           </Flex>
         </Card>
       )}
+      </Flex>
     </Flex>
   );
 }

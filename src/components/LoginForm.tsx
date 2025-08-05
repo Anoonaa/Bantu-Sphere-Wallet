@@ -53,7 +53,7 @@ export const LoginForm = () => {
   };
 
   return (
-    <Card padding="xl" maxWidth={24} className="login-form" style={{ margin: '0 auto' }}>
+    <Card padding="xl" maxWidth={24} className="login-form">
       <form onSubmit={handleSubmit}>
         <Flex direction="column" gap="l" horizontal="center">
           <Heading variant="heading-strong-l" align="center">

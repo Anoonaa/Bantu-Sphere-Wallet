@@ -480,79 +480,81 @@ export default function Send() {
         </Button>
       </Flex>
 
-      <Card padding="xl" fillWidth style={{ margin: '0 auto', maxWidth: '500px' }}>
-        <form onSubmit={handleRecipientSubmit}>
-          <Flex direction="column" gap="l" horizontal="center">
-            <Heading variant="heading-strong-m" align="center">Transfer Details</Heading>
-            
-            {/* Recipient Email Field with Custom Header */}
-            <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
-              <Text variant="body-default-s" weight="strong" align="center">
-                Recipient Email
-              </Text>
-              <Input
-                id="recipientEmail"
-                name="recipientEmail"
-                type="email"
-                placeholder="Enter recipient's email address"
-                value={formData.recipientEmail}
-                onChange={handleInputChange}
-                required
-                style={{ textAlign: 'center' }}
-              />
+      <Flex fillWidth horizontal="center">
+        <Card padding="xl" style={{ width: '100%', maxWidth: '500px' }}>
+          <form onSubmit={handleRecipientSubmit}>
+            <Flex direction="column" gap="l" horizontal="center">
+              <Heading variant="heading-strong-m" align="center">Transfer Details</Heading>
+              
+              {/* Recipient Email Field with Custom Header */}
+              <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+                <Text variant="body-default-s" weight="strong" align="center">
+                  Recipient Email
+                </Text>
+                <Input
+                  id="recipientEmail"
+                  name="recipientEmail"
+                  type="email"
+                  placeholder="Enter recipient's email address"
+                  value={formData.recipientEmail}
+                  onChange={handleInputChange}
+                  required
+                  style={{ textAlign: 'center' }}
+                />
+              </Flex>
+
+              {/* Amount Field with Custom Header */}
+              <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+                <Text variant="body-default-s" weight="strong" align="center">
+                  Amount (USD)
+                </Text>
+                <Input
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  placeholder="0.00"
+                  value={formData.amount}
+                  onChange={handleInputChange}
+                  step="0.01"
+                  min="0.01"
+                  required
+                  style={{ textAlign: 'center' }}
+                />
+              </Flex>
+
+              {/* Description Field with Custom Header */}
+              <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+                <Text variant="body-default-s" weight="strong" align="center">
+                  Description (Optional)
+                </Text>
+                <Input
+                  id="description"
+                  name="description"
+                  placeholder="What's this payment for?"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  style={{ textAlign: 'center' }}
+                />
+              </Flex>
+
+              {error && (
+                <Text color="danger-medium">
+                  {error}
+                </Text>
+              )}
+
+              <Button 
+                type="submit" 
+                variant="primary" 
+                disabled={loading || !formData.recipientEmail || !formData.amount}
+                size="l"
+              >
+                Continue to Bank Selection →
+              </Button>
             </Flex>
-
-            {/* Amount Field with Custom Header */}
-            <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
-              <Text variant="body-default-s" weight="strong" align="center">
-                Amount (USD)
-              </Text>
-              <Input
-                id="amount"
-                name="amount"
-                type="number"
-                placeholder="0.00"
-                value={formData.amount}
-                onChange={handleInputChange}
-                step="0.01"
-                min="0.01"
-                required
-                style={{ textAlign: 'center' }}
-              />
-            </Flex>
-
-            {/* Description Field with Custom Header */}
-            <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
-              <Text variant="body-default-s" weight="strong" align="center">
-                Description (Optional)
-              </Text>
-              <Input
-                id="description"
-                name="description"
-                placeholder="What's this payment for?"
-                value={formData.description}
-                onChange={handleInputChange}
-                style={{ textAlign: 'center' }}
-              />
-            </Flex>
-
-            {error && (
-              <Text color="danger-medium">
-                {error}
-              </Text>
-            )}
-
-            <Button 
-              type="submit" 
-              variant="primary" 
-              disabled={loading || !formData.recipientEmail || !formData.amount}
-              size="l"
-            >
-              Continue to Bank Selection →
-            </Button>
-          </Flex>
-        </form>
-      </Card>
+          </form>
+        </Card>
+      </Flex>
 
       {/* Info Cards */}
       <Grid columns="3" gap="l" fillWidth>
