@@ -44,55 +44,81 @@ export default function QRPayments() {
       setIsScanning(true);
       setCameraError('');
 
+      // Check if getUserMedia is supported
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera access is not supported in this browser');
+      }
+
       // Request camera permission
       const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'environment' } 
+        video: { 
+          facingMode: 'environment',
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        } 
       });
       
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play();
-
-        // Start scanning for QR codes
-        const detectQR = async () => {
-          if (videoRef.current && canvasRef.current && scanMode) {
-            const video = videoRef.current;
-            const canvas = canvasRef.current;
-            const context = canvas.getContext('2d');
-
-            if (context && video.readyState === video.HAVE_ENOUGH_DATA) {
-              canvas.width = video.videoWidth;
-              canvas.height = video.videoHeight;
-              context.drawImage(video, 0, 0);
-
-              try {
-                // Use basic QR detection (in production, use a proper QR library)
-                const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-                // This is a simplified detection - in production, use qr-scanner library
-                // For now, we'll simulate QR detection
-                
-                setTimeout(() => {
-                  if (scanMode) {
-                    requestAnimationFrame(detectQR);
-                  }
-                }, 100);
-              } catch (error) {
-                console.log('QR detection error:', error);
-                if (scanMode) {
-                  requestAnimationFrame(detectQR);
-                }
-              }
-            } else if (scanMode) {
-              requestAnimationFrame(detectQR);
-            }
-          }
+        
+        // Wait for video to be ready
+        videoRef.current.onloadedmetadata = () => {
+          videoRef.current?.play();
         };
 
-        detectQR();
+        // Initialize html5-qrcode scanner
+        try {
+          const Html5QrcodeScanner = (await import('html5-qrcode')).Html5QrcodeScanner;
+          
+          if (scannerRef.current) {
+            scannerRef.current.clear();
+          }
+          
+          scannerRef.current = new Html5QrcodeScanner(
+            "qr-scanner-container",
+            { 
+              fps: 10,
+              qrbox: { width: 250, height: 250 },
+              aspectRatio: 1.0
+            },
+            false
+          );
+
+          scannerRef.current.render(
+            (decodedText: string, decodedResult: any) => {
+              console.log('QR Code detected:', decodedText);
+              setScannedResult(decodedText);
+              stopQRScanner();
+              
+              // Process the scanned QR code
+              try {
+                if (decodedText.startsWith('bantu-sphere://pay')) {
+                  const url = new URL(decodedText);
+                  const amount = url.searchParams.get('amount');
+                  const description = url.searchParams.get('description');
+                  
+                  alert(`Payment request detected:\nAmount: $${amount}\nDescription: ${description || 'N/A'}`);
+                } else {
+                  alert(`QR Code scanned: ${decodedText}`);
+                }
+              } catch (error) {
+                alert(`QR Code content: ${decodedText}`);
+              }
+            },
+            (error: any) => {
+              // Error callback - don't log every frame error
+              if (error && !error.toString().includes('No QR code found')) {
+                console.warn('QR scanning error:', error);
+              }
+            }
+          );
+        } catch (qrLibError) {
+          console.warn('QR library not available, using basic video stream');
+        }
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Camera access error:', error);
-      setCameraError('Unable to access camera. Please ensure camera permissions are granted.');
+      setCameraError(`Camera access failed: ${error?.message || 'Unknown error'}. Please check your browser permissions.`);
       setIsScanning(false);
     }
   };
@@ -103,6 +129,15 @@ export default function QRPayments() {
       stream.getTracks().forEach(track => track.stop());
       videoRef.current.srcObject = null;
     }
+    
+    if (scannerRef.current) {
+      try {
+        scannerRef.current.clear();
+      } catch (error) {
+        console.log('Scanner cleanup error:', error);
+      }
+    }
+    
     setIsScanning(false);
   };
 
@@ -112,21 +147,27 @@ export default function QRPayments() {
       const response = await fetch('/api/wallet/qr-payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(paymentData)
       });
 
       if (response.ok) {
         const qrPayment = await response.json();
         
-        // Generate QR code using qrcode library
+        // Generate proper QR code using qrcode library
         const QRCode = (await import('qrcode')).default;
-        const qrDataUrl = await QRCode.toDataURL(qrPayment.qr_code, {
+        
+        // Create payment URL that can be scanned
+        const paymentUrl = `bantu-sphere://pay?id=${qrPayment.id}&amount=${paymentData.amount}&description=${encodeURIComponent(paymentData.description || '')}`;
+        
+        const qrDataUrl = await QRCode.toDataURL(paymentUrl, {
           width: 256,
           margin: 2,
           color: {
             dark: '#000000',
             light: '#FFFFFF'
-          }
+          },
+          errorCorrectionLevel: 'M'
         });
         
         setQrDataUrl(qrDataUrl);
@@ -135,16 +176,24 @@ export default function QRPayments() {
       }
     } catch (error) {
       console.error('Error generating QR code:', error);
-      // Fallback to simple QR generation
-      const simpleQR = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-          <rect width="200" height="200" fill="white"/>
-          <text x="100" y="100" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="black">
-            QR: $${paymentData.amount}
-          </text>
-        </svg>
-      `)}`;
-      setQrDataUrl(simpleQR);
+      // Generate a proper QR code even on error
+      const QRCode = (await import('qrcode')).default;
+      const fallbackUrl = `bantu-sphere://pay?amount=${paymentData.amount}&description=${encodeURIComponent(paymentData.description || '')}`;
+      
+      try {
+        const qrDataUrl = await QRCode.toDataURL(fallbackUrl, {
+          width: 256,
+          margin: 2,
+          color: {
+            dark: '#000000',
+            light: '#FFFFFF'
+          }
+        });
+        setQrDataUrl(qrDataUrl);
+      } catch (qrError) {
+        console.error('QR generation failed:', qrError);
+        setQrDataUrl('');
+      }
     }
   };
 
@@ -238,27 +287,39 @@ export default function QRPayments() {
               <Flex direction="column" gap="l">
                 <Heading variant="heading-strong-m">Generate Payment QR Code</Heading>
                 
-                <Grid columns="2" gap="m" fillWidth>
-                  <Flex direction="column" gap="m">
-                    <Input
-                      id="paymentAmount"
-                      type="number"
-                      label="Amount (USD)"
-                      placeholder="0.00"
-                      value={paymentAmount}
-                      onChange={(e) => setPaymentAmount(e.target.value)}
-                      step="0.01"
-                      min="0.01"
-                    />
+                <Grid columns="2" gap="l" fillWidth>
+                  <Flex direction="column" gap="l">
+                    {/* Amount Field with Custom Header */}
+                    <Flex direction="column" gap="s" style={{ width: '100%' }}>
+                      <Text variant="body-default-s" weight="strong">
+                        Amount (USD)
+                      </Text>
+                      <Input
+                        id="paymentAmount"
+                        type="number"
+                        placeholder="0.00"
+                        value={paymentAmount}
+                        onChange={(e) => setPaymentAmount(e.target.value)}
+                        step="0.01"
+                        min="0.01"
+                        style={{ textAlign: 'center' }}
+                      />
+                    </Flex>
                     
-                    <Input
-                      id="paymentDescription"
-                      type="text"
-                      label="Description (Optional)"
-                      placeholder="Payment for..."
-                      value={paymentDescription}
-                      onChange={(e) => setPaymentDescription(e.target.value)}
-                    />
+                    {/* Description Field with Custom Header */}
+                    <Flex direction="column" gap="s" style={{ width: '100%' }}>
+                      <Text variant="body-default-s" weight="strong">
+                        Description (Optional)
+                      </Text>
+                      <Input
+                        id="paymentDescription"
+                        type="text"
+                        placeholder="Payment for..."
+                        value={paymentDescription}
+                        onChange={(e) => setPaymentDescription(e.target.value)}
+                        style={{ textAlign: 'center' }}
+                      />
+                    </Flex>
                     
                     <Button 
                       variant="primary" 
@@ -332,78 +393,137 @@ export default function QRPayments() {
               <Flex direction="column" gap="l" horizontal="center">
                 <Heading variant="heading-strong-m">Scan QR Code to Pay</Heading>
                 
-                <Flex 
-                  background="neutral-alpha-weak" 
-                  radius="l"
-                  horizontal="center"
-                  vertical="center"
-                  direction="column"
-                  gap="m"
-                  style={{ 
-                    width: '350px',
-                    height: '350px',
-                    border: '3px solid var(--accent-border-medium)',
-                    position: 'relative',
-                    overflow: 'hidden'
-                  }}
-                >
-                  <div style={{
-                    position: 'absolute',
-                    top: '20px',
-                    left: '20px',
-                    right: '20px',
-                    bottom: '20px',
-                    border: '2px solid var(--accent-medium)',
-                    borderRadius: '12px'
-                  }} />
-                  
-                  {[
-                    { top: '30px', left: '30px' },
-                    { top: '30px', right: '30px' },
-                    { bottom: '30px', left: '30px' },
-                    { bottom: '30px', right: '30px' }
-                  ].map((position, index) => (
-                    <div
-                      key={index}
-                      style={{
-                        position: 'absolute',
-                        width: '20px',
-                        height: '20px',
-                        border: '3px solid var(--accent-medium)',
-                        borderRadius: '3px',
-                        ...position
-                      }}
-                    />
-                  ))}
-                  
-                  <Icon name="camera" size="xl" color="accent-medium" />
-                  <Text variant="body-default-m" color="accent-medium" align="center">
-                    Camera Scanner
-                  </Text>
-                  <Text variant="body-default-s" color="neutral-medium" align="center">
-                    Position QR code within the frame
-                  </Text>
-                  
-                  <div style={{
-                    position: 'absolute',
-                    top: '50%',
-                    left: '30px',
-                    right: '30px',
-                    height: '2px',
-                    background: 'linear-gradient(90deg, transparent, var(--accent-medium), transparent)',
-                    animation: 'scanLine 2s ease-in-out infinite'
-                  }} />
-                </Flex>
+                {cameraError && (
+                  <Card padding="m" fillWidth style={{ backgroundColor: 'var(--danger-alpha-weak)', border: '1px solid var(--danger-border-medium)' }}>
+                    <Text variant="body-default-s" color="danger-medium">
+                      {cameraError}
+                    </Text>
+                  </Card>
+                )}
+
+                {scannedResult && (
+                  <Card padding="m" fillWidth style={{ backgroundColor: 'var(--success-alpha-weak)', border: '1px solid var(--success-border-medium)' }}>
+                    <Text variant="body-default-s" color="success-medium">
+                      QR Code detected: {scannedResult}
+                    </Text>
+                  </Card>
+                )}
                 
-                <Flex direction="column" gap="s" horizontal="center">
-                  <Button variant="primary" size="l">
-                    <Icon name="camera" size="s" />
-                    Enable Camera Access
-                  </Button>
-                  <Text variant="body-default-xs" color="neutral-medium" align="center">
-                    Camera access required to scan QR codes
-                  </Text>
-                </Flex>
+                {isScanning ? (
+                  <Flex direction="column" gap="m" horizontal="center">
+                    <div id="qr-scanner-container" style={{ width: '350px' }}>
+                      {/* html5-qrcode will render here */}
+                    </div>
+                    
+                    <video 
+                      ref={videoRef}
+                      style={{ 
+                        width: '350px',
+                        height: '350px',
+                        borderRadius: '12px',
+                        objectFit: 'cover',
+                        border: '3px solid var(--accent-border-medium)',
+                        display: scannerRef.current ? 'none' : 'block'
+                      }}
+                      playsInline
+                      muted
+                    />
+                    <canvas 
+                      ref={canvasRef}
+                      style={{ display: 'none' }}
+                    />
+                    
+                    <Button 
+                      variant="secondary" 
+                      onClick={() => {
+                        setScanMode(false);
+                        stopQRScanner();
+                      }}
+                    >
+                      Stop Scanner
+                    </Button>
+                  </Flex>
+                ) : (
+                  <Flex direction="column" gap="m" horizontal="center">
+                    <Flex 
+                      background="neutral-alpha-weak" 
+                      radius="l"
+                      horizontal="center"
+                      vertical="center"
+                      direction="column"
+                      gap="m"
+                      style={{ 
+                        width: '350px',
+                        height: '350px',
+                        border: '3px solid var(--accent-border-medium)',
+                        position: 'relative',
+                        overflow: 'hidden'
+                      }}
+                    >
+                      <div style={{
+                        position: 'absolute',
+                        top: '20px',
+                        left: '20px',
+                        right: '20px',
+                        bottom: '20px',
+                        border: '2px solid var(--accent-medium)',
+                        borderRadius: '12px'
+                      }} />
+                      
+                      {[
+                        { top: '30px', left: '30px' },
+                        { top: '30px', right: '30px' },
+                        { bottom: '30px', left: '30px' },
+                        { bottom: '30px', right: '30px' }
+                      ].map((position, index) => (
+                        <div
+                          key={index}
+                          style={{
+                            position: 'absolute',
+                            width: '20px',
+                            height: '20px',
+                            border: '3px solid var(--accent-medium)',
+                            borderRadius: '3px',
+                            ...position
+                          }}
+                        />
+                      ))}
+                      
+                      <Icon name="camera" size="xl" color="accent-medium" />
+                      <Text variant="body-default-m" color="accent-medium" align="center">
+                        Camera Scanner
+                      </Text>
+                      <Text variant="body-default-s" color="neutral-medium" align="center">
+                        Position QR code within the frame
+                      </Text>
+                      
+                      <div style={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '30px',
+                        right: '30px',
+                        height: '2px',
+                        background: 'linear-gradient(90deg, transparent, var(--accent-medium), transparent)',
+                        animation: 'scanLine 2s ease-in-out infinite'
+                      }} />
+                    </Flex>
+                    
+                    <Flex direction="column" gap="s" horizontal="center">
+                      <Button 
+                        variant="primary" 
+                        size="l"
+                        onClick={startQRScanner}
+                        disabled={isScanning}
+                      >
+                        <Icon name="camera" size="s" />
+                        {isScanning ? 'Starting Camera...' : 'Enable Camera Access'}
+                      </Button>
+                      <Text variant="body-default-xs" color="neutral-medium" align="center">
+                        Camera access required to scan QR codes
+                      </Text>
+                    </Flex>
+                  </Flex>
+                )}
               </Flex>
             </Card>
 

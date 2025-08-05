@@ -1,26 +1,53 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Flex, Heading, Text, Button, Card, Spinner } from "@once-ui-system/core";
+import { Flex, Heading, Text, Button, Card, Grid, Icon, Badge, Input, Select } from "@once-ui-system/core";
 
 interface User {
   id: string;
   email: string;
   name: string;
-  balance: number;
 }
 
-export default function Profile() {
+interface Transaction {
+  id: string;
+  type: string;
+  amount: number;
+  formattedAmount: string;
+  description: string;
+  status: string;
+  created: string;
+  isNegative: boolean;
+}
+
+interface Currency {
+  code: string;
+  name: string;
+  symbol: string;
+  balance: number;
+  flag: string;
+  isPrimary: boolean;
+}
+
+export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
+  const [balance, setBalance] = useState<number>(0);
+  const [currencies, setCurrencies] = useState<Currency[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchUserData();
+    fetchBalance();
+    fetchCurrencies();
+    fetchTransactions();
   }, []);
 
   const fetchUserData = async () => {
     try {
-      const response = await fetch('/api/check-auth');
+      const response = await fetch('/api/check-auth', {
+        credentials: 'include'
+      });
       if (response.ok) {
         const data = await response.json();
         if (data.user) {
@@ -29,38 +56,55 @@ export default function Profile() {
       }
     } catch (error) {
       console.error('Error fetching user data:', error);
+    }
+  };
+
+  const fetchBalance = async () => {
+    try {
+      const response = await fetch('/api/wallet/balance', {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setBalance(data.balance || 0);
+      }
+    } catch (error) {
+      console.error('Error fetching balance:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const logout = async () => {
+  const fetchCurrencies = async () => {
     try {
-      await fetch('/api/logout', { method: 'POST' });
-      window.location.href = '/';
+      const response = await fetch('/api/wallet/currencies', {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setCurrencies(data.currencies || []);
+      }
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('Error fetching currencies:', error);
     }
   };
 
-  if (loading) {
-    return (
-      <Flex fillWidth paddingY="128" horizontal="center">
-        <Spinner />
-      </Flex>
-    );
-  }
-
-  if (!user) {
-    return (
-      <Flex fillWidth paddingY="128" horizontal="center">
-        <Text>User not found</Text>
-      </Flex>
-    );
-  }
+  const fetchTransactions = async () => {
+    try {
+      const response = await fetch('/api/wallet/history', {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setTransactions(data.transactions?.slice(0, 3) || []); // Show only 3 recent transactions
+      }
+    } catch (error) {
+      console.error('Error fetching transactions:', error);
+    }
+  };
 
   return (
-    <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
+    <Flex fillWidth paddingX="m" paddingY="l" direction="column" gap="l">
       <Flex fillWidth horizontal="between" vertical="center">
         <Heading variant="display-strong-s">
           Profile
@@ -70,112 +114,223 @@ export default function Profile() {
         </Button>
       </Flex>
 
-      {/* User Info Card */}
-      <Card padding="xl" fillWidth>
-        <Flex direction="column" gap="l">
-          <Heading variant="heading-strong-m">Account Information</Heading>
+      {/* Profile / Account Information */}
+      <Card padding="l" fillWidth style={{ 
+        background: 'linear-gradient(135deg, var(--neutral-alpha-weak) 0%, var(--brand-alpha-weak) 100%)',
+        border: '1px solid var(--neutral-border-medium)'
+      }}>
+        <Flex direction="column" gap="m">
+          <Heading variant="heading-strong-m">Profile</Heading>
+          <Text variant="body-default-m" color="neutral-medium">Account Information</Text>
           
-          <Flex direction="column" gap="m">
+          <Grid columns="3" gap="m" fillWidth>
             <Flex direction="column" gap="xs">
-              <Text variant="body-default-s" color="neutral-medium">
-                Full Name
-              </Text>
-              <Text variant="body-default-m">
-                {user.name}
-              </Text>
+              <Text variant="body-default-s" color="neutral-medium">Full Name</Text>
+              <Text variant="body-default-m" weight="strong">{user?.name || 'Demo User'}</Text>
             </Flex>
-
             <Flex direction="column" gap="xs">
-              <Text variant="body-default-s" color="neutral-medium">
-                Email Address
-              </Text>
-              <Text variant="body-default-m">
-                {user.email}
-              </Text>
+              <Text variant="body-default-s" color="neutral-medium">Email Address</Text>
+              <Text variant="body-default-m" weight="strong">{user?.email || 'demo@bantu-sphere.com'}</Text>
             </Flex>
-
             <Flex direction="column" gap="xs">
-              <Text variant="body-default-s" color="neutral-medium">
-                User ID
-              </Text>
-              <Text variant="body-default-m" style={{ fontFamily: 'monospace' }}>
-                {user.id}
-              </Text>
+              <Text variant="body-default-s" color="neutral-medium">User ID</Text>
+              <Text variant="body-default-m" weight="strong">{user?.id || '550e8400-e29b-41d4-a716-446655440000'}</Text>
             </Flex>
-
-            <Flex direction="column" gap="xs">
-              <Text variant="body-default-s" color="neutral-medium">
-                Account Balance
-              </Text>
-              <Text variant="heading-strong-l" color="accent-medium">
-                ${(user.balance / 100).toFixed(2)}
-              </Text>
-            </Flex>
-          </Flex>
+          </Grid>
         </Flex>
       </Card>
 
-      {/* Security Settings */}
-      <Card padding="xl" fillWidth>
-        <Flex direction="column" gap="l">
-          <Heading variant="heading-strong-m">Security Settings</Heading>
-          
-          <Flex direction="column" gap="m">
-            <Flex horizontal="between" vertical="center">
-              <Text variant="body-default-m">Two-Factor Authentication</Text>
-              <Text variant="body-default-s" color="success-medium">Enabled</Text>
-            </Flex>
-            
-            <Flex horizontal="between" vertical="center">
-              <Text variant="body-default-m">SMS Alerts</Text>
-              <Text variant="body-default-s" color="success-medium">Enabled</Text>
-            </Flex>
-            
-            <Flex horizontal="between" vertical="center">
-              <Text variant="body-default-m">Email Notifications</Text>
-              <Text variant="body-default-s" color="success-medium">Enabled</Text>
-            </Flex>
-            
-            <Flex horizontal="between" vertical="center">
-              <Text variant="body-default-m">Transaction PIN</Text>
-              <Text variant="body-default-s" color="warning-medium">Disabled</Text>
-            </Flex>
-          </Flex>
-        </Flex>
-      </Card>
-
-      {/* Account Actions */}
-      <Card padding="xl" fillWidth>
-        <Flex direction="column" gap="l">
-          <Heading variant="heading-strong-m">Account Actions</Heading>
-          
-          <Flex direction="column" gap="m">
-            <Button variant="secondary" fillWidth>
-              Change Password
-            </Button>
-            <Button variant="secondary" fillWidth>
-              Update Security Settings
-            </Button>
-            <Button variant="secondary" fillWidth>
-              Download Transaction History
-            </Button>
-            <Button variant="danger" fillWidth onClick={logout}>
-              Sign Out
-            </Button>
-          </Flex>
-        </Flex>
-      </Card>
-
-      {/* Demo Notice */}
-      <Card padding="l" fillWidth>
+      {/* Enhanced Balance Card */}
+      <Card padding="l" fillWidth style={{ 
+        background: 'linear-gradient(135deg, var(--accent-alpha-weak) 0%, var(--brand-alpha-weak) 100%)',
+        border: '1px solid var(--accent-border-medium)'
+      }}>
         <Flex direction="column" gap="s">
-          <Heading variant="heading-strong-s" color="warning-medium">
-            Demo Account Notice
+          <Flex horizontal="between" vertical="center">
+            <Text variant="body-default-s" color="neutral-medium">
+              Total Balance
+            </Text>
+            <Icon name="eye" size="s" color="neutral-medium" />
+          </Flex>
+          <Heading variant="display-strong-l" color="accent-strong" style={{
+            fontSize: '2.5rem',
+            fontWeight: '700',
+            letterSpacing: '-0.02em'
+          }}>
+            ${(balance / 100).toFixed(2)}
           </Heading>
-          <Text variant="body-default-s" color="neutral-medium">
-            This is a demo wallet application. No real money transactions are processed. 
-            All balances and transactions are simulated for demonstration purposes only.
+          <Text variant="body-default-s" color="success-medium">
+            +$124.50 this month
           </Text>
+        </Flex>
+      </Card>
+
+      {/* Action Buttons */}
+      <Grid columns="4" gap="m" fillWidth>
+        <Button
+          href="/send"
+          variant="primary"
+          style={{
+            padding: '0.75rem',
+            height: 'auto',
+            flexDirection: 'column',
+            gap: '0.25rem',
+            borderRadius: 'var(--radius-m)'
+          }}
+        >
+          <Icon name="send" size="s" />
+          <Text variant="body-default-xs" weight="strong">Send</Text>
+        </Button>
+        
+        <Button
+          href="/receive"
+          variant="secondary"
+          style={{
+            padding: '0.75rem',
+            height: 'auto',
+            flexDirection: 'column',
+            gap: '0.25rem',
+            borderRadius: 'var(--radius-m)',
+            background: 'var(--success-medium)',
+            color: 'white'
+          }}
+        >
+          <Icon name="download" size="s" />
+          <Text variant="body-default-xs" weight="strong">Request</Text>
+        </Button>
+        
+        <Button
+          variant="tertiary"
+          style={{
+            padding: '0.75rem',
+            height: 'auto',
+            flexDirection: 'column',
+            gap: '0.25rem',
+            borderRadius: 'var(--radius-m)',
+            background: 'var(--info-medium)',
+            color: 'white'
+          }}
+        >
+          <Icon name="upload" size="s" />
+          <Text variant="body-default-xs" weight="strong">Deposit</Text>
+        </Button>
+        
+        <Button
+          href="/qr"
+          variant="danger"
+          style={{
+            padding: '0.75rem',
+            height: 'auto',
+            flexDirection: 'column',
+            gap: '0.25rem',
+            borderRadius: 'var(--radius-m)',
+            background: 'var(--warning-medium)',
+            color: 'white'
+          }}
+        >
+          <Icon name="qrCode" size="s" />
+          <Text variant="body-default-xs" weight="strong">Scan</Text>
+        </Button>
+      </Grid>
+
+      {/* Multi-Currency Wallet */}
+      <Card padding="l" fillWidth>
+        <Flex direction="column" gap="m">
+          <Heading variant="heading-strong-m">Multi-Currency Wallet</Heading>
+          <Grid columns="2" gap="m" fillWidth>
+            {currencies.slice(0, 4).map((currency) => (
+              <Flex key={currency.code} 
+                paddingX="m" 
+                paddingY="s" 
+                horizontal="between" 
+                vertical="center"
+                style={{ 
+                  border: '1px solid var(--neutral-border-weak)',
+                  borderRadius: 'var(--radius-s)',
+                  background: currency.isPrimary ? 'var(--brand-alpha-weak)' : 'var(--neutral-alpha-weak)'
+                }}
+              >
+                <Flex direction="column" gap="xs">
+                  <Text variant="body-default-s" color="neutral-medium" weight="strong">
+                    {currency.code}
+                  </Text>
+                  <Text variant="body-default-m" color="neutral-strong" weight="strong">
+                    {currency.symbol}{(currency.balance / 100).toFixed(2)}
+                  </Text>
+                </Flex>
+                <Text style={{ fontSize: '1.2rem' }}>{currency.flag}</Text>
+              </Flex>
+            ))}
+          </Grid>
+        </Flex>
+      </Card>
+
+      {/* Recent Transactions */}
+      <Card padding="l" fillWidth>
+        <Flex direction="column" gap="m">
+          <Flex horizontal="between" vertical="center">
+            <Heading variant="heading-strong-m">Recent Transactions</Heading>
+            <Button href="/history" variant="tertiary">
+              View All
+            </Button>
+          </Flex>
+          
+          {transactions.length === 0 ? (
+            <Flex direction="column" gap="s" horizontal="center" paddingY="m">
+              <Icon name="creditCard" size="m" color="neutral-medium" />
+              <Text variant="body-default-s" color="neutral-medium" align="center">
+                No recent transactions
+              </Text>
+            </Flex>
+          ) : (
+            <Flex direction="column" gap="s">
+              {transactions.map((transaction) => (
+                <Flex
+                  key={transaction.id}
+                  horizontal="between"
+                  vertical="center"
+                  paddingY="s"
+                  paddingX="m"
+                  style={{
+                    border: '1px solid var(--neutral-border-weak)',
+                    borderRadius: 'var(--radius-s)',
+                    background: 'var(--neutral-alpha-weak)'
+                  }}
+                >
+                  <Flex gap="s" vertical="center">
+                    <div style={{
+                      width: '32px',
+                      height: '32px',
+                      background: transaction.isNegative ? 'var(--danger-alpha-weak)' : 'var(--success-alpha-weak)',
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}>
+                      <Icon 
+                        name={transaction.isNegative ? "arrowUp" : "arrowDown"} 
+                        size="xs" 
+                        color={transaction.isNegative ? "danger-medium" : "success-medium"} 
+                      />
+                    </div>
+                    <Flex direction="column" gap="xs">
+                      <Text variant="body-default-s" weight="strong">{transaction.description}</Text>
+                      <Text variant="body-default-xs" color="neutral-medium">
+                        {new Date(transaction.created).toLocaleDateString()} • {transaction.status}
+                      </Text>
+                    </Flex>
+                  </Flex>
+                  <Text 
+                    variant="body-default-s" 
+                    weight="strong"
+                    color={transaction.isNegative ? "danger-medium" : "success-medium"}
+                  >
+                    {transaction.isNegative ? '-' : '+'}${(transaction.amount / 100).toFixed(2)}
+                  </Text>
+                </Flex>
+              ))}
+            </Flex>
+          )}
         </Flex>
       </Card>
     </Flex>

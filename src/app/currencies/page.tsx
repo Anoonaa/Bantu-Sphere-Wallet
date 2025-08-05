@@ -10,7 +10,8 @@ import {
   Grid,
   Icon,
   Badge,
-  Input
+  Input,
+  Spinner
 } from "@once-ui-system/core";
 
 interface Currency {
@@ -20,32 +21,72 @@ interface Currency {
   rate: number;
   flag: string;
   balance: number;
+  isPrimary: boolean;
 }
 
-const currencies: Currency[] = [
-  { code: 'USD', name: 'US Dollar', symbol: '$', rate: 1.00, flag: '🇺🇸', balance: 2450.75 },
-  { code: 'EUR', name: 'Euro', symbol: '€', rate: 0.85, flag: '🇪🇺', balance: 1850.32 },
-  { code: 'GBP', name: 'British Pound', symbol: '£', rate: 0.73, flag: '🇬🇧', balance: 980.45 },
-  { code: 'BTC', name: 'Bitcoin', symbol: '₿', rate: 0.000024, flag: '₿', balance: 0.05432 },
-  { code: 'ETH', name: 'Ethereum', symbol: 'Ξ', rate: 0.00041, flag: 'Ξ', balance: 1.2456 },
-  { code: 'JPY', name: 'Japanese Yen', symbol: '¥', rate: 110.50, flag: '🇯🇵', balance: 125430 }
-];
-
 export default function MultiCurrency() {
+  const [currencies, setCurrencies] = useState<Currency[]>([]);
+  const [totalValueUSD, setTotalValueUSD] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [convertAmount, setConvertAmount] = useState('');
   const [fromCurrency, setFromCurrency] = useState('USD');
   const [toCurrency, setToCurrency] = useState('EUR');
+  const [convertedAmount, setConvertedAmount] = useState(0);
 
-  const totalBalanceUSD = currencies.reduce((total, currency) => {
-    return total + (currency.balance * currency.rate);
-  }, 0);
+  useEffect(() => {
+    fetchCurrencies();
+  }, []);
 
-  const convertCurrency = (amount: number, from: string, to: string) => {
-    const fromRate = currencies.find(c => c.code === from)?.rate || 1;
-    const toRate = currencies.find(c => c.code === to)?.rate || 1;
-    return (amount * fromRate) / toRate;
+  const fetchCurrencies = async () => {
+    try {
+      const response = await fetch('/api/wallet/currencies', {
+        credentials: 'include'
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setCurrencies(data.currencies);
+        setTotalValueUSD(data.totalValueUSD);
+      }
+    } catch (error) {
+      console.error('Error fetching currencies:', error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const convertCurrency = async () => {
+    if (!convertAmount || parseFloat(convertAmount) <= 0) return;
+
+    try {
+      const response = await fetch('/api/wallet/currencies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          fromCurrency,
+          toCurrency,
+          amount: parseFloat(convertAmount)
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setConvertedAmount(data.convertedAmount);
+      }
+    } catch (error) {
+      console.error('Error converting currency:', error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Flex fillWidth paddingY="128" horizontal="center">
+        <Spinner />
+      </Flex>
+    );
+  }
 
   return (
     <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
@@ -68,7 +109,7 @@ export default function MultiCurrency() {
             Total Portfolio Value
           </Text>
           <Heading variant="display-strong-l" color="info-strong" align="center">
-            ${totalBalanceUSD.toFixed(2)}
+            ${totalValueUSD.toFixed(2)}
           </Heading>
           <Badge background="success-alpha-weak" color="success-medium">
             +5.2% today
@@ -189,8 +230,8 @@ export default function MultiCurrency() {
                 style={{ minHeight: '44px' }}
               >
                 <Text variant="body-default-m" color="accent-medium">
-                  {convertAmount ? 
-                    convertCurrency(parseFloat(convertAmount), fromCurrency, toCurrency).toFixed(6) : 
+                  {convertAmount && convertedAmount ? 
+                    convertedAmount.toFixed(6) : 
                     '0.00'
                   }
                 </Text>
@@ -198,7 +239,12 @@ export default function MultiCurrency() {
             </Flex>
           </Grid>
           
-          <Button variant="primary" fillWidth>
+          <Button 
+            variant="primary" 
+            fillWidth
+            onClick={convertCurrency}
+            disabled={!convertAmount || parseFloat(convertAmount) <= 0}
+          >
             Convert Currency
           </Button>
         </Flex>

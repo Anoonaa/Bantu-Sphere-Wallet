@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bantu Sphere Wallet - API Test Page</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1, h2 {
+            color: #333;
+            border-bottom: 3px solid #007acc;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #007acc;
+        }
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #005a99;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .warning {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        .log {
+            background: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin: 10px 0;
+        }
+        input, select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 5px;
+            font-size: 14px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .status.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Bantu Sphere Wallet - API Test Page</h1>
+        <p>This page allows you to test all the wallet APIs directly in your browser.</p>
+        
+        <div class="status" id="authStatus">
+            <strong>Authentication Status:</strong> <span id="authText">Not logged in</span>
+        </div>
+    </div>
+
+    <div class="grid">
+        <!-- Authentication Tests -->
+        <div class="container">
+            <h2>🔐 Authentication Tests</h2>
+            
+            <div class="test-section">
+                <h3>Login Test</h3>
+                <input type="email" id="loginEmail" placeholder="Email" value="test@example.com">
+                <input type="password" id="loginPassword" placeholder="Password" value="password123">
+                <br>
+                <button onclick="testLogin()">Test Login</button>
+                <button onclick="testCheckAuth()">Check Auth Status</button>
+                <button onclick="testLogout()">Test Logout</button>
+            </div>
+        </div>
+
+        <!-- Wallet Operations -->
+        <div class="container">
+            <h2>💰 Wallet Operations</h2>
+            
+            <div class="test-section">
+                <h3>Balance & Transactions</h3>
+                <button onclick="testBalance()">Get Balance</button>
+                <button onclick="testTransactionHistory()">Get Transaction History</button>
+            </div>
+
+            <div class="test-section">
+                <h3>Send Money</h3>
+                <input type="email" id="recipientEmail" placeholder="Recipient Email" value="recipient@example.com">
+                <input type="number" id="sendAmount" placeholder="Amount" value="25">
+                <input type="text" id="sendDescription" placeholder="Description" value="Test transfer">
+                <br>
+                <button onclick="testSendMoney()">Send Money</button>
+            </div>
+
+            <div class="test-section">
+                <h3>Add Funds</h3>
+                <input type="number" id="addAmount" placeholder="Amount" value="100">
+                <input type="text" id="addDescription" placeholder="Description" value="Test deposit">
+                <br>
+                <button onclick="testAddFunds()">Add Funds</button>
+            </div>
+        </div>
+
+        <!-- Other Features -->
+        <div class="container">
+            <h2>🏦 Other Features</h2>
+            
+            <div class="test-section">
+                <h3>Bank Accounts</h3>
+                <button onclick="testBankAccounts()">Get Bank Accounts</button>
+            </div>
+
+            <div class="test-section">
+                <h3>QR Payments</h3>
+                <button onclick="testQRPayments()">Get QR Payments</button>
+            </div>
+
+            <div class="test-section">
+                <h3>Debug & Testing</h3>
+                <button onclick="testDebugUsers()">Check All Users</button>
+                <button onclick="testRecipientLogin()">Login as Recipient</button>
+                <button onclick="runTransferTest()">Full Transfer Test</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Output -->
+    <div class="container">
+        <h2>📋 Test Log</h2>
+        <button onclick="clearLog()">Clear Log</button>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <div class="log" id="testLog">Ready to run tests...\n</div>
+    </div>
+
+    <script>
+        let isAuthenticated = false;
+
+        function log(message, type = 'info') {
+            const logElement = document.getElementById('testLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const colors = {
+                success: '#00ff00',
+                error: '#ff4444',
+                warning: '#ffaa00',
+                info: '#00ddff'
+            };
+            const color = colors[type] || colors.info;
+            logElement.innerHTML += `<span style="color: ${color}">[${timestamp}] ${message}</span>\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('testLog').innerHTML = 'Log cleared...\n';
+        }
+
+        function updateAuthStatus(authenticated, user = null) {
+            isAuthenticated = authenticated;
+            const statusElement = document.getElementById('authStatus');
+            const textElement = document.getElementById('authText');
+            
+            if (authenticated) {
+                statusElement.className = 'status success';
+                textElement.textContent = user ? `Logged in as ${user.email}` : 'Authenticated';
+            } else {
+                statusElement.className = 'status error';
+                textElement.textContent = 'Not logged in';
+            }
+        }
+
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const response = await fetch(endpoint, {
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                const data = await response.json();
+                return { status: response.status, data, ok: response.ok };
+            } catch (error) {
+                log(`API Error: ${error.message}`, 'error');
+                return { status: 0, data: null, ok: false, error: error.message };
+            }
+        }
+
+        async function testLogin() {
+            log('Testing login...', 'info');
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const result = await apiCall('/api/login', {
+                method: 'POST',
+                body: JSON.stringify({ email, password })
+            });
+
+            if (result.ok) {
+                log('✅ Login successful!', 'success');
+                updateAuthStatus(true, result.data.user);
+            } else {
+                log(`❌ Login failed: ${result.data?.message || 'Unknown error'}`, 'error');
+                updateAuthStatus(false);
+            }
+        }
+
+        async function testCheckAuth() {
+            log('Checking authentication status...', 'info');
+            const result = await apiCall('/api/check-auth');
+
+            if (result.ok && result.data.authenticated) {
+                log('✅ User is authenticated', 'success');
+                updateAuthStatus(true, result.data.user);
+            } else {
+                log('❌ User is not authenticated', 'error');
+                updateAuthStatus(false);
+            }
+        }
+
+        async function testLogout() {
+            log('Testing logout...', 'info');
+            const result = await apiCall('/api/logout', { method: 'POST' });
+
+            if (result.ok) {
+                log('✅ Logout successful!', 'success');
+                updateAuthStatus(false);
+            } else {
+                log('❌ Logout failed', 'error');
+            }
+        }
+
+        async function testBalance() {
+            log('Getting wallet balance...', 'info');
+            const result = await apiCall('/api/wallet/balance');
+
+            if (result.ok) {
+                log(`✅ Balance: $${result.data.formattedBalance}`, 'success');
+            } else {
+                log(`❌ Balance check failed: ${result.data?.message || 'Unknown error'}`, 'error');
+            }
+        }
+
+        async function testTransactionHistory() {
+            log('Getting transaction history...', 'info');
+            const result = await apiCall('/api/wallet/history');
+
+            if (result.ok) {
+                const transactions = result.data.transactions || [];
+                log(`✅ Found ${transactions.length} transactions`, 'success');
+                if (transactions.length > 0) {
+                    log(`Latest: ${transactions[0].description} - ${transactions[0].formattedAmount}`, 'info');
+                }
+            } else {
+                log(`❌ Transaction history failed: ${result.data?.error || 'Unknown error'}`, 'error');
+            }
+        }
+
+        async function testSendMoney() {
+            log('Testing send money...', 'info');
+            const recipientEmail = document.getElementById('recipientEmail').value;
+            const amount = parseFloat(document.getElementById('sendAmount').value);
+            const description = document.getElementById('sendDescription').value;
+
+            // Get sender balance before transfer
+            const beforeBalanceResult = await apiCall('/api/wallet/balance');
+            if (beforeBalanceResult.ok) {
+                log(`Sender balance before: $${beforeBalanceResult.data.formattedBalance}`, 'info');
+            }
+
+            const result = await apiCall('/api/wallet/send', {
+                method: 'POST',
+                body: JSON.stringify({ recipientEmail, amount, description })
+            });
+
+            if (result.ok) {
+                log(`✅ Sent $${amount} to ${recipientEmail}. New balance: $${result.data.formattedBalance}`, 'success');
+                log(`   Recipient exists: ${result.data.recipientExists}`, 'info');
+                log(`   Message: ${result.data.message}`, 'info');
+                
+                if (result.data.recipientTransaction) {
+                    log(`   Recipient transaction created: ${result.data.recipientTransaction.id}`, 'success');
+                } else {
+                    log(`   No recipient transaction (external recipient)`, 'warning');
+                }
+
+                // Check recipient balance if they exist in our system
+                if (result.data.recipientExists) {
+                    log('Checking recipient balance...', 'info');
+                    setTimeout(async () => {
+                        // We can't directly check recipient balance without logging in as them
+                        // But we can suggest the user to check manually
+                        log(`💡 To verify recipient received funds, login as ${recipientEmail}`, 'info');
+                    }, 1000);
+                }
+            } else {
+                log(`❌ Send failed: ${result.data?.message || 'Unknown error'}`, 'error');
+            }
+        }
+
+        async function testAddFunds() {
+            log('Testing add funds...', 'info');
+            const amount = parseFloat(document.getElementById('addAmount').value);
+            const description = document.getElementById('addDescription').value;
+
+            const result = await apiCall('/api/wallet/add-funds', {
+                method: 'POST',
+                body: JSON.stringify({ amount, description })
+            });
+
+            if (result.ok) {
+                log(`✅ Added $${amount} to wallet. New balance: $${result.data.formattedBalance}`, 'success');
+            } else {
+                log(`❌ Add funds failed: ${result.data?.message || 'Unknown error'}`, 'error');
+            }
+        }
+
+        async function testBankAccounts() {
+            log('Getting bank accounts...', 'info');
+            const result = await apiCall('/api/wallet/bank-accounts');
+
+            if (result.ok) {
+                log(`✅ Bank accounts retrieved: ${JSON.stringify(result.data)}`, 'success');
+            } else {
+                log(`❌ Bank accounts failed: ${result.data?.message || 'Unknown error'}`, 'error');
+            }
+        }
+
+        async function testQRPayments() {
+            log('Getting QR payments...', 'info');
+            const result = await apiCall('/api/wallet/qr-payments');
+
+            if (result.ok) {
+                log(`✅ QR payments retrieved: ${JSON.stringify(result.data)}`, 'success');
+            } else {
+                log(`❌ QR payments failed: ${result.data?.message || 'Unknown error'}`, 'error');
+            }
+        }
+
+        async function testPageAccess(path) {
+            log(`Testing page access: ${path}`, 'info');
+            try {
+                const response = await fetch(path, { credentials: 'include' });
+                if (response.ok) {
+                    log(`✅ Page ${path} is accessible`, 'success');
+                } else {
+                    log(`❌ Page ${path} returned status ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Failed to access ${path}: ${error.message}`, 'error');
+            }
+        }
+
+        async function testDebugUsers() {
+            log('Getting all users from database...', 'info');
+            const result = await apiCall('/api/debug/users');
+
+            if (result.ok) {
+                log(`✅ Found ${result.data.totalUsers} users in database`, 'success');
+                result.data.users.forEach(user => {
+                    const balance = user.wallets[0]?.balance || 0;
+                    log(`   ${user.email} (${user.name}) - Balance: $${balance.toFixed(2)}`, 'info');
+                });
+                
+                log(`Recent transactions: ${result.data.totalTransactions}`, 'info');
+                result.data.recentTransactions.slice(0, 5).forEach(tx => {
+                    log(`   ${tx.type}: $${tx.amount} - ${tx.description}`, 'info');
+                });
+            } else {
+                log(`❌ Debug users failed: ${result.data?.error || 'Unknown error'}`, 'error');
+            }
+        }
+
+        async function testRecipientLogin() {
+            log('Testing login as recipient...', 'info');
+            const result = await apiCall('/api/login', {
+                method: 'POST',
+                body: JSON.stringify({
+                    email: 'recipient@example.com',
+                    password: 'password123'
+                })
+            });
+
+            if (result.ok) {
+                log('✅ Recipient login successful!', 'success');
+                updateAuthStatus(true, result.data.user);
+                
+                // Get recipient balance
+                const balanceResult = await apiCall('/api/wallet/balance');
+                if (balanceResult.ok) {
+                    log(`✅ Recipient balance: $${balanceResult.data.formattedBalance}`, 'success');
+                }
+                
+                // Get recipient transactions
+                const historyResult = await apiCall('/api/wallet/history');
+                if (historyResult.ok) {
+                    const transactions = historyResult.data.transactions || [];
+                    log(`✅ Recipient has ${transactions.length} transactions`, 'success');
+                    transactions.slice(0, 3).forEach(tx => {
+                        log(`   ${tx.type}: ${tx.formattedAmount} - ${tx.description}`, 'info');
+                    });
+                }
+            } else {
+                log(`❌ Recipient login failed: ${result.data?.message || 'Unknown error'}`, 'error');
+            }
+        }
+
+        async function runTransferTest() {
+            log('🚀 Running comprehensive transfer test...', 'info');
+            log('========================================', 'info');
+            
+            // Step 1: Login as sender
+            log('Step 1: Login as sender (test@example.com)...', 'info');
+            const senderLogin = await apiCall('/api/login', {
+                method: 'POST',
+                body: JSON.stringify({
+                    email: 'test@example.com',
+                    password: 'password123'
+                })
+            });
+            
+            if (!senderLogin.ok) {
+                log('❌ Sender login failed', 'error');
+                return;
+            }
+            
+            log('✅ Sender logged in', 'success');
+            
+            // Step 2: Get sender initial balance
+            const senderInitialBalance = await apiCall('/api/wallet/balance');
+            if (senderInitialBalance.ok) {
+                log(`Sender initial balance: $${senderInitialBalance.data.formattedBalance}`, 'info');
+            }
+            
+            // Step 3: Send money
+            log('Step 2: Sending $15 to recipient@example.com...', 'info');
+            const transferResult = await apiCall('/api/wallet/send', {
+                method: 'POST',
+                body: JSON.stringify({
+                    recipientEmail: 'recipient@example.com',
+                    amount: 15,
+                    description: 'Transfer test'
+                })
+            });
+            
+            if (!transferResult.ok) {
+                log(`❌ Transfer failed: ${transferResult.data?.message}`, 'error');
+                return;
+            }
+            
+            log('✅ Transfer completed!', 'success');
+            log(`Sender new balance: $${transferResult.data.formattedBalance}`, 'info');
+            log(`Recipient exists: ${transferResult.data.recipientExists}`, 'info');
+            
+            // Step 4: Check recipient
+            if (transferResult.data.recipientExists) {
+                log('Step 3: Checking recipient account...', 'info');
+                
+                // Login as recipient
+                const recipientLogin = await apiCall('/api/login', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        email: 'recipient@example.com',
+                        password: 'password123'
+                    })
+                });
+                
+                if (recipientLogin.ok) {
+                    log('✅ Recipient login successful', 'success');
+                    
+                    // Check recipient balance
+                    const recipientBalance = await apiCall('/api/wallet/balance');
+                    if (recipientBalance.ok) {
+                        log(`✅ Recipient balance: $${recipientBalance.data.formattedBalance}`, 'success');
+                    }
+                    
+                    // Check recipient transactions
+                    const recipientHistory = await apiCall('/api/wallet/history');
+                    if (recipientHistory.ok) {
+                        const transactions = recipientHistory.data.transactions || [];
+                        log(`✅ Recipient transactions: ${transactions.length}`, 'success');
+                        
+                        const recentReceive = transactions.find(tx => tx.type === 'receive');
+                        if (recentReceive) {
+                            log(`✅ Found receive transaction: ${recentReceive.formattedAmount}`, 'success');
+                        } else {
+                            log('❌ No receive transaction found', 'error');
+                        }
+                    }
+                }
+            }
+            
+            log('🎉 Transfer test completed!', 'success');
+        }
+
+        async function runAllTests() {
+            log('🚀 Running comprehensive test suite...', 'info');
+            log('=====================================', 'info');
+            
+            // Test authentication first
+            await testCheckAuth();
+            
+            if (!isAuthenticated) {
+                log('⚠️ Not authenticated, testing login...', 'warning');
+                await testLogin();
+            }
+            
+            if (isAuthenticated) {
+                log('Running wallet tests...', 'info');
+                await testBalance();
+                await testTransactionHistory();
+                await testBankAccounts();
+                await testQRPayments();
+                
+                // Test a small transaction
+                log('Testing transaction flow...', 'info');
+                await testAddFunds();
+                await testSendMoney();
+                await testTransactionHistory();
+            }
+            
+            log('🎉 Test suite completed!', 'success');
+        }
+
+        // Initialize page
+        window.onload = function() {
+            log('🧪 Bantu Sphere Wallet Test Page Ready', 'info');
+            log('Click buttons above to test functionality', 'info');
+            testCheckAuth();
+        };
+    </script>
+</body>
+</html>

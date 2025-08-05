@@ -7,6 +7,7 @@ import { Fade, Flex, Line, ToggleButton, Button } from "@once-ui-system/core";
 
 import { routes, display, person, dashboard, send, receive, history, profile } from "@/resources";
 import { ThemeToggle } from "./ThemeToggle";
+import { NotificationButton } from "./NotificationButton";
 import styles from "./Header.module.scss";
 
 type TimeDisplayProps = {
@@ -203,6 +204,12 @@ export const Header = () => {
                   >
                     Sign In
                   </Button>
+                </>
+              )}
+              {isAuthenticated && (
+                <>
+                  <Line background="neutral-alpha-medium" vert maxHeight="24" />
+                  <NotificationButton />
                 </>
               )}
               {display.themeSwitcher && (

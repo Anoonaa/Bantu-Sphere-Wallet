@@ -29,8 +29,11 @@ export default function History() {
       });
       if (response.ok) {
         const data = await response.json();
-        // The API returns transactions directly as an array
-        setTransactions(Array.isArray(data) ? data : []);
+        console.log('Transaction data received:', data);
+        
+        // Handle both formats: direct array or object with transactions property
+        const transactionsList = data.transactions || data;
+        setTransactions(Array.isArray(transactionsList) ? transactionsList : []);
       } else {
         console.error('Failed to fetch transactions:', response.status);
         setTransactions([]);
@@ -90,7 +93,7 @@ export default function History() {
               This Month
             </Text>
             <Heading variant="heading-strong-l">
-              ${transactions.reduce((sum, tx) => sum + Math.abs(tx.amount), 0) / 100}
+              ${transactions.reduce((sum, tx) => sum + Math.abs(tx.amount || 0), 0).toFixed(2)}
             </Heading>
           </Flex>
         </Card>

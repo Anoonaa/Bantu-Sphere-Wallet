@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple API Test - Bantu Sphere Wallet</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .log {
+            background: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #005a99;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .success { color: #00ff00; }
+        .error { color: #ff4444; }
+        .warning { color: #ffaa00; }
+        .info { color: #00ddff; }
+    </style>
+</head>
+<body>
+    <div class="test-box">
+        <h1>🔧 Simple API Diagnostic Tool</h1>
+        <p>This tool checks if your development server and APIs are working correctly.</p>
+        
+        <button onclick="testServerConnection()">1. Test Server Connection</button>
+        <button onclick="testDatabaseConnection()">2. Test Database Connection</button>
+        <button onclick="testLogin()">3. Test Login</button>
+        <button onclick="runFullDiagnostic()">🧪 Run Full Diagnostic</button>
+        <button onclick="clearLog()">Clear Log</button>
+    </div>
+
+    <div class="test-box">
+        <h3>Test Credentials</h3>
+        <input type="email" id="testEmail" value="test@example.com" placeholder="Email">
+        <input type="password" id="testPassword" value="password123" placeholder="Password">
+    </div>
+
+    <div class="test-box">
+        <h3>Diagnostic Log</h3>
+        <div class="log" id="logOutput">Ready to run diagnostics...\n</div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logElement = document.getElementById('logOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type;
+            logElement.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('logOutput').innerHTML = 'Log cleared...\n';
+        }
+
+        async function testServerConnection() {
+            log('🔍 Testing server connection...', 'info');
+            
+            try {
+                const response = await fetch('/', {
+                    method: 'GET',
+                    cache: 'no-cache'
+                });
+                
+                log(`Server response status: ${response.status}`, 'info');
+                
+                if (response.ok) {
+                    log('✅ Development server is running!', 'success');
+                    
+                    // Test a simple API endpoint
+                    const healthCheck = await fetch('/api/health');
+                    if (healthCheck.ok) {
+                        log('✅ API endpoints are accessible', 'success');
+                    } else {
+                        log('⚠️ API health check failed', 'warning');
+                    }
+                    
+                    return true;
+                } else {
+                    log('❌ Server returned error status', 'error');
+                    return false;
+                }
+            } catch (error) {
+                log(`❌ Server connection failed: ${error.message}`, 'error');
+                log('💡 Make sure you run "npm run dev" first', 'warning');
+                return false;
+            }
+        }
+
+        async function testDatabaseConnection() {
+            log('🗄️ Testing database connection...', 'info');
+            
+            try {
+                const response = await fetch('/api/debug/users', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                log(`Database API response status: ${response.status}`, 'info');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('✅ Database connection successful!', 'success');
+                    log(`Found ${data.totalUsers} users in database`, 'info');
+                    
+                    if (data.totalUsers === 0) {
+                        log('⚠️ No users found - run the SQL setup script', 'warning');
+                        log('💡 Run the simple-user-setup.sql in Supabase', 'info');
+                    }
+                    
+                    return true;
+                } else {
+                    const errorText = await response.text();
+                    log('❌ Database connection failed', 'error');
+                    log(`Error: ${errorText}`, 'error');
+                    return false;
+                }
+            } catch (error) {
+                log(`❌ Database test failed: ${error.message}`, 'error');
+                log('💡 Check your Supabase credentials in .env.local', 'warning');
+                return false;
+            }
+        }
+
+        async function testLogin() {
+            log('🔐 Testing login functionality...', 'info');
+            
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ email, password })
+                });
+                
+                log(`Login API response status: ${response.status}`, 'info');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('✅ Login successful!', 'success');
+                    log(`Logged in as: ${data.user.email} (${data.user.name})`, 'info');
+                    
+                    // Test authenticated endpoint
+                    const balanceResponse = await fetch('/api/wallet/balance', {
+                        credentials: 'include'
+                    });
+                    
+                    if (balanceResponse.ok) {
+                        const balanceData = await balanceResponse.json();
+                        log(`✅ Wallet balance: $${balanceData.formattedBalance}`, 'success');
+                    } else {
+                        log('⚠️ Balance check failed after login', 'warning');
+                    }
+                    
+                    return true;
+                } else {
+                    const errorData = await response.json();
+                    log('❌ Login failed', 'error');
+                    log(`Error: ${errorData.message || 'Unknown error'}`, 'error');
+                    
+                    if (response.status === 401) {
+                        log('💡 User not found - run the SQL setup script', 'warning');
+                    }
+                    
+                    return false;
+                }
+            } catch (error) {
+                log(`❌ Login test failed: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function runFullDiagnostic() {
+            log('🚀 Running full diagnostic...', 'info');
+            log('=============================', 'info');
+            
+            const serverOk = await testServerConnection();
+            if (!serverOk) {
+                log('🛑 Cannot continue - server not running', 'error');
+                return;
+            }
+            
+            const dbOk = await testDatabaseConnection();
+            if (!dbOk) {
+                log('🛑 Cannot continue - database connection failed', 'error');
+                return;
+            }
+            
+            const loginOk = await testLogin();
+            if (!loginOk) {
+                log('🛑 Login failed - check user setup', 'error');
+                return;
+            }
+            
+            log('🎉 All diagnostics passed!', 'success');
+            log('💡 Your Bantu Sphere Wallet is ready to use', 'info');
+        }
+
+        // Auto-run basic check on page load
+        window.onload = function() {
+            log('🧪 Diagnostic tool ready', 'info');
+            log('Click "Run Full Diagnostic" to test everything', 'info');
+        };
+    </script>
+</body>
+</html>
