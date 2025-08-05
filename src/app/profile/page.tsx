@@ -191,11 +191,12 @@ export default function ProfilePage() {
             flexDirection: 'column',
             gap: '0.25rem',
             borderRadius: 'var(--radius-m)',
-            background: 'var(--success-medium)'
+            background: 'var(--success-medium)',
+            color: 'var(--neutral-on-solid-strong)'
           }}
         >
-          <Icon name="download" size="s" color="white" />
-          <Text variant="body-default-xs" weight="strong" style={{ color: 'white' }}>Request</Text>
+          <Icon name="download" size="s" color="neutral-on-solid-strong" />
+          <Text variant="body-default-xs" weight="strong" style={{ color: 'var(--neutral-on-solid-strong)' }}>Request</Text>
         </Button>
         
         <Button
@@ -206,11 +207,12 @@ export default function ProfilePage() {
             flexDirection: 'column',
             gap: '0.25rem',
             borderRadius: 'var(--radius-m)',
-            background: 'var(--info-medium)'
+            background: 'var(--info-medium)',
+            color: 'var(--neutral-on-solid-strong)'
           }}
         >
-          <Icon name="upload" size="s" color="white" />
-          <Text variant="body-default-xs" weight="strong" style={{ color: 'white' }}>Deposit</Text>
+          <Icon name="upload" size="s" color="neutral-on-solid-strong" />
+          <Text variant="body-default-xs" weight="strong" style={{ color: 'var(--neutral-on-solid-strong)' }}>Deposit</Text>
         </Button>
         
         <Button
@@ -222,40 +224,42 @@ export default function ProfilePage() {
             flexDirection: 'column',
             gap: '0.25rem',
             borderRadius: 'var(--radius-m)',
-            background: 'var(--warning-medium)'
+            background: 'var(--warning-medium)',
+            color: 'var(--neutral-on-solid-strong)'
           }}
         >
-          <Icon name="qrCode" size="s" color="white" />
-          <Text variant="body-default-xs" weight="strong" style={{ color: 'white' }}>Scan</Text>
+          <Icon name="qrCode" size="s" color="neutral-on-solid-strong" />
+          <Text variant="body-default-xs" weight="strong" style={{ color: 'var(--neutral-on-solid-strong)' }}>Scan</Text>
         </Button>
       </Grid>
 
       {/* Multi-Currency Wallet */}
-      <Card padding="l" fillWidth>
-        <Flex direction="column" gap="m">
+      <Card padding="m" fillWidth>
+        <Flex direction="column" gap="s">
           <Heading variant="heading-strong-m">Multi-Currency Wallet</Heading>
-          <Grid columns="2" gap="m" fillWidth>
+          <Grid columns="4" gap="s" fillWidth>
             {currencies.slice(0, 4).map((currency) => (
               <Flex key={currency.code} 
-                paddingX="m" 
-                paddingY="s" 
-                horizontal="between" 
+                paddingX="s" 
+                paddingY="xs" 
+                direction="column"
+                gap="xs"
+                horizontal="center"
                 vertical="center"
                 style={{ 
                   border: '1px solid var(--neutral-border-weak)',
                   borderRadius: 'var(--radius-s)',
-                  background: currency.isPrimary ? 'var(--brand-alpha-weak)' : 'var(--neutral-alpha-weak)'
+                  background: currency.isPrimary ? 'var(--brand-alpha-weak)' : 'var(--neutral-alpha-weak)',
+                  minHeight: '60px'
                 }}
               >
-                <Flex direction="column" gap="xs">
-                  <Text variant="body-default-s" color="neutral-medium" weight="strong">
-                    {currency.code}
-                  </Text>
-                  <Text variant="body-default-m" color="neutral-strong" weight="strong">
-                    {currency.symbol}{(currency.balance / 100).toFixed(2)}
-                  </Text>
-                </Flex>
-                <Text style={{ fontSize: '1.2rem' }}>{currency.flag}</Text>
+                <Text style={{ fontSize: '1rem' }}>{currency.flag}</Text>
+                <Text variant="body-default-xs" color="neutral-medium" weight="strong">
+                  {currency.code}
+                </Text>
+                <Text variant="body-default-xs" color="neutral-strong" weight="strong">
+                  {currency.symbol}{(currency.balance / 100).toFixed(2)}
+                </Text>
               </Flex>
             ))}
           </Grid>
