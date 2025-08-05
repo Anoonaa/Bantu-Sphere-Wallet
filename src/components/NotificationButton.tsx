@@ -127,12 +127,27 @@ export const NotificationButton = () => {
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              background: 'var(--danger-medium)',
+              background: '#22c55e',
               border: '1px solid white',
+              boxShadow: '0 0 6px #22c55e, 0 0 12px #22c55e80',
+              animation: 'pulse 2s infinite',
               zIndex: 1
             }}
           />
         )}
+        <style jsx>{`
+          @keyframes pulse {
+            0% {
+              box-shadow: 0 0 6px #22c55e, 0 0 12px #22c55e80;
+            }
+            50% {
+              box-shadow: 0 0 10px #22c55e, 0 0 20px #22c55e80, 0 0 30px #22c55e40;
+            }
+            100% {
+              box-shadow: 0 0 6px #22c55e, 0 0 12px #22c55e80;
+            }
+          }
+        `}</style>
       </Button>
 
       {showNotifications && (
