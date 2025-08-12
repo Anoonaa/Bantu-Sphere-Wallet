@@ -1,21 +1,21 @@
 import { Logo } from "@once-ui-system/core";
 
 const person = {
-  firstName: "Bantu-Sphere",
-  lastName: "Wallet",
+  firstName: "Bantu",
+  lastName: "Cash",
   get name() {
     return `${this.firstName} ${this.lastName}`;
   },
   role: "Digital Wallet Platform",
   avatar: "/images/avatar-wallet.svg",
-  email: "support@bantu-sphere.com",
+  email: "support@bantu-cash.com",
   location: "Africa/Harare", // Expecting the IANA time zone identifier, e.g., 'Europe/Vienna'
   languages: ["English", "Shona"], // optional: Leave the array empty if you don't want to display languages
 };
 
 const newsletter = {
   display: true,
-  title: <>Stay Updated with Bantu-Sphere</>,
+  title: <>Stay Updated with Bantu Cash</>,
   description: (
     <>
       Get the latest updates on new features, security enhancements, and tips for managing your digital wallet effectively.
@@ -29,22 +29,22 @@ const social = [
   {
     name: "GitHub",
     icon: "github",
-    link: "https://github.com/bantu-sphere/wallet",
+    link: "https://github.com/bantu-cash/wallet",
   },
   {
     name: "LinkedIn",
     icon: "linkedin",
-    link: "https://www.linkedin.com/company/bantu-sphere/",
+    link: "https://www.linkedin.com/company/bantu-cash/",
   },
   {
     name: "Support",
     icon: "help",
-    link: "https://support.bantu-sphere.com",
+    link: "https://support.bantu-cash.com",
   },
   {
     name: "Email",
     icon: "email",
-    link: `mailto:support@bantu-sphere.com`,
+    link: `mailto:support@bantu-cash.com`,
   },
 ];
 
@@ -52,9 +52,9 @@ const home = {
   path: "/",
   image: "/images/og/home.jpg",
   label: "Home",
-  title: `Bantu-Sphere Wallet - Your Money, Simplified`,
+  title: `Bantu Cash - Your Money, Simplified`,
   description: `Securely manage your funds, send and receive payments, and track your financial journey`,
-  headline: <>Welcome to Bantu-Sphere</>,
+  headline: <>Welcome to Bantu Cash</>,
   featured: {
     display: false, // Hide the current balance
     title: <></>,
@@ -70,8 +70,8 @@ const home = {
 const about = {
   path: "/about",
   label: "About",
-  title: `About Bantu-Sphere Wallet`,
-  description: `Learn more about Bantu-Sphere's secure digital wallet solution`,
+  title: `About Bantu Cash`,
+  description: `Learn more about Bantu Cash's secure digital wallet solution`,
   tableOfContent: {
     display: true,
     subItems: false,
@@ -85,10 +85,10 @@ const about = {
   },
   intro: {
     display: true,
-    title: "About Bantu-Sphere",
+    title: "About Bantu Cash",
     description: (
       <>
-        Bantu-Sphere is a secure digital wallet solution designed to simplify financial transactions.
+        Bantu Cash is a secure digital wallet solution designed to simplify financial transactions.
         Our platform enables users to send, receive, and manage their funds with confidence and ease.
       </>
     ),
@@ -98,7 +98,7 @@ const about = {
     title: "Platform Development",
     experiences: [
       {
-        company: "Bantu-Sphere Technologies",
+        company: "Bantu Cash Technologies",
         timeframe: "2023 - Present",
         role: "Lead Platform Developer",
         achievements: [
@@ -115,14 +115,14 @@ const about = {
           // optional: leave the array empty if you don't want to display images
           {
             src: "/images/projects/project-01/cover-01.jpg",
-            alt: "Bantu-Sphere Wallet Platform",
+            alt: "Bantu Cash Platform",
             width: 16,
             height: 9,
           },
         ],
       },
       {
-        company: "Bantu-Sphere Security",
+        company: "Bantu Cash Security",
         timeframe: "2022 - 2023",
         role: "Security Engineer",
         achievements: [
@@ -196,35 +196,35 @@ const about = {
 const dashboard = {
   path: "/dashboard",
   label: "Dashboard",
-  title: `Dashboard – Bantu-Sphere Wallet`,
+  title: `Dashboard – Bantu Cash`,
   description: `Manage your funds and view account overview`,
 };
 
 const send = {
   path: "/send",
   label: "Send",
-  title: `Send Money – Bantu-Sphere Wallet`,
+  title: `Send Money – Bantu Cash`,
   description: `Send payments to other wallets`,
 };
 
 const receive = {
   path: "/receive",
   label: "Receive",
-  title: `Receive Money – Bantu-Sphere Wallet`,
+  title: `Receive Money – Bantu Cash`,
   description: `Receive payments from other users`,
 };
 
 const history = {
   path: "/history",
   label: "History",
-  title: `Transaction History – Bantu-Sphere Wallet`,
+  title: `Transaction History – Bantu Cash`,
   description: `View your transaction history and records`,
 };
 
 const profile = {
   path: "/profile",
   label: "Profile", 
-  title: `Profile Settings – Bantu-Sphere Wallet`,
+  title: `Profile Settings – Bantu Cash`,
   description: `Manage your account settings and preferences`,
 };
 
@@ -232,7 +232,7 @@ const blog = {
   path: "/blog",
   label: "Updates",
   title: "Latest Updates & Security News",
-  description: `Stay informed about Bantu-Sphere wallet updates, security enhancements, and financial tips`,
+  description: `Stay informed about Bantu Cash updates, security enhancements, and financial tips`,
   // Create new blog posts by adding a new .mdx file to app/blog/posts
   // All posts will be listed on the /blog route
 };
@@ -240,8 +240,8 @@ const blog = {
 const work = {
   path: "/work",
   label: "Features",
-  title: `Wallet Features – Bantu-Sphere`,
-  description: `Explore the powerful features that make Bantu-Sphere your trusted digital wallet`,
+  title: `Wallet Features – Bantu Cash`,
+  description: `Explore the powerful features that make Bantu Cash your trusted digital wallet`,
   // Create new project pages by adding a new .mdx file to app/blog/posts
   // All projects will be listed on the /home and /work routes
 };
@@ -249,7 +249,7 @@ const work = {
 const gallery = {
   path: "/gallery",
   label: "Gallery",
-  title: `Security Features – Bantu-Sphere Wallet`,
+  title: `Security Features – Bantu Cash`,
   description: `Visual showcase of our security measures and wallet interface`,
   // Images by https://lorant.one
   // These are placeholder images, replace with your own

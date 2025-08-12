@@ -180,7 +180,7 @@ export default function Dashboard() {
       <Card padding="xl" fillWidth>
         <Flex direction="column" gap="l">
           <Heading variant="heading-strong-m">Quick Actions</Heading>
-          <Grid columns="3" gap="m" fillWidth>
+          <Grid columns="3" gap="s" fillWidth>
             {quickActions.map((action) => (
               <Button
                 key={action.title}
@@ -190,14 +190,14 @@ export default function Dashboard() {
                   padding: '1rem',
                   height: 'auto',
                   flexDirection: 'column',
-                  gap: '0.5rem',
+                  gap: '0.75rem',
                   border: '1px solid var(--neutral-border-weak)',
                   borderRadius: 'var(--radius-m)'
                 }}
               >
                 <Icon name={action.icon} size="m" color={action.color} />
-                <Text variant="body-default-s" weight="strong">{action.title}</Text>
-                <Text variant="body-default-xs" color="neutral-medium" align="center">
+                <Text style={{ fontSize: '1.1rem', fontWeight: 700, letterSpacing: '0.01em', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center' }}>{action.title}</Text>
+                <Text style={{ fontSize: '0.95rem', whiteSpace: 'normal', wordBreak: 'break-word' }} color="neutral-medium" align="center">
                   {action.description}
                 </Text>
               </Button>

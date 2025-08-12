@@ -17,9 +17,43 @@ interface Transaction {
 export default function History() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [balance, setBalance] = useState<number>(0);
+  const [user, setUser] = useState<any>(null);
+
+  const fetchBalance = async () => {
+    try {
+      const response = await fetch('/api/wallet/balance', {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setBalance(data.balance || 0);
+      }
+    } catch (error) {
+      console.error('Error fetching balance:', error);
+    }
+  };
+
+  const fetchUserData = async () => {
+    try {
+      const response = await fetch('/api/check-auth', {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        if (data.user) {
+          setUser(data.user);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+    }
+  };
 
   useEffect(() => {
     fetchTransactions();
+    fetchBalance();
+    fetchUserData();
   }, []);
 
   const fetchTransactions = async () => {
@@ -64,18 +98,26 @@ export default function History() {
   }
 
   return (
-    <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
-      <Flex fillWidth horizontal="between" vertical="center">
-        <Heading variant="display-strong-s">
-          Transaction History
-        </Heading>
+    <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl" horizontal="center">
+      <Flex fillWidth horizontal="between" vertical="center" style={{ maxWidth: '1200px', width: '100%' }}>
+        <Heading variant="display-strong-s" align="center">Transaction History</Heading>
+        <Flex gap="m" vertical="center">
+          <Text variant="heading-default-m" color="brand-medium" weight="strong">
+            Balance: ${balance.toFixed(2)}
+          </Text>
+          {user && (
+            <Badge background="success-alpha-weak" color="success-medium">
+              {user.email}
+            </Badge>
+          )}
+        </Flex>
         <Button href="/dashboard" variant="secondary">
           Back to Dashboard
         </Button>
       </Flex>
 
       {/* Summary Cards */}
-      <Flex gap="m" direction="column" fillWidth className="s-flex-row">
+  <Flex gap="m" direction="column" fillWidth className="s-flex-row" style={{ maxWidth: '1200px', width: '100%' }}>
         <Card padding="l" fillWidth>
           <Flex direction="column" gap="xs">
             <Text variant="body-default-s" color="neutral-medium">
@@ -100,7 +142,7 @@ export default function History() {
       </Flex>
 
       {/* Transactions List */}
-      <Card padding="xl" fillWidth>
+  <Card padding="xl" fillWidth style={{ maxWidth: '1200px', width: '100%' }}>
         <Flex direction="column" gap="l">
           <Heading variant="heading-strong-m">All Transactions</Heading>
           
@@ -162,7 +204,7 @@ export default function History() {
                       variant="body-default-m" 
                       color={transaction.isNegative ? "danger-medium" : "success-medium"}
                     >
-                      {transaction.isNegative ? '-' : '+'}${transaction.formattedAmount}
+                      {(transaction.isNegative ? '-' : '+') + `$${Math.abs(transaction.amount || 0).toFixed(2)}`}
                     </Text>
                     <Badge>
                       {transaction.status}

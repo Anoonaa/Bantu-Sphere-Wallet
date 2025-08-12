@@ -1,5 +1,5 @@
 {
-  "name": "bantu-sphere-wallet",
+  "name": "bantu-cash",
   "version": "2.2.0",
   "scripts": {
     "dev": "next dev",

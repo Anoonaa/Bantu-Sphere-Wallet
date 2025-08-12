@@ -1,59 +1,103 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Flex, Heading, Text, Button, Card, Input, Spinner, Grid, Icon, Badge } from "@once-ui-system/core";
+import { Flex, Heading, Text, Button, Card, Input, Grid, Icon, Badge } from "@once-ui-system/core";
 import CardForm from "../../components/CardForm";
-import { CardData, BankAccount } from "../../types";
+
+interface User {
+  id: string;
+  email: string;
+  name: string;
+}
+
+interface RecentRecipient {
+  id: string;
+  email: string;
+  name: string;
+  lastSent: string;
+  amount: number;
+}
 
 export default function Send() {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [paymentMethod, setPaymentMethod] = useState('bank'); // 'bank' or 'card'
+  const [paymentMethod, setPaymentMethod] = useState('bantucash');
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [savedBankAccounts, setSavedBankAccounts] = useState<BankAccount[]>([]);
-  const [loadingBanks, setLoadingBanks] = useState(false);
+  const [countdownActive, setCountdownActive] = useState(false);
+  const [countdown, setCountdown] = useState(5);
+  const [user, setUser] = useState<User | null>(null);
+  const [balance, setBalance] = useState<number>(0);
+  const [recentRecipients, setRecentRecipients] = useState<RecentRecipient[]>([]);
   const [formData, setFormData] = useState({
     recipientEmail: '',
+    recipientName: '',
+    recipientSurname: '',
+    recipientPhone: '',
     amount: '',
     description: ''
-  });
-  const [bankData, setBankData] = useState({
-    selectedBank: '',
-    manualEntry: false,
-    routingNumber: '',
-    accountNumber: '',
-    accountHolderName: '',
-    bankName: ''
   });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+  const [showInlineCard, setShowInlineCard] = useState(false);
 
-  // Log when confirmation dialog shows/hides
+  // Fetch user data and balance on component mount
   useEffect(() => {
-    if (showConfirmation) {
-      console.log("✅ CONFIRMATION DIALOG IS NOW VISIBLE - Dialog state changed to true");
-    }
-  }, [showConfirmation]);
+    fetchUserData();
+    fetchBalance();
+    fetchRecentRecipients();
+  }, []);
 
-  // Load bank accounts when component mounts or step changes
+  // Countdown timer effect
   useEffect(() => {
-    if (currentStep === 2) {
-      fetchBankAccounts();
+    let timer: NodeJS.Timeout;
+    if (countdownActive && countdown > 0) {
+      timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+    } else if (countdownActive && countdown === 0) {
+      executeTransaction();
     }
-  }, [currentStep]);
+    return () => clearTimeout(timer);
+  }, [countdownActive, countdown]);
 
-  const fetchBankAccounts = async () => {
+  const fetchUserData = async () => {
     try {
-      setLoadingBanks(true);
-      const response = await fetch('/api/wallet/bank-accounts');
+      const response = await fetch('/api/check-auth', {
+        credentials: 'include'
+      });
       if (response.ok) {
-        const accounts = await response.json();
-        setSavedBankAccounts(accounts);
+        const data = await response.json();
+        if (data.user) {
+          setUser(data.user);
+        }
       }
     } catch (error) {
-      console.error('Error fetching bank accounts:', error);
-    } finally {
-      setLoadingBanks(false);
+      console.error('Error fetching user data:', error);
+    }
+  };
+
+  const fetchBalance = async () => {
+    try {
+      const response = await fetch('/api/wallet/balance', {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setBalance(data.balance || 0);
+      }
+    } catch (error) {
+      console.error('Error fetching balance:', error);
+    }
+  };
+
+  const fetchRecentRecipients = async () => {
+    try {
+      const response = await fetch('/api/wallet/recent-recipients', {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setRecentRecipients(data.recipients || []);
+      }
+    } catch (error) {
+      console.error('Error fetching recent recipients:', error);
     }
   };
 
@@ -62,128 +106,76 @@ export default function Send() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleBankInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setBankData(prev => ({ ...prev, [name]: value }));
+  const handleQuickSend = (recipient: RecentRecipient) => {
+    setFormData(prev => ({
+      ...prev,
+      recipientEmail: recipient.email,
+      recipientName: recipient.name.split(' ')[0] || '',
+      recipientSurname: recipient.name.split(' ')[1] || '',
+      amount: recipient.amount.toString()
+    }));
+  };
+
+  const handlePaymentMethodChange = (method: string) => {
+    setPaymentMethod(method);
+  setShowInlineCard(method !== 'bantucash');
   };
 
   const handleRecipientSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.recipientEmail && formData.amount && parseFloat(formData.amount) > 0) {
-      setCurrentStep(2);
-    }
-  };
-
-  const handleBankSelection = (bankId: string) => {
-    setBankData(prev => ({ ...prev, selectedBank: bankId, manualEntry: false }));
-  };
-
-  const toggleManualEntry = () => {
-    setBankData(prev => ({ 
-      ...prev, 
-      manualEntry: !prev.manualEntry, 
-      selectedBank: '' 
-    }));
-  };
-
-  const handleCardPayment = async (cardData: CardData) => {
-    setLoading(true);
-    setError('');
-
-    try {
-      // For demo purposes, we'll accept the test card and call the send API
-      const cardNumber = cardData.cardNumber.replace(/\s/g, '');
-      
-      // Test card scenarios - if it's a valid test card, proceed with API call
-      if (cardNumber === '4000000000000002') {
-        throw new Error('Payment declined. Please try a different card.');
-      } else if (cardNumber === '4000000000009995') {
-        throw new Error('Insufficient funds on the card.');
-      } else if (cardNumber === '4000000000000069') {
-        throw new Error('CVC check failed.');
-      } else if (cardNumber === '4000000000000127') {
-        throw new Error('ZIP code verification failed.');
-      } else {
-        // Valid card - proceed with the transfer
-        const response = await fetch('/api/wallet/send', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify({
-            recipientEmail: formData.recipientEmail,
-            amount: parseFloat(formData.amount),
-            description: formData.description || `Transfer to ${formData.recipientEmail}`
-          })
-        });
-
-        const result = await response.json();
-
-        if (response.ok) {
-          setSuccess(true);
-          setFormData({ recipientEmail: '', amount: '', description: '' });
-          setCurrentStep(1);
-          alert(`✅ Successfully sent $${formData.amount} to ${formData.recipientEmail}! New balance: $${result.formattedBalance}`);
-        } else {
-          throw new Error(result.message || 'Transfer failed. Please try again.');
-        }
-      }
-    } catch (error: any) {
-      setError(error.message || 'Payment failed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleFinalSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!showConfirmation) {
-      console.log("🚀 SHOWING CONFIRMATION DIALOG - This should appear in browser console");
       setShowConfirmation(true);
-      return;
     }
-    
-    console.log("💳 PROCESSING PAYMENT - Dialog was confirmed");
+  };
+
+  const startCountdown = () => {
+    setCountdownActive(true);
+    setCountdown(5);
+  };
+
+  const cancelTransaction = () => {
+    setCountdownActive(false);
+    setShowConfirmation(false);
+    setCountdown(5);
+  };
+
+  const executeTransaction = async () => {
+    setCountdownActive(false);
     setLoading(true);
     setError('');
 
     try {
-      // Call the actual send API
+      // Prevent overdraft when using BantuCash wallet
+      if (paymentMethod === 'bantucash' && parseFloat(formData.amount) > balance) {
+        setLoading(false);
+        setError('Amount exceeds available balance.');
+        return;
+      }
+
       const response = await fetch('/api/wallet/send', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          recipientEmail: formData.recipientEmail,
-          amount: parseFloat(formData.amount),
-          description: formData.description || `Transfer to ${formData.recipientEmail}`
+          ...formData,
+          paymentMethod,
+          amount: parseFloat(formData.amount)
         })
       });
 
-      const result = await response.json();
+      const data = await response.json();
 
       if (response.ok) {
         setSuccess(true);
-        setFormData({ recipientEmail: '', amount: '', description: '' });
-        setBankData({
-          selectedBank: '',
-          manualEntry: false,
-          routingNumber: '',
-          accountNumber: '',
-          accountHolderName: '',
-          bankName: ''
-        });
-        setCurrentStep(1);
         setShowConfirmation(false);
-        alert(`✅ Successfully sent $${formData.amount} to ${formData.recipientEmail}! New balance: $${result.formattedBalance}`);
+        fetchBalance();
       } else {
-        setError(result.message || 'Transfer failed. Please try again.');
+        setError(data.message || 'Transaction failed');
+        setShowConfirmation(false);
       }
     } catch (err) {
       setError('Network error. Please try again.');
+      setShowConfirmation(false);
     } finally {
       setLoading(false);
     }
@@ -192,18 +184,24 @@ export default function Send() {
   if (success) {
     return (
       <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl" horizontal="center">
-        <Card padding="xl" style={{ 
-          background: 'linear-gradient(135deg, var(--success-alpha-weak) 0%, var(--brand-alpha-weak) 100%)',
-          border: '1px solid var(--success-border-medium)'
-        }}>
-          <Flex direction="column" gap="l" horizontal="center">
-            <Icon name="check" size="xl" color="success-medium" />
-            <Heading variant="heading-strong-l" align="center">Transfer Successful!</Heading>
-            <Text variant="body-default-m" align="center">
-              Your payment has been sent successfully.
+        <Card 
+          padding="xl" 
+          style={{ 
+            maxWidth: '500px',
+            background: 'linear-gradient(135deg, var(--success-alpha-weak) 0%, var(--neutral-alpha-weak) 100%)',
+            border: '1px solid var(--success-border-medium)'
+          }}
+        >
+          <Flex direction="column" gap="m" horizontal="center">
+            <Icon name="checkCircle" size="l" color="success-medium" />
+            <Heading variant="heading-strong-m" color="success-medium" align="center">
+              Transfer Successful!
+            </Heading>
+            <Text variant="body-default-m" align="center" color="neutral-medium">
+              ${parseFloat(formData.amount).toFixed(2)} has been sent to {formData.recipientName} {formData.recipientSurname}
             </Text>
-            <Button onClick={() => setSuccess(false)} variant="primary">
-              Send Another Payment
+            <Button href="/dashboard" variant="primary">
+              Back to Dashboard
             </Button>
           </Flex>
         </Card>
@@ -211,300 +209,143 @@ export default function Send() {
     );
   }
 
-  if (currentStep === 2) {
-    return (
-      <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
-        <Flex fillWidth horizontal="between" vertical="center">
-          <Heading variant="display-strong-s">
-            Choose Payment Method
-          </Heading>
-          <Button onClick={() => setCurrentStep(1)} variant="secondary">
-            Back
-          </Button>
-        </Flex>
-
-        {/* Payment Method Selection */}
-        <Card padding="l" fillWidth>
-          <Flex gap="m" horizontal="center">
-            <Button 
-              variant={paymentMethod === 'bank' ? "primary" : "secondary"}
-              onClick={() => setPaymentMethod('bank')}
-            >
-              <Icon name="bank" size="s" />
-              Bank Transfer
-            </Button>
-            <Button 
-              variant={paymentMethod === 'card' ? "primary" : "secondary"}
-              onClick={() => setPaymentMethod('card')}
-            >
-              <Icon name="creditCard" size="s" />
-              Debit Card
-            </Button>
-          </Flex>
-        </Card>
-
-        <Grid columns="2" gap="xl" fillWidth>
-          {/* Transfer Summary */}
-          <Card padding="xl" style={{ 
-            background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
-            border: '1px solid var(--brand-border-medium)'
-          }}>
-            <Flex direction="column" gap="l">
-              <Heading variant="heading-strong-m">Transfer Summary</Heading>
-              
-              <Flex direction="column" gap="m">
-                <Flex horizontal="between" vertical="center" gap="m">
-                  <Text variant="body-default-m" weight="strong">Recipient:</Text>
-                  <Text variant="body-default-m">{formData.recipientEmail}</Text>
-                </Flex>
-                
-                <Flex horizontal="between" vertical="center">
-                  <Text variant="body-default-m" weight="strong">Amount</Text>
-                  <Text variant="body-default-m">${formData.amount}</Text>
-                </Flex>
-                
-                {formData.description && (
-                  <Flex horizontal="between" vertical="center">
-                    <Text variant="body-default-m" weight="strong">Description</Text>
-                    <Text variant="body-default-s">{formData.description}</Text>
-                  </Flex>
-                )}
-                
-                <Flex horizontal="between" vertical="center">
-                  <Text variant="body-default-m">Transfer Fee</Text>
-                  <Text variant="body-default-m">$0.00</Text>
-                </Flex>
-                
-                <div style={{ height: '1px', background: 'var(--neutral-border-medium)', margin: '8px 0' }} />
-                
-                <Flex horizontal="between" vertical="center">
-                  <Text variant="heading-strong-m">Total</Text>
-                  <Text variant="heading-strong-m" color="brand-strong">
-                    ${formData.amount}
-                  </Text>
-                </Flex>
-              </Flex>
-            </Flex>
-          </Card>
-
-          {/* Payment Method Forms */}
-          <Card padding="xl">
-            {paymentMethod === 'bank' ? (
-              <form onSubmit={handleFinalSubmit}>
-                <Flex direction="column" gap="l">
-                  <Heading variant="heading-strong-m">Choose Funding Source</Heading>
-                  
-                  {/* Saved Bank Accounts */}
-                  <Flex direction="column" gap="m">
-                    <Text variant="body-default-s" weight="strong">Saved Bank Accounts</Text>
-                    {savedBankAccounts.map((bank) => (
-                      <Card 
-                        key={bank.id}
-                        padding="m"
-                        style={{
-                          border: bankData.selectedBank === bank.id ? '2px solid var(--brand-border-strong)' : '1px solid var(--neutral-border-weak)',
-                          cursor: 'pointer'
-                        }}
-                        onClick={() => handleBankSelection(bank.id)}
-                      >
-                        <Flex horizontal="between" vertical="center">
-                          <Flex direction="column" gap="xs">
-                            <Flex gap="s" vertical="center">
-                              <Text variant="body-default-s" weight="strong">{bank.bankName}</Text>
-                              {bank.isDefault && (
-                                <Badge background="brand-alpha-weak" color="brand-medium">
-                                  Default
-                                </Badge>
-                              )}
-                            </Flex>
-                            <Text variant="body-default-xs" color="neutral-medium">
-                              {bank.accountType} {bank.accountNumber}
-                            </Text>
-                          </Flex>
-                          <Icon 
-                            name={bankData.selectedBank === bank.id ? "check" : "radio"} 
-                            size="s" 
-                            color={bankData.selectedBank === bank.id ? "brand-medium" : "neutral-medium"} 
-                          />
-                        </Flex>
-                      </Card>
-                    ))}
-                  </Flex>
-
-                  {/* Manual Entry Toggle */}
-                  <Button 
-                    type="button"
-                    onClick={toggleManualEntry}
-                    variant="secondary"
-                    style={{
-                      border: bankData.manualEntry ? '2px solid var(--brand-border-strong)' : undefined
-                    }}
-                  >
-                    {bankData.manualEntry ? '✓ ' : '+ '}Add New Bank Account
-                  </Button>
-
-                  {/* Manual Bank Entry */}
-                  {bankData.manualEntry && (
-                    <Flex direction="column" gap="m" horizontal="center">
-                      <Text variant="body-default-s" weight="strong" align="center">Bank Account Details</Text>
-                      
-                      {/* Bank Name Field */}
-                      <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
-                        <Text variant="body-default-s" weight="strong" align="center">
-                          Bank Name
-                        </Text>
-                        <Input
-                          id="bankName"
-                          name="bankName"
-                          type="text"
-                          placeholder="Chase Bank"
-                          value={bankData.bankName}
-                          onChange={handleBankInputChange}
-                          required={bankData.manualEntry}
-                          style={{ textAlign: 'center' }}
-                        />
-                      </Flex>
-
-                      {/* Account Holder Name Field */}
-                      <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
-                        <Text variant="body-default-s" weight="strong" align="center">
-                          Account Holder Name
-                        </Text>
-                        <Input
-                          id="accountHolderName"
-                          name="accountHolderName"
-                          type="text"
-                          placeholder="John Doe"
-                          value={bankData.accountHolderName}
-                          onChange={handleBankInputChange}
-                          required={bankData.manualEntry}
-                          style={{ textAlign: 'center' }}
-                        />
-                      </Flex>
-
-                      <Grid columns="2" gap="m">
-                        {/* Routing Number Field */}
-                        <Flex direction="column" gap="s">
-                          <Text variant="body-default-s" weight="strong" align="center">
-                            Routing Number
-                          </Text>
-                          <Input
-                            id="routingNumber"
-                            name="routingNumber"
-                            type="text"
-                            placeholder="123456789"
-                            value={bankData.routingNumber}
-                            onChange={handleBankInputChange}
-                            required={bankData.manualEntry}
-                            style={{ textAlign: 'center' }}
-                          />
-                        </Flex>
-
-                        {/* Account Number Field */}
-                        <Flex direction="column" gap="s">
-                          <Text variant="body-default-s" weight="strong" align="center">
-                            Account Number
-                          </Text>
-                          <Input
-                            id="accountNumber"
-                            name="accountNumber"
-                            type="text"
-                            placeholder="1234567890"
-                            value={bankData.accountNumber}
-                            onChange={handleBankInputChange}
-                            required={bankData.manualEntry}
-                            style={{ textAlign: 'center' }}
-                          />
-                        </Flex>
-                      </Grid>
-                    </Flex>
-                  )}
-
-                  {error && (
-                    <Text variant="body-default-s" color="danger-medium">
-                      {error}
-                    </Text>
-                  )}
-
-                  <Button 
-                    type="submit" 
-                    variant="primary" 
-                    disabled={loading || (!bankData.selectedBank && !bankData.manualEntry)}
-                    size="l"
-                  >
-                    {loading ? (
-                      <Flex gap="s" vertical="center">
-                        <Spinner size="s" />
-                        Processing...
-                      </Flex>
-                    ) : (
-                      `Send $${formData.amount}`
-                    )}
-                  </Button>
-                </Flex>
-              </form>
-            ) : (
-              <Flex direction="column" gap="l">
-                <Heading variant="heading-strong-m">Debit Card Payment</Heading>
-                <Text variant="body-default-s" color="neutral-medium">
-                  Pay instantly using your debit card. Funds will be sent immediately.
-                </Text>
-                {error && (
-                  <Text variant="body-default-s" color="danger-medium">
-                    {error}
-                  </Text>
-                )}
-                <CardForm 
-                  onSubmit={handleCardPayment}
-                  loading={loading}
-                  amount={formData.amount}
-                  showTestCards={true}
-                />
-              </Flex>
-            )}
-          </Card>
-        </Grid>
-      </Flex>
-    );
-  }
-
-  // Step 1: Recipient Details
   return (
-    <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
-      <Flex fillWidth horizontal="between" vertical="center">
-        <Heading variant="display-strong-s">
-          Send Money
-        </Heading>
+    <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl" horizontal="center">
+      {/* Header with Balance */}
+      <Flex fillWidth horizontal="between" vertical="center" style={{ maxWidth: '1200px', width: '100%' }}>
+        <Flex direction="column" gap="xs">
+          <Heading variant="display-strong-s">Send Money</Heading>
+          <Flex gap="m" vertical="center">
+            <Text variant="heading-default-m" color="brand-medium" weight="strong">
+              Balance: ${balance.toFixed(2)}
+            </Text>
+            {user && (
+              <Badge background="success-alpha-weak" color="success-medium">
+                {user.email}
+              </Badge>
+            )}
+          </Flex>
+        </Flex>
         <Button href="/dashboard" variant="secondary">
           Back to Dashboard
         </Button>
       </Flex>
 
-      <Flex fillWidth horizontal="center">
-        <Card padding="xl" style={{ width: '100%', maxWidth: '500px' }}>
+      {/* Quick Send Options */}
+      {recentRecipients.length > 0 && (
+        <Card padding="l" fillWidth style={{ 
+          background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
+          border: '1px solid var(--brand-border-medium)', maxWidth: '1200px', width: '100%'
+        }}>
+          <Flex direction="column" gap="m">
+            <Heading variant="heading-strong-m">Quick Send</Heading>
+            <Text variant="body-default-s" color="neutral-medium">
+              Send money to people you've recently transferred to
+            </Text>
+            <Grid columns="3" gap="m">
+              {recentRecipients.slice(0, 3).map((recipient) => (
+                <Card 
+                  key={recipient.id} 
+                  padding="m" 
+                  style={{ cursor: 'pointer', border: '1px solid var(--neutral-border-weak)' }}
+                  onClick={() => handleQuickSend(recipient)}
+                >
+                  <Flex direction="column" gap="xs" horizontal="center">
+                    <Text variant="body-default-s" weight="strong" align="center">
+                      {recipient.name}
+                    </Text>
+                    <Text variant="body-default-xs" color="neutral-medium" align="center">
+                      {recipient.email}
+                    </Text>
+                    <Text variant="body-default-xs" color="brand-medium" align="center">
+                      Last: ${recipient.amount}
+                    </Text>
+                  </Flex>
+                </Card>
+              ))}
+            </Grid>
+          </Flex>
+        </Card>
+      )}
+
+      {/* Main Transfer Form */}
+  <Flex fillWidth horizontal="center">
+        <Card padding="xl" style={{ width: '100%', maxWidth: '600px' }}>
           <form onSubmit={handleRecipientSubmit}>
             <Flex direction="column" gap="l" horizontal="center">
               <Heading variant="heading-strong-m" align="center">Transfer Details</Heading>
               
-              {/* Recipient Email Field with Custom Header */}
-              <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
-                <Text variant="body-default-s" weight="strong" align="center">
-                  Recipient Email
-                </Text>
-                <Input
-                  id="recipientEmail"
-                  name="recipientEmail"
-                  type="email"
-                  placeholder="Enter recipient's email address"
-                  value={formData.recipientEmail}
-                  onChange={handleInputChange}
-                  required
-                  style={{ textAlign: 'center' }}
-                />
-              </Flex>
+              {/* Recipient Details */}
+              <Grid columns="2" gap="m" fillWidth>
+                <Flex direction="column" gap="s">
+                  <Text variant="body-default-s" weight="strong" align="center">
+                    Recipient Email
+                  </Text>
+                  <Input
+                    id="recipientEmail"
+                    name="recipientEmail"
+                    type="email"
+                    placeholder="recipient@email.com"
+                    value={formData.recipientEmail}
+                    onChange={handleInputChange}
+                    required
+                    style={{ textAlign: 'center' }}
+                  />
+                </Flex>
 
-              {/* Amount Field with Custom Header */}
-              <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
+                <Flex direction="column" gap="s">
+                  <Text variant="body-default-s" weight="strong" align="center">
+                    Phone Number
+                  </Text>
+                  <Input
+                    id="recipientPhone"
+                    name="recipientPhone"
+                    type="tel"
+                    placeholder="+263 XXX XXX XXX"
+                    value={formData.recipientPhone}
+                    onChange={handleInputChange}
+                    required
+                    style={{ textAlign: 'center' }}
+                  />
+                </Flex>
+              </Grid>
+
+              <Grid columns="2" gap="m" fillWidth>
+                <Flex direction="column" gap="s">
+                  <Text variant="body-default-s" weight="strong" align="center">
+                    First Name
+                  </Text>
+                  <Input
+                    id="recipientName"
+                    name="recipientName"
+                    type="text"
+                    placeholder="John"
+                    value={formData.recipientName}
+                    onChange={handleInputChange}
+                    required
+                    style={{ textAlign: 'center' }}
+                  />
+                </Flex>
+
+                <Flex direction="column" gap="s">
+                  <Text variant="body-default-s" weight="strong" align="center">
+                    Surname
+                  </Text>
+                  <Input
+                    id="recipientSurname"
+                    name="recipientSurname"
+                    type="text"
+                    placeholder="Doe"
+                    value={formData.recipientSurname}
+                    onChange={handleInputChange}
+                    required
+                    style={{ textAlign: 'center' }}
+                  />
+                </Flex>
+              </Grid>
+
+              {/* Amount */}
+              <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '300px' }}>
                 <Text variant="body-default-s" weight="strong" align="center">
                   Amount (USD)
                 </Text>
@@ -517,19 +358,24 @@ export default function Send() {
                   onChange={handleInputChange}
                   step="0.01"
                   min="0.01"
+                  max={paymentMethod === 'bantucash' ? balance : undefined}
                   required
                   style={{ textAlign: 'center' }}
                 />
+                <Text variant="body-default-xs" color="neutral-medium" align="center">
+                  {paymentMethod === 'bantucash' ? `Available balance: $${balance.toFixed(2)}` : 'External method selected'}
+                </Text>
               </Flex>
 
-              {/* Description Field with Custom Header */}
+              {/* Description */}
               <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
                 <Text variant="body-default-s" weight="strong" align="center">
-                  Description (Optional)
+                  Description
                 </Text>
                 <Input
                   id="description"
                   name="description"
+                  type="text"
                   placeholder="What's this payment for?"
                   value={formData.description}
                   onChange={handleInputChange}
@@ -537,205 +383,195 @@ export default function Send() {
                 />
               </Flex>
 
+              {/* Payment Method Selection */}
+              <Flex direction="column" gap="m" style={{ width: '100%' }}>
+                <Text variant="body-default-s" weight="strong" align="center">
+                  Choose Payment Method
+                </Text>
+                <Grid columns="3" gap="m">
+                  <Button
+                    type="button"
+                    variant={paymentMethod === 'bantucash' ? 'primary' : 'secondary'}
+                    onClick={() => handlePaymentMethodChange('bantucash')}
+                    style={{ padding: '1rem' }}
+                  >
+                    <Flex direction="column" gap="xs" horizontal="center">
+                      <Icon name="creditCard" size="m" />
+                      <Text variant="body-default-s" weight="strong">BantuCash</Text>
+                      <Text variant="body-default-xs" color="neutral-medium">Instant</Text>
+                    </Flex>
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant={paymentMethod === 'ecocash' ? 'primary' : 'secondary'}
+                    onClick={() => handlePaymentMethodChange('ecocash')}
+                    style={{ padding: '1rem' }}
+                  >
+                    <Flex direction="column" gap="xs" horizontal="center">
+                      <Icon name="smartphone" size="m" />
+                      <Text variant="body-default-s" weight="strong">EcoCash</Text>
+                      <Text variant="body-default-xs" color="neutral-medium">Mobile Money</Text>
+                    </Flex>
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant={paymentMethod === 'bank' ? 'primary' : 'secondary'}
+                    onClick={() => handlePaymentMethodChange('bank')}
+                    style={{ padding: '1rem' }}
+                  >
+                    <Flex direction="column" gap="xs" horizontal="center">
+                      <Icon name="bank" size="m" />
+                      <Text variant="body-default-s" weight="strong">Bank Transfer</Text>
+                      <Text variant="body-default-xs" color="neutral-medium">1-3 days</Text>
+                    </Flex>
+                  </Button>
+                </Grid>
+              </Flex>
+
+              {showInlineCard && (
+                <Card padding="l" style={{ width: '100%', maxWidth: '600px' }}>
+                  <Flex direction="column" gap="m">
+                    <Heading variant="heading-strong-m" align="center">
+                      Enter Card Details
+                    </Heading>
+                    <CardForm 
+                      onSubmit={async () => { setShowInlineCard(false); }}
+                      loading={loading}
+                      amount={formData.amount || '0.00'}
+                      showTestCards={true}
+                    />
+                  </Flex>
+                </Card>
+              )}
+
               {error && (
-                <Text color="danger-medium">
+                <Text color="danger-medium" variant="body-default-s" align="center">
                   {error}
                 </Text>
               )}
 
               <Button 
                 type="submit" 
-                variant="primary" 
-                disabled={loading || !formData.recipientEmail || !formData.amount}
+                variant="tertiary" 
+                disabled={!formData.recipientEmail || !formData.amount || parseFloat(formData.amount) <= 0 || (paymentMethod === 'bantucash' && parseFloat(formData.amount) > balance)}
                 size="l"
               >
-                Continue to Bank Selection →
+                Review Transfer → ${formData.amount || '0.00'}
               </Button>
             </Flex>
           </form>
         </Card>
       </Flex>
 
-      {/* Info Cards */}
-      <Grid columns="3" gap="l" fillWidth>
-        <Card padding="l">
-          <Flex direction="column" gap="m" horizontal="center">
-            <Icon name="shield" size="l" color="success-medium" />
-            <Text variant="body-default-s" weight="strong" align="center">Secure Transfer</Text>
-            <Text variant="body-default-xs" color="neutral-medium" align="center">
-              Bank-level encryption and security
-            </Text>
-          </Flex>
-        </Card>
-
-        <Card padding="l">
-          <Flex direction="column" gap="m" horizontal="center">
-            <Icon name="clock" size="l" color="info-medium" />
-            <Text variant="body-default-s" weight="strong" align="center">Instant Transfer</Text>
-            <Text variant="body-default-xs" color="neutral-medium" align="center">
-              Money arrives in minutes
-            </Text>
-          </Flex>
-        </Card>
-
-        <Card padding="l">
-          <Flex direction="column" gap="m" horizontal="center">
-            <Icon name="creditCard" size="l" color="warning-medium" />
-            <Text variant="body-default-s" weight="strong" align="center">No Hidden Fees</Text>
-            <Text variant="body-default-xs" color="neutral-medium" align="center">
-              Transparent pricing always
-            </Text>
-          </Flex>
-        </Card>
-      </Grid>
-
-      {/* Professional Banking Confirmation Dialog */}
+      {/* Confirmation Dialog */}
       {showConfirmation && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.85)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 10000,
-          padding: '20px'
-        }}>
-          <div style={{
-            backgroundColor: 'var(--neutral-0)',
-            border: '1px solid var(--neutral-6)',
-            borderRadius: '16px',
-            padding: '24px',
-            maxWidth: '420px',
-            width: '100%',
-            maxHeight: '85vh',
-            overflowY: 'auto',
-            boxShadow: '0 24px 48px rgba(0, 0, 0, 0.5)',
-            position: 'relative'
-          }}>
-            {/* Header with Warning Icon */}
-            <Flex direction="column" gap="s" style={{ marginBottom: '20px' }}>
-              <Flex direction="row" gap="s" horizontal="center" vertical="center">
-                <Icon name="alertTriangle" size="m" color="warning-medium" />
-                <Heading variant="heading-strong-m" align="center">
-                  Confirm Transfer
-                </Heading>
-              </Flex>
-              <Text variant="body-default-s" color="neutral-medium" align="center">
-                Please review the details before proceeding
-              </Text>
-            </Flex>
-            
-            {/* Transaction Details Card */}
-            <div style={{
-              backgroundColor: 'var(--neutral-1)',
-              border: '1px solid var(--neutral-5)',
-              borderRadius: '12px',
-              padding: '16px',
-              marginBottom: '20px'
-            }}>
-              {/* Amount - Prominent Display */}
-              <Flex direction="column" gap="xs" style={{ marginBottom: '16px' }}>
-                <Text variant="body-default-xs" color="neutral-medium" weight="strong">
-                  TRANSFER AMOUNT
-                </Text>
-                <Text variant="heading-strong-l" color="neutral-high">
-                  ${formData.amount}
-                </Text>
-              </Flex>
-
-              {/* Recipient Details */}
-              <Flex direction="column" gap="s" style={{ marginBottom: '16px' }}>
-                <div style={{ height: '1px', backgroundColor: 'var(--neutral-5)' }} />
-                <Flex direction="row" horizontal="between" vertical="center">
-                  <Text variant="body-default-s" color="neutral-medium" weight="strong">
-                    To
-                  </Text>
-                  <Text variant="body-default-s" color="neutral-high" weight="strong">
-                    {formData.recipientEmail}
+        <>
+          <div 
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: 'rgba(0, 0, 0, 0.5)',
+              zIndex: 999
+            }}
+            onClick={() => !countdownActive && setShowConfirmation(false)}
+          />
+          <Card 
+            padding="xl" 
+            style={{ 
+              position: 'fixed',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              zIndex: 1000,
+              maxWidth: '500px',
+              width: '90%',
+              background: 'var(--page-background)',
+              border: '2px solid var(--brand-border-medium)',
+              boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)'
+            }}
+          >
+            <Flex direction="column" gap="l" horizontal="center">
+              <Heading variant="heading-strong-l" align="center" color="brand-medium">
+                Confirm Transfer
+              </Heading>
+              
+              <Flex direction="column" gap="m">
+                <Flex horizontal="between">
+                  <Text variant="body-default-s" color="neutral-medium">To:</Text>
+                  <Text variant="body-default-s" weight="strong">
+                    {formData.recipientName} {formData.recipientSurname}
                   </Text>
                 </Flex>
-                
+                <Flex horizontal="between">
+                  <Text variant="body-default-s" color="neutral-medium">Email:</Text>
+                  <Text variant="body-default-s" weight="strong">{formData.recipientEmail}</Text>
+                </Flex>
+                <Flex horizontal="between">
+                  <Text variant="body-default-s" color="neutral-medium">Phone:</Text>
+                  <Text variant="body-default-s" weight="strong">{formData.recipientPhone}</Text>
+                </Flex>
+                <Flex horizontal="between">
+                  <Text variant="body-default-s" color="neutral-medium">Amount:</Text>
+                  <Text variant="heading-default-m" weight="strong" color="brand-medium">
+                    ${parseFloat(formData.amount).toFixed(2)}
+                  </Text>
+                </Flex>
+                <Flex horizontal="between">
+                  <Text variant="body-default-s" color="neutral-medium">Method:</Text>
+                  <Text variant="body-default-s" weight="strong">
+                    {paymentMethod === 'bantucash' ? 'BantuCash' : 
+                     paymentMethod === 'ecocash' ? 'EcoCash' : 'Bank Transfer'}
+                  </Text>
+                </Flex>
                 {formData.description && (
-                  <Flex direction="row" horizontal="between" vertical="start">
-                    <Text variant="body-default-s" color="neutral-medium" weight="strong">
-                      Note
-                    </Text>
-                    <Text variant="body-default-s" color="neutral-high" style={{ maxWidth: '240px', textAlign: 'right' }}>
-                      {formData.description}
-                    </Text>
+                  <Flex horizontal="between">
+                    <Text variant="body-default-s" color="neutral-medium">Description:</Text>
+                    <Text variant="body-default-s" weight="strong">{formData.description}</Text>
                   </Flex>
                 )}
               </Flex>
 
-              {/* Source Account */}
-              <div style={{ height: '1px', backgroundColor: 'var(--neutral-5)', marginBottom: '16px' }} />
-              <Flex direction="column" gap="xs">
-                <Text variant="body-default-xs" color="neutral-medium" weight="strong">
-                  FROM ACCOUNT
-                </Text>
-                <Flex direction="row" gap="s" vertical="center">
-                  <Icon name="creditCard" size="s" color="neutral-medium" />
-                  <Flex direction="column" gap="xs">
-                    <Text variant="body-default-s" color="neutral-high" weight="strong">
-                      {bankData.selectedBank || bankData.bankName || 'Manual Entry'}
-                    </Text>
-                    <Text variant="body-default-xs" color="neutral-medium">
-                      {bankData.selectedBank 
-                        ? 'Checking ****1234' 
-                        : `****${bankData.accountNumber?.slice(-4) || '0000'}`}
-                    </Text>
-                  </Flex>
-                </Flex>
-              </Flex>
-            </div>
-
-            {/* Security Notice */}
-            <div style={{
-              backgroundColor: 'var(--warning-1)',
-              border: '1px solid var(--warning-5)',
-              borderRadius: '8px',
-              padding: '12px',
-              marginBottom: '20px'
-            }}>
-              <Flex direction="row" gap="s" vertical="start">
-                <Icon name="shield" size="s" color="warning-medium" style={{ marginTop: '2px' }} />
-                <Flex direction="column" gap="xs">
-                  <Text variant="body-default-xs" color="warning-high" weight="strong">
-                    Security Notice
+              {countdownActive ? (
+                <Flex direction="column" gap="m" horizontal="center">
+                  <Text variant="heading-default-m" color="warning-medium" align="center">
+                    Executing in {countdown} seconds...
                   </Text>
-                  <Text variant="body-default-xs" color="warning-medium">
-                    This transfer cannot be reversed. Verify recipient details before proceeding.
-                  </Text>
+                  <Button 
+                    variant="danger" 
+                    onClick={cancelTransaction}
+                    size="l"
+                    disabled={loading}
+                  >
+                    Cancel Transaction
+                  </Button>
                 </Flex>
-              </Flex>
-            </div>
-
-            {/* Action Buttons */}
-            <Flex direction="row" gap="m">
-              <Button
-                onClick={() => setShowConfirmation(false)}
-                size="l"
-                variant="secondary"
-                style={{ flex: 1 }}
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={handleFinalSubmit}
-                size="l"
-                variant="primary"
-                style={{ flex: 1 }}
-                loading={loading}
-              >
-                {loading ? 'Processing...' : 'Confirm & Send'}
-              </Button>
+              ) : (
+                <Flex gap="m" horizontal="center">
+                  <Button 
+                    variant="secondary" 
+                    onClick={() => setShowConfirmation(false)}
+                    disabled={loading}
+                  >
+                    Edit Details
+                  </Button>
+                  <Button 
+                    variant="primary" 
+                    onClick={startCountdown}
+                    disabled={loading}
+                    size="l"
+                  >
+                    {loading ? 'Processing...' : 'Confirm & Send'}
+                  </Button>
+                </Flex>
+              )}
             </Flex>
-          </div>
-        </div>
+          </Card>
+        </>
       )}
     </Flex>
   );

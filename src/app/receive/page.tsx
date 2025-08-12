@@ -16,10 +16,27 @@ export default function Receive() {
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [balance, setBalance] = useState<number>(0);
   const [showCardForm, setShowCardForm] = useState(false);
+
+
+  const fetchBalance = async () => {
+    try {
+      const response = await fetch('/api/wallet/balance', {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setBalance(data.balance || 0);
+      }
+    } catch (error) {
+      console.error('Error fetching balance:', error);
+    }
+  };
 
   useEffect(() => {
     fetchUserData();
+    fetchBalance();
   }, []);
 
   const fetchUserData = async () => {
@@ -179,17 +196,21 @@ export default function Receive() {
 
   return (
     <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
-      <Flex fillWidth horizontal="center">
-        <div style={{ width: '100%', maxWidth: '1200px' }}>
-          <Flex fillWidth horizontal="between" vertical="center">
-            <Heading variant="display-strong-s">
-              Add Money
-            </Heading>
-            <Button href="/dashboard" variant="secondary">
-              Back to Dashboard
-            </Button>
-          </Flex>
-        </div>
+      <Flex fillWidth horizontal="between" vertical="center">
+        <Heading variant="display-strong-s">Add Money</Heading>
+        <Flex gap="m" vertical="center">
+          <Text variant="heading-default-m" color="brand-medium" weight="strong">
+            Balance: ${balance.toFixed(2)}
+          </Text>
+          {user && (
+            <Badge background="success-alpha-weak" color="success-medium">
+              {user.email}
+            </Badge>
+          )}
+        </Flex>
+        <Button href="/dashboard" variant="secondary">
+          Back to Dashboard
+        </Button>
       </Flex>
 
       {/* Quick Amount Options */}

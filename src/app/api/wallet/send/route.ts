@@ -18,10 +18,22 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { recipientEmail, amount, description } = body;
+    const { 
+      recipientEmail, 
+      recipientName, 
+      recipientSurname, 
+      recipientPhone, 
+      amount, 
+      description, 
+      paymentMethod 
+    } = body;
 
-    if (!recipientEmail || !amount || amount <= 0) {
-      return NextResponse.json({ message: "Invalid transfer data" }, { status: 400 });
+    if (!recipientEmail || !recipientName || !recipientSurname || !recipientPhone || !amount || amount <= 0) {
+      return NextResponse.json({ message: "Invalid transfer data - all fields required" }, { status: 400 });
+    }
+
+    if (!paymentMethod || !['bantucash', 'ecocash', 'bank'].includes(paymentMethod)) {
+      return NextResponse.json({ message: "Invalid payment method" }, { status: 400 });
     }
 
     // Get sender's wallet
@@ -40,18 +52,21 @@ export async function POST(request: NextRequest) {
     
     console.log('Send transaction details:', {
       sender: userData.email,
-      recipient: recipientEmail,
+      recipient: `${recipientName} ${recipientSurname} (${recipientEmail})`,
+      phone: recipientPhone,
       amount,
+      paymentMethod,
+      description,
       recipientExists: !!recipient
     });
     
-    // Create transaction record for sender
+    // Create transaction record for sender with enhanced details  
     const senderTransaction = await createTransaction(userData.id, {
       recipient_email: recipientEmail,
       amount: amount,
       type: 'send',
       status: 'completed',
-      description: description || `Transfer to ${recipientEmail}`
+      description: description || `Transfer to ${recipientName} ${recipientSurname} (${recipientEmail}) via ${paymentMethod}`
     });
 
     // Update sender's balance

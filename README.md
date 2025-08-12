@@ -1,8 +1,8 @@
-# 🏦 Bantu-Sphere Wallet
+# 🏦 Bantu Cash
 
 A modern, secure digital wallet application built with Next.js, TypeScript, and Stripe integration.
 
-![Bantu-Sphere Wallet](public/images/og/home.jpg)
+![Bantu Cash](public/images/og/home.jpg)
 
 ## ✨ Features
 
@@ -77,8 +77,8 @@ For testing purposes, use these demo accounts:
 
 | Email | Password | Balance |
 |-------|----------|---------|
-| `demo@bantu-sphere.com` | `demo123` | $500.00 |
-| `test@bantu-sphere.com` | `test123` | $250.00 |
+| `demo@bantu-cash.com` | `demo123` | $500.00 |
+| `test@bantu-cash.com` | `test123` | $250.00 |
 
 **1. Clone the repository**
 ```
