@@ -36,7 +36,7 @@ export default function Login() {
           
           <Flex direction="column" gap="m">
             <Flex direction="column" gap="xs">
-              <Text variant="body-default-m" weight="strong">
+              <Text variant="body-strong-m">
                 🔒 Bank-Level Security
               </Text>
               <Text variant="body-default-s" color="neutral-medium">
@@ -45,7 +45,7 @@ export default function Login() {
             </Flex>
 
             <Flex direction="column" gap="xs">
-              <Text variant="body-default-m" weight="strong">
+              <Text variant="body-strong-m">
                 ⚡ Instant Transfers
               </Text>
               <Text variant="body-default-s" color="neutral-medium">
@@ -54,7 +54,7 @@ export default function Login() {
             </Flex>
 
             <Flex direction="column" gap="xs">
-              <Text variant="body-default-m" weight="strong">
+              <Text variant="body-strong-m">
                 💳 Easy Deposits
               </Text>
               <Text variant="body-default-s" color="neutral-medium">
@@ -63,7 +63,7 @@ export default function Login() {
             </Flex>
 
             <Flex direction="column" gap="xs">
-              <Text variant="body-default-m" weight="strong">
+              <Text variant="body-strong-m">
                 📱 Mobile Optimized
               </Text>
               <Text variant="body-default-s" color="neutral-medium">
