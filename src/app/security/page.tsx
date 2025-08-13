@@ -23,29 +23,29 @@ interface SecurityFeature {
 
 const securityFeatures: SecurityFeature[] = [
   {
-    title: 'Two-Factor Authentication',
-    description: 'Add an extra layer of security with SMS or authenticator app',
+    title: '2FA',
+    description: 'Extra layer of security',
     status: 'enabled',
     icon: 'shield',
     color: 'success-medium'
   },
   {
-    title: 'Biometric Login',
-    description: 'Use fingerprint or face recognition for quick secure access',
+    title: 'Biometrics',
+    description: 'Fingerprint or face ID',
     status: 'enabled',
     icon: 'fingerprint',
     color: 'success-medium'
   },
   {
-    title: 'Transaction PIN',
-    description: 'Require PIN for transactions over $100',
+    title: 'TX PIN',
+    description: 'PIN for large transfers',
     status: 'disabled',
     icon: 'lock',
     color: 'warning-medium'
   },
   {
-    title: 'Device Notifications',
-    description: 'Get notified when your account is accessed from new devices',
+    title: 'Device Alert',
+    description: 'Alerts for new logins',
     status: 'enabled',
     icon: 'notifications',
     color: 'success-medium'

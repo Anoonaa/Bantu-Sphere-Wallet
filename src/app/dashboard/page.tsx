@@ -179,10 +179,18 @@ export default function Dashboard() {
           </Flex>
         </Card>
 
-    <Card padding="xl" fillWidth>
-          <Flex direction="column" gap="l">
+    <Card padding="xl">
+          <Flex direction="column" gap="l" style={{ maxWidth: '1200px', margin: '0 auto' }}>
             <Heading variant="heading-strong-m">Quick Actions</Heading>
-            <Grid columns="3" gap="m" fillWidth>
+            <Grid
+              columns={3}
+              gap="m"
+              style={{
+                width: '100%',
+                maxWidth: '800px',
+                margin: '0 auto'
+              }}
+            >
               {quickActions.map((action) => (
                 <Button
                   key={action.title}
@@ -190,7 +198,11 @@ export default function Dashboard() {
                   variant="secondary"
                   size="m"
                   prefixIcon={action.icon as any}
-                  style={{ height: '48px', justifyContent: 'flex-start' }}
+                  style={{
+                    height: '48px',
+                    justifyContent: 'flex-start',
+                    width: '100%'
+                  }}
                 >
                   {action.title}
                 </Button>
@@ -200,26 +212,40 @@ export default function Dashboard() {
         </Card>
       </Grid>
 
-      {/* Security Settings (instead of Multi-Currency/Recent Tx) */}
+      {/* Security Settings */}
       <Card padding="xl" fillWidth>
         <Flex direction="column" gap="l">
           <Flex horizontal="between" vertical="center">
             <Heading variant="heading-strong-m">Security Settings</Heading>
-            <Badge background="success-alpha-weak" color="success-medium" style={{ marginLeft: '8px', whiteSpace: 'nowrap' }}>Up to date</Badge>
+            <Badge background="success-alpha-weak" color="success-medium">Up to date</Badge>
           </Flex>
-          <Grid columns="2" gap="m" fillWidth>
-            {[{title:'Two-Factor Authentication',desc:'Extra layer of security',icon:'shield',status:'Enabled',color:'success-medium'},
-              {title:'Transaction PIN',desc:'Require PIN for large transfers',icon:'lock',status:'Disabled',color:'warning-medium'},
-              {title:'Device Notifications',desc:'Alerts for new device logins',icon:'notifications',status:'Enabled',color:'success-medium'},
-              {title:'Session Timeout',desc:'Auto logout after inactivity',icon:'timer',status:'Recommended',color:'accent-medium'}].map((f) => (
-              <Card key={f.title} padding="l" style={{ border: '1px solid var(--neutral-border-weak)' }}>
-                <Flex direction="column" gap="m">
-                  <Flex horizontal="between" vertical="center">
-                    <Flex gap="m" vertical="center" style={{ maxWidth: 'calc(100% - 100px)' }}>
+          <Grid columns="2" gap="l" fillWidth>
+            {[{title:'2FA',desc:'Extra layer of security',icon:'shield',status:'Enabled',color:'success-medium'},
+              {title:'TX PIN',desc:'Require PIN for large transfers',icon:'lock',status:'Disabled',color:'warning-medium'},
+              {title:'Device',desc:'New device login alerts',icon:'notifications',status:'Enabled',color:'success-medium'},
+              {title:'Timeout',desc:'Auto logout after inactivity',icon:'timer',status:'Recommended',color:'accent-medium'}].map((f) => (
+              <Card key={f.title} padding="m" style={{ 
+                border: '1px solid var(--neutral-border-weak)',
+                minWidth: '200px',
+                maxWidth: '100%'
+              }}>
+                <Flex direction="column" gap="s">
+                  <Flex horizontal="between" vertical="center" gap="m">
+                    <Flex gap="s" vertical="center">
                       <Icon name={f.icon as any} size="m" color={f.color as any} />
-                      <Text variant="body-default-m" weight="strong" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.title}</Text>
+                      <Text variant="body-default-m" weight="strong">{f.title}</Text>
                     </Flex>
-                    <Badge background="neutral-alpha-weak" color={f.color}>{f.status}</Badge>
+                    <Badge 
+                      background="neutral-alpha-weak"
+                      color={f.color}
+                      style={{ 
+                        minWidth: '80px',
+                        textAlign: 'center',
+                        fontSize: '0.85rem'
+                      }}
+                    >
+                      {f.status}
+                    </Badge>
                   </Flex>
                   <Text variant="body-default-s" color="neutral-medium">{f.desc}</Text>
                 </Flex>

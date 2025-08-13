@@ -45,8 +45,11 @@ const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
       const routeEnabled = checkRouteEnabled();
       setIsRouteEnabled(routeEnabled);
 
-      // Special handling for root path
-      if (pathname === "/") {
+      // Get list of public routes
+      const publicRoutes = ['/', '/login', '/signup', '/about', '/blog'];
+      
+      // Check if current route is public
+      if (publicRoutes.includes(pathname || '')) {
         setLoading(false);
         return;
       }
@@ -55,25 +58,25 @@ const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
       const isProtectedRoute = protectedRoutes[pathname as keyof typeof protectedRoutes];
       setIsPasswordRequired(isProtectedRoute);
 
+      // Only check authentication for protected routes
       if (isProtectedRoute) {
         try {
           const response = await fetch("/api/check-auth", {
-            credentials: 'include' // Important for cookies
+            credentials: 'include'
           });
-          if (response.ok) {
-            const data = await response.json();
-            if (data.authenticated) {
-              setIsAuthenticated(true);
-            } else if (pathname !== "/login" && pathname !== "/signup") {
-              // Redirect to login if not authenticated and trying to access protected route
-              window.location.href = "/login";
-            }
+          
+          const data = await response.json();
+          
+          if (response.ok && data.authenticated) {
+            setIsAuthenticated(true);
+          } else {
+            // Redirect to landing page if not authenticated
+            window.location.href = '/';
           }
         } catch (error) {
           console.error("Auth check failed:", error);
-          if (pathname !== "/login" && pathname !== "/signup") {
-            window.location.href = "/login";
-          }
+          // Redirect to landing page on error
+          window.location.href = '/';
         }
       }
 

@@ -49,28 +49,8 @@ export const LoginForm = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const demoLogin = async (emailOrPhone: string, password: string) => {
+  const demoLogin = (emailOrPhone: string, password: string) => {
     setFormData({ identifier: emailOrPhone, password });
-    try {
-      setLoading(true);
-      setError('');
-      const response = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: emailOrPhone, password }),
-        credentials: 'include'
-      });
-      const data = await response.json();
-      if (response.ok) {
-        window.location.href = '/dashboard';
-      } else {
-        setError(data.message || 'Login failed');
-      }
-    } catch {
-      setError('Network error. Please try again.');
-    } finally {
-      setLoading(false);
-    }
   };
 
   return (

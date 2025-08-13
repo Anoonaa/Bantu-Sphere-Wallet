@@ -20,11 +20,59 @@
 .nav {
     display: flex;
     align-items: center;
-    gap: var(--space-s);
-    padding: var(--space-xs) var(--space-s);
+    gap: var(--space-m);
+    padding: var(--space-s) var(--space-m);
     background: var(--surface-raised);
     border-radius: var(--radius-m);
     box-shadow: var(--shadow-xs);
+
+    :global(.gear-icon),
+    :global(.notification-icon) {
+        font-size: 19px; /* 1px smaller than default */
+    }
+}
+
+.navButton {
+    position: relative;
+    transition: all 0.2s ease;
+    
+    &:hover {
+        background: var(--neutral-surface-hover);
+        transform: translateY(-1px);
+    }
+    
+    &:active {
+        transform: translateY(0);
+    }
+
+    &.active {
+        background: var(--neutral-surface-active);
+        color: var(--primary-text);
+        
+        &:hover {
+            background: var(--neutral-surface-hover);
+        }
+
+        &::before {
+            width: 100%;
+        }
+    }
+    
+    &::before {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background: var(--primary);
+        transition: all 0.2s ease;
+        transform: translateX(-50%);
+    }
+    
+    &:hover::before {
+        width: 100%;
+    }
 }
 
 @media (max-width: breakpoints.$s) {

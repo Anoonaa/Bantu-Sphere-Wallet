@@ -1,47 +1,24 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, useCallback } from "react";
 import { Flex, Line, ToggleButton, Button, Icon } from "@once-ui-system/core";
 import { routes, display, person, dashboard, send, receive, history, profile } from "@/resources";
 import { ThemeToggle } from "./ThemeToggle";
 import { NotificationButton } from "./NotificationButton";
 import styles from "./Header.module.scss";
 
-type TimeDisplayProps = {
-  timeZone: string;
-  locale?: string;
-};
 
-const TimeDisplay: React.FC<TimeDisplayProps> = ({ timeZone, locale = "en-GB" }) => {
-  const [currentTime, setCurrentTime] = useState("");
-
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      const options: Intl.DateTimeFormatOptions = {
-        timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      };
-      const timeString = new Intl.DateTimeFormat(locale, options).format(now);
-      setCurrentTime(timeString);
-    };
-
-    updateTime();
-    const intervalId = setInterval(updateTime, 1000);
-    return () => clearInterval(intervalId);
-  }, [timeZone, locale]);
-
-  return <>{currentTime}</>;
-};
 
 export const Header = () => {
+  const router = useRouter();
   const pathname = usePathname() ?? "";
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const handleNavigation = useCallback((path: string) => {
+    router.push(path);
+  }, [router]);
 
   useEffect(() => {
     checkAuthStatus();
@@ -80,59 +57,70 @@ export const Header = () => {
     >
       <Flex fillWidth horizontal="center">
         <nav className={styles.nav}>
-          <ToggleButton 
-            prefixIcon="home" 
-            href="/" 
-            selected={pathname === "/"} 
+          <Button 
+            prefixIcon="home"
+            onClick={() => handleNavigation('/')}
             size="s"
+            variant="secondary"
+            className={`${styles.navButton} ${pathname === "/" ? styles.active : ''}`}
           />
           <Line background="neutral-alpha-medium" vert maxHeight="24" />
           
           {/* Main Navigation */}
           {routes["/dashboard"] && (
-            <ToggleButton
+            <Button 
               prefixIcon="dashboard"
-              href="/dashboard"
-              label="Dashboard"
-              selected={pathname === "/dashboard"}
+              onClick={() => handleNavigation('/dashboard')}
               size="s"
-            />
+              variant="secondary"
+              className={`${styles.navButton} ${pathname === "/dashboard" ? styles.active : ''}`}
+            >
+              Dashboard
+            </Button>
           )}
           {routes["/send"] && (
-            <ToggleButton
+            <Button
               prefixIcon="send"
-              href="/send"
-              label="Send"
-              selected={pathname.startsWith("/send")}
+              onClick={() => handleNavigation('/send')}
               size="s"
-            />
+              variant="secondary"
+              className={`${styles.navButton} ${pathname.startsWith("/send") ? styles.active : ''}`}
+            >
+              Send
+            </Button>
           )}
           {routes["/receive"] && (
-            <ToggleButton
+            <Button
               prefixIcon="receive"
-              href="/receive"
-              label="Receive"
-              selected={pathname.startsWith("/receive")}
+              onClick={() => handleNavigation('/receive')}
               size="s"
-            />
+              variant="secondary"
+              className={`${styles.navButton} ${pathname.startsWith("/receive") ? styles.active : ''}`}
+            >
+              Receive
+            </Button>
           )}
           {routes["/history"] && (
-            <ToggleButton
+            <Button
               prefixIcon="history"
-              href="/history"
-              label="History"
-              selected={pathname.startsWith("/history")}
+              onClick={() => handleNavigation('/history')}
               size="s"
-            />
+              variant="secondary"
+              className={`${styles.navButton} ${pathname.startsWith("/history") ? styles.active : ''}`}
+            >
+              History
+            </Button>
           )}
           {routes["/profile"] && (
-            <ToggleButton
+            <Button
               prefixIcon="person"
-              href="/profile"
-              label="Profile"
-              selected={pathname.startsWith("/profile")}
+              onClick={() => handleNavigation('/profile')}
               size="s"
-            />
+              variant="secondary"
+              className={`${styles.navButton} ${pathname.startsWith("/profile") ? styles.active : ''}`}
+            >
+              Profile
+            </Button>
           )}
 
           <Line background="neutral-alpha-medium" vert maxHeight="24" />
@@ -141,7 +129,7 @@ export const Header = () => {
           <NotificationButton />
           
           <Button 
-            href="/settings" 
+            onClick={() => handleNavigation('/settings')}
             variant="secondary" 
             size="s"
             aria-label="Settings"
@@ -158,19 +146,7 @@ export const Header = () => {
         </nav>
       </Flex>
       
-      {/* Time Display */}
-      <Flex
-        fillWidth
-        horizontal="end"
-        vertical="center"
-        style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)' }}
-      >
-        {display.time && (
-          <Flex className={styles.hideOnMobile}>
-            <TimeDisplay timeZone={person.location} />
-          </Flex>
-        )}
-      </Flex>
+
     </Flex>
   );
 };
