@@ -162,6 +162,7 @@ const ReceivePage: React.FC = () => {
             </Flex>
 
             <Input
+              id="amount-input"
               type="number"
               placeholder="Enter amount (USD)"
               value={amount}
