@@ -160,8 +160,9 @@ export const NotificationButton = () => {
               left: 0,
               right: 0,
               bottom: 0,
-              background: 'transparent',
-              zIndex: 998
+              background: 'rgba(0, 0, 0, 0.1)',
+              zIndex: 9998,
+              backdropFilter: 'blur(2px)'
             }}
             onClick={() => setShowNotifications(false)}
           />
@@ -170,14 +171,13 @@ export const NotificationButton = () => {
           <Card
             style={{
               position: 'absolute',
-              top: '100%',
+              top: 'calc(100% + 8px)',
               right: 0,
               width: window?.innerWidth < 768 ? 'calc(100vw - 32px)' : '320px',
-              maxHeight: '400px',
+              maxHeight: '80vh',
               overflowY: 'auto',
-              zIndex: 999,
-              marginTop: '8px',
-              boxShadow: '0 10px 40px rgba(0,0,0,0.15)',
+              zIndex: 9999,
+              boxShadow: '0 12px 48px rgba(0, 0, 0, 0.25)',
               border: '1px solid var(--neutral-border-medium)',
               padding: 0
             }}

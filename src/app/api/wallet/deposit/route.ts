@@ -25,23 +25,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Invalid amount" }, { status: 400 });
     }
 
-    // Get user's wallet
-    const wallet = await getUserWallet(userData.id);
-    if (!wallet) {
-      return NextResponse.json({ message: "Wallet not found" }, { status: 404 });
-    }
-
-    // Create or get Stripe customer
-    let customerId = userData.stripeCustomerId;
-    if (!customerId) {
-      const customer = await createCustomer(userData.email, userData.name);
-      customerId = customer.id;
-      // In a real app, you'd update the user record in the database
-    }
-
-    // Create payment intent
     const amountInCents = Math.round(amount * 100);
-    const paymentIntent = await createPaymentIntent(amountInCents, 'usd', customerId);
+    const customerId = userData.stripeCustomerId || 'cus_demo123'; // Use demo customer ID for test accounts
+
+    // Create payment intent with test mode for demo accounts
+    const paymentIntent = await createPaymentIntent(
+      amountInCents,
+      'usd',
+      customerId,
+      userData.id.startsWith('demo-') || userData.id.startsWith('test-') // Enable test mode for demo accounts
+    );
+
+    // Record the transaction
+    await createTransaction(userData.id, {
+      recipient_email: userData.email,
+      amount: amount,
+      type: 'deposit',
+      status: 'pending',
+      stripe_payment_intent_id: paymentIntent.id,
+      description: 'Wallet deposit'
+    });
 
     return NextResponse.json({
       clientSecret: paymentIntent.client_secret,

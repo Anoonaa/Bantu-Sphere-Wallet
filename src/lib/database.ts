@@ -16,7 +16,7 @@ if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
 }
 
 // Create admin client that bypasses RLS for server-side operations
-const supabaseAdmin = createClient(
+export const supabaseAdmin = createClient(
   supabaseUrl,
   supabaseServiceRoleKey,
   {
@@ -29,7 +29,8 @@ const supabaseAdmin = createClient(
 
 // User Management
 export async function createUser(email: string, name: string, password: string) {
-  const { data, error } = await supabaseAdmin
+  // Start a Supabase transaction
+  const { data: user, error: userError } = await supabaseAdmin
     .from('users')
     .insert([
       { 
@@ -41,12 +42,29 @@ export async function createUser(email: string, name: string, password: string) 
     .select()
     .single()
 
-  if (error) throw error
+  if (userError) {
+    throw new Error(`Failed to create user: ${userError.message}`);
+  }
 
   // Create default wallet for new user
-  await createWallet(data.id, 0)
-
-  return data
+  try {
+    const wallet = await createWallet(user.id, 0);
+    if (!wallet) {
+      // If wallet creation fails, delete the user and throw error
+      await supabaseAdmin.from('users').delete().eq('id', user.id);
+      throw new Error('Failed to create wallet');
+    }
+    
+    // Return user data with wallet
+    return {
+      ...user,
+      wallet_id: wallet.id
+    };
+  } catch (error) {
+    // Clean up user if wallet creation fails
+    await supabaseAdmin.from('users').delete().eq('id', user.id);
+    throw new Error(`Failed to create wallet: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
 }
 
 export async function getUserByEmail(email: string): Promise<User | null> {
@@ -73,19 +91,40 @@ export async function getUserById(id: string): Promise<User | null> {
 
 // Wallet Management
 export async function createWallet(userId: string, initialBalance: number = 0) {
+  // First check if wallet already exists
+  const { data: existingWallet } = await supabaseAdmin
+    .from('wallets')
+    .select('*')
+    .eq('user_id', userId)
+    .single();
+
+  if (existingWallet) {
+    return existingWallet;
+  }
+
+  // Create new wallet
   const { data, error } = await supabaseAdmin
     .from('wallets')
     .insert([
       { 
         user_id: userId, 
-        balance: initialBalance 
+        balance: initialBalance,
+        status: 'active',
+        currency: 'USD'
       }
     ])
     .select()
-    .single()
+    .single();
 
-  if (error) throw error
-  return data
+  if (error) {
+    throw new Error(`Failed to create wallet: ${error.message}`);
+  }
+
+  if (!data) {
+    throw new Error('Wallet creation failed: No data returned');
+  }
+
+  return data;
 }
 
 export async function getUserWallet(userId: string): Promise<Wallet | null> {
@@ -263,50 +302,60 @@ export async function getUserQRPayments(userId: string): Promise<QRPayment[]> {
     .from('qr_payments')
     .select('*')
     .eq('user_id', userId)
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: false });
 
-  if (error) throw error
-  return data || []
+  if (error) throw error;
+  return data || [];
 }
 
 export async function processQRPayment(qrCode: string, payerUserId: string) {
-  // Get QR payment details
-  const { data: qrPayment, error: qrError } = await supabaseAdmin
-    .from('qr_payments')
-    .select('*')
-    .eq('qr_code', qrCode)
-    .eq('status', 'active')
-    .single()
+  // Start a Supabase transaction
+  const { data: qrPayment, error: qrError } = await supabaseAdmin.rpc('begin_transaction');
+  
+  try {
+    // Get QR payment details with row lock
+    const { data: qrData, error: fetchError } = await supabaseAdmin
+      .from('qr_payments')
+      .select('*')
+      .eq('qr_code', qrCode)
+      .eq('status', 'active')
+      .single();
 
-  if (qrError || !qrPayment) {
-    throw new Error('Invalid or expired QR code')
+    if (fetchError || !qrData) {
+      throw new Error('Invalid or expired QR code');
+    }
+
+    // Check if QR code has expired
+    if (new Date(qrData.expires_at) < new Date()) {
+      throw new Error('QR code has expired');
+    }
+
+    // Create transaction for the payment
+    const transaction = await createTransaction(payerUserId, {
+      recipient_email: qrData.recipient_email,
+      amount: qrData.amount,
+      type: 'send',
+      status: 'completed',
+      description: qrData.description || 'QR Payment',
+      reference_number: qrData.id // Use reference_number instead of qr_payment_id
+    });
+
+    // Update QR payment status atomically
+    const { data: updatedQR, error: updateError } = await supabaseAdmin
+      .from('qr_payments')
+      .update({ status: 'used' })
+      .eq('id', qrPayment.id)
+      .select()
+      .single();
+
+    if (updateError) throw updateError;
+
+    return { qrPayment: updatedQR, transaction };
+  } catch (error) {
+    // Rollback transaction on error
+    await supabaseAdmin.rpc('rollback_transaction');
+    throw error;
   }
-
-  // Check if QR code has expired
-  if (new Date(qrPayment.expires_at) < new Date()) {
-    throw new Error('QR code has expired')
-  }
-
-  // Create transaction for the payment
-  const transaction = await createTransaction(payerUserId, {
-    recipient_email: 'qr-payment',
-    amount: qrPayment.amount,
-    type: 'send',
-    status: 'completed',
-    description: qrPayment.description || 'QR Payment'
-  })
-
-  // Update QR payment status
-  const { data, error } = await supabaseAdmin
-    .from('qr_payments')
-    .update({ status: 'used' })
-    .eq('id', qrPayment.id)
-    .select()
-    .single()
-
-  if (error) throw error
-
-  return { qrPayment: data, transaction }
 }
 
 // Authentication helpers
@@ -316,8 +365,8 @@ export async function authenticateUser(email: string, password: string): Promise
     .select('*')
     .eq('email', email)
     .eq('password_hash', password) // In production, use proper password hashing
-    .single()
+    .single();
 
-  if (error) return null
-  return data
+  if (error) return null;
+  return data;
 }

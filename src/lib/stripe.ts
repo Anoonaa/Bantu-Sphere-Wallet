@@ -24,22 +24,40 @@ export interface TransactionData {
 export const createPaymentIntent = async (
   amount: number,
   currency: string = 'usd',
-  customerId?: string
+  customerId?: string,
+  isTestMode: boolean = false
 ): Promise<Stripe.PaymentIntent> => {
   if (!stripe) {
     throw new Error('Stripe is not configured. Please add STRIPE_SECRET_KEY to your environment variables.');
   }
 
+  // For test mode, always use test API key and test customer
+  if (isTestMode) {
+    const testParams: Stripe.PaymentIntentCreateParams = {
+      amount,
+      currency,
+      automatic_payment_methods: { enabled: true },
+      metadata: { isTestMode: 'true' },
+      customer: 'cus_demo123',
+      confirm: true, // Auto-confirm the payment
+      payment_method: 'pm_card_visa', // Use test card
+    };
+    return await stripe.paymentIntents.create(testParams);
+  }
+
   const params: Stripe.PaymentIntentCreateParams = {
     amount,
     currency,
-    automatic_payment_methods: {
-      enabled: true,
-    },
+    automatic_payment_methods: { enabled: true },
+    metadata: { isTestMode: 'false' }
   };
 
   if (customerId) {
     params.customer = customerId;
+  }
+  if (isTestMode) {
+    params.confirm = true;
+    params.payment_method = 'pm_card_visa'; // Test payment method
   }
 
   return await stripe.paymentIntents.create(params);

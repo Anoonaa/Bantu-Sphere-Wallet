@@ -29,12 +29,24 @@ interface Currency {
   isPrimary: boolean;
 }
 
+interface SecuritySetting {
+  key: string;
+  label: string;
+  enabled: boolean;
+}
+
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [balance, setBalance] = useState<number>(0);
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [securitySettings, setSecuritySettings] = useState<SecuritySetting[]>([
+    { key: 'twoFactor', label: 'Two-Factor Authentication', enabled: true },
+    { key: 'smsAlerts', label: 'SMS Alerts', enabled: true },
+    { key: 'emailNotifications', label: 'Email Notifications', enabled: true },
+    { key: 'transactionPin', label: 'Transaction PIN', enabled: false },
+  ]);
 
   useEffect(() => {
     fetchUserData();
@@ -230,24 +242,32 @@ export default function ProfilePage() {
         </Button>
       </Grid>
 
-      {/* Security Settings (replaces Multi-Currency) */}
+      {/* Security Settings */}
       <Card padding="xl" fillWidth>
         <Flex direction="column" gap="l">
           <Heading variant="heading-strong-m">Security Settings</Heading>
-          <Grid columns="2" gap="m" fillWidth>
-            {[{title:'Two-Factor Authentication',desc:'Extra layer of security',icon:'shield',status:'Enabled',color:'success-medium'},
-              {title:'SMS Alerts',desc:'Get SMS alerts for activity',icon:'smartphone',status:'Enabled',color:'success-medium'},
-              {title:'Email Notifications',desc:'Receive account emails',icon:'mail',status:'Enabled',color:'success-medium'},
-              {title:'Transaction PIN',desc:'Require PIN for transfers',icon:'lock',status:'Disabled',color:'warning-medium'}].map((f) => (
-              <Card key={f.title} padding="l" style={{ border: '1px solid var(--neutral-border-weak)' }}>
+          <Grid columns="1" gap="m" fillWidth>
+            {securitySettings.map((setting) => (
+              <Card key={setting.key} padding="l" style={{ border: '1px solid var(--neutral-border-weak)' }}>
                 <Flex horizontal="between" vertical="center">
-                  <Flex gap="m" vertical="center">
-                    <Icon name={f.icon as any} size="m" color={f.color as any} />
-                    <Text variant="body-default-m" weight="strong">{f.title}</Text>
-                  </Flex>
-                  <Badge background="neutral-alpha-weak" style={{ marginLeft: '8px', whiteSpace: 'nowrap' }}>{f.status}</Badge>
+                  <Text variant="body-default-m" weight="strong">{setting.label}</Text>
+                  <Button
+                    variant={setting.enabled ? "primary" : "secondary"}
+                    size="s"
+                    onClick={() => {
+                      setSecuritySettings(prev => prev.map(s => 
+                        s.key === setting.key ? { ...s, enabled: !s.enabled } : s
+                      ));
+                    }}
+                    style={{
+                      minWidth: '100px',
+                      background: setting.enabled ? 'var(--success-medium)' : 'var(--neutral-medium)',
+                      color: 'var(--neutral-solid-strong)'
+                    }}
+                  >
+                    {setting.enabled ? 'Enabled' : 'Disabled'}
+                  </Button>
                 </Flex>
-                <Text variant="body-default-s" color="neutral-medium" style={{ marginTop: '0.5rem' }}>{f.desc}</Text>
               </Card>
             ))}
           </Grid>

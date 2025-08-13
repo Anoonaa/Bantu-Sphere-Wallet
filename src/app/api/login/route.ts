@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cookie from "cookie";
 import { findUserByCredentials } from "@/lib/auth";
+import { getUserByEmail } from "@/lib/database";
+import { supabaseAdmin } from "@/lib/database"; // Import supabaseAdmin
 
 export async function POST(request: NextRequest) {
   try {
@@ -49,9 +51,21 @@ export async function POST(request: NextRequest) {
 
     // Fallback demo accounts (when DB isn't seeded/configured)
     if (!user) {
-      const demoUsers: Record<string, { id: string; name: string; balance: number; password: string }>= {
-        'demo@bantu.cash': { id: 'demo-1', name: 'Demo User', balance: 500, password: 'demo123' },
-        'test@bantu.cash': { id: 'test-1', name: 'Test User', balance: 250, password: 'test123' },
+      const demoUsers: Record<string, { id: string; name: string; balance: number; password: string; stripeCustomerId: string }>= {
+        'demo@bantu.cash': { 
+          id: 'demo-1', 
+          name: 'Demo User', 
+          balance: 500, 
+          password: 'demo123',
+          stripeCustomerId: 'cus_demo123' // Fixed Stripe test customer ID
+        },
+        'test@bantu.cash': { 
+          id: 'test-1', 
+          name: 'Test User', 
+          balance: 250, 
+          password: 'test123',
+          stripeCustomerId: 'cus_test123' // Fixed Stripe test customer ID
+        },
       };
       const demo = demoUsers[resolvedEmail];
       if (demo && password === demo.password) {
@@ -60,6 +74,7 @@ export async function POST(request: NextRequest) {
           email: resolvedEmail,
           name: demo.name,
           balance: demo.balance,
+          stripeCustomerId: demo.stripeCustomerId
         } as any;
       }
     }
@@ -71,12 +86,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Get Stripe customer ID if not already included
+    let stripeCustomerId = (user as any).stripe_customer_id;
+    if (!stripeCustomerId) {
+      const { data: userData } = await supabaseAdmin
+        .from('users')
+        .select('stripe_customer_id')
+        .eq('id', user.id)
+        .single();
+      stripeCustomerId = userData?.stripe_customer_id;
+    }
+
     // Create response with user data (excluding password)
     const userData = {
       id: user.id,
-  email: user.email,
+      email: user.email,
       name: user.name,
       balance: user.balance,
+      wallet_id: (user as any).wallet_id,
+      stripeCustomerId: stripeCustomerId,
     };
 
     const response = NextResponse.json(

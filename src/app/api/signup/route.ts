@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createUser } from "@/lib/database";
 import { createCustomer } from "@/lib/stripe";
+import { supabaseAdmin } from "@/lib/database"; // Import supabaseAdmin
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,11 +23,21 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
-    // Create the user account (this also creates a wallet)
-    const user = await createUser(email, `${firstName} ${lastName}`, password);
-
-    // Create Stripe customer for billing
+    // Create Stripe customer first
     const customer = await createCustomer(email, `${firstName} ${lastName}`, cardToken);
+
+    // Create the user account with Stripe customer ID (this also creates a wallet)
+    const user = await createUser(email, `${firstName} ${lastName}`, password);
+    
+    // Update user with Stripe customer ID
+    const { error: updateError } = await supabaseAdmin
+      .from('users')
+      .update({ stripe_customer_id: customer.id })
+      .eq('id', user.id);
+
+    if (updateError) {
+      throw new Error(`Failed to update user with Stripe customer ID: ${updateError.message}`);
+    }
 
     // Return success response
     return NextResponse.json({
@@ -34,7 +45,8 @@ export async function POST(request: NextRequest) {
       user: {
         id: user.id,
         email: user.email,
-        name: user.name
+        name: user.name,
+        stripeCustomerId: customer.id
       },
       message: "Account created successfully"
     }, { status: 201 });
