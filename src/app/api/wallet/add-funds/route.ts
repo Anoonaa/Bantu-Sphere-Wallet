@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cookie from "cookie";
 import { getUserWallet, updateWalletBalance, createTransaction } from "@/lib/database";
+import { isDemoAccount } from "@/lib/demo-utils";
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,30 +25,33 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Invalid amount" }, { status: 400 });
     }
 
-    // Get user's wallet
+    // Get user's wallet - our updated function handles demo accounts
     const wallet = await getUserWallet(userData.id);
     if (!wallet) {
       return NextResponse.json({ message: "Wallet not found" }, { status: 404 });
     }
 
-    // Create transaction record
+    // Calculate new balance
+    const newBalance = wallet.balance + amount;
+
+    // Update wallet balance - our updated function handles demo accounts
+    const updatedWallet = await updateWalletBalance(wallet.id, newBalance, userData.id);
+
+    // Create transaction record - our updated function handles demo accounts
     const transaction = await createTransaction(userData.id, {
       recipient_email: userData.email,
       amount: amount,
+      wallet_id: wallet.id,
       type: 'deposit',
       status: 'completed',
       description: description || `Wallet deposit of $${amount}`
     });
 
-    // Update wallet balance
-    const newBalance = wallet.balance + amount;
-    await updateWalletBalance(wallet.id, newBalance);
-
     return NextResponse.json({
       success: true,
       transaction,
-      newBalance: newBalance,
-      formattedBalance: newBalance.toFixed(2),
+      newBalance: updatedWallet.balance,
+      formattedBalance: updatedWallet.balance.toFixed(2),
     });
   } catch (error) {
     console.error('Add funds error:', error);

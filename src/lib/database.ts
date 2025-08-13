@@ -1,6 +1,8 @@
 import { supabase } from './supabase'
 import { createClient } from '@supabase/supabase-js'
 import type { User, Wallet, Transaction, BankAccount, QRPayment } from './supabase'
+import { isDemoAccount, getDemoWallet, updateDemoWalletBalance, 
+  recordDemoTransaction, getDemoTransactions } from './demo-utils'
 
 // Supabase configuration with fallbacks
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'your_supabase_project_url';
@@ -91,6 +93,11 @@ export async function getUserById(id: string): Promise<User | null> {
 
 // Wallet Management
 export async function createWallet(userId: string, initialBalance: number = 0) {
+  // Handle demo accounts
+  if (isDemoAccount(userId)) {
+    return getDemoWallet(userId, initialBalance);
+  }
+  
   // First check if wallet already exists
   const { data: existingWallet } = await supabaseAdmin
     .from('wallets')
@@ -128,6 +135,11 @@ export async function createWallet(userId: string, initialBalance: number = 0) {
 }
 
 export async function getUserWallet(userId: string): Promise<Wallet | null> {
+  // Handle demo accounts
+  if (isDemoAccount(userId)) {
+    return getDemoWallet(userId);
+  }
+
   const { data, error } = await supabaseAdmin
     .from('wallets')
     .select('*')
@@ -138,7 +150,24 @@ export async function getUserWallet(userId: string): Promise<Wallet | null> {
   return data
 }
 
-export async function updateWalletBalance(walletId: string, newBalance: number) {
+export async function updateWalletBalance(walletId: string, newBalance: number, userId?: string) {
+  // If we have a userId and it's a demo account, use that
+  if (userId && isDemoAccount(userId)) {
+    return updateDemoWalletBalance(userId, newBalance);
+  }
+  
+  // Otherwise try to find if this walletId belongs to a demo account
+  // This is a simplification - in a real app, you'd need better wallet ID tracking
+  if (walletId.includes('demo') || walletId.includes('test')) {
+    // Try to find the userId from the wallet ID format (if it follows getDemoWallet format)
+    const demoUserIdMatch = walletId.match(/wallet_.*_(demo-\w+|test-\w+)/);
+    if (demoUserIdMatch && demoUserIdMatch[1]) {
+      const possibleUserId = demoUserIdMatch[1];
+      return updateDemoWalletBalance(possibleUserId, newBalance);
+    }
+  }
+
+  // Handle real accounts
   const { data, error } = await supabaseAdmin
     .from('wallets')
     .update({ balance: newBalance })
@@ -211,7 +240,7 @@ export async function deleteBankAccount(accountId: string) {
 
 // Transaction Management
 export async function createTransaction(userId: string, transactionData: {
-  recipient_email: string
+  recipient_email?: string
   amount: number
   type: 'send' | 'receive' | 'deposit' | 'withdrawal'
   status: 'pending' | 'completed' | 'failed' | 'cancelled'
@@ -219,7 +248,16 @@ export async function createTransaction(userId: string, transactionData: {
   stripe_payment_intent_id?: string
   bank_account_id?: string
   reference_number?: string
+  wallet_id?: string
 }) {
+  // Handle demo accounts
+  if (isDemoAccount(userId)) {
+    return recordDemoTransaction(userId, {
+      ...transactionData,
+      reference_number: transactionData.reference_number || `TXN-${Date.now()}`
+    });
+  }
+  
   const { data, error } = await supabaseAdmin
     .from('transactions')
     .insert([
@@ -237,6 +275,11 @@ export async function createTransaction(userId: string, transactionData: {
 }
 
 export async function getUserTransactions(userId: string, limit: number = 50): Promise<Transaction[]> {
+  // Handle demo accounts
+  if (isDemoAccount(userId)) {
+    return getDemoTransactions(userId, limit);
+  }
+  
   const { data, error } = await supabaseAdmin
     .from('transactions')
     .select('*')

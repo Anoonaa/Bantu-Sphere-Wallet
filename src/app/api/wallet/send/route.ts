@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cookie from "cookie";
 import { createTransaction, getUserWallet, updateWalletBalance, getUserByEmail } from "@/lib/database";
+import { isDemoAccount } from "@/lib/demo-utils";
 
 export async function POST(request: NextRequest) {
   try {
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Invalid payment method" }, { status: 400 });
     }
 
-    // Get sender's wallet
+    // Get sender's wallet - our updated function handles demo accounts
     const senderWallet = await getUserWallet(userData.id);
     if (!senderWallet) {
       return NextResponse.json({ message: "Wallet not found" }, { status: 404 });

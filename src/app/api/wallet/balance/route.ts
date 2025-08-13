@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cookie from "cookie";
 import { getUserWallet } from "@/lib/database";
+import { isDemoAccount } from "@/lib/demo-utils";
 
 export async function GET(request: NextRequest) {
   try {
@@ -23,15 +24,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ message: "Invalid authentication data" }, { status: 401 });
     }
 
-    // For demo purposes, return mock data if user ID starts with "demo-"
-    if (userData.id.startsWith('demo-')) {
-      return NextResponse.json({
-        balance: 1000.00,
-        formattedBalance: "1,000.00",
-      });
-    }
-
-    // Get wallet from database
+    // Get wallet from database or demo storage
+    // The getUserWallet function now handles demo accounts internally
     const wallet = await getUserWallet(userData.id);
     if (!wallet) {
       return NextResponse.json({ message: "Wallet not found" }, { status: 404 });

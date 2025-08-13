@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cookie from "cookie";
 import { getUserTransactions } from "@/lib/database";
+import { isDemoAccount } from "@/lib/demo-utils";
 
 export async function GET(request: NextRequest) {
   try {
@@ -24,25 +25,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Invalid authentication data" }, { status: 401 });
     }
 
-    // For demo purposes, return mock data if user ID starts with "demo-"
-    if (userData.id.startsWith('demo-')) {
-      return NextResponse.json({
-        transactions: [
-          {
-            id: '1',
-            type: 'receive',
-            amount: 500,
-            formattedAmount: '$500.00',
-            description: 'Initial deposit',
-            status: 'completed',
-            created: new Date().toISOString(),
-            isNegative: false
-          }
-        ]
-      });
-    }
-
-    // Fetch transactions from database
+    // Fetch transactions from database or demo storage
+    // The getUserTransactions function now handles demo accounts internally
     const transactions = await getUserTransactions(userData.id);
 
     // Transform transactions to match frontend expectations
