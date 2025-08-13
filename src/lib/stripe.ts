@@ -47,16 +47,23 @@ export const createPaymentIntent = async (
 
 export const createCustomer = async (
   email: string,
-  name: string
+  name: string,
+  paymentMethodToken?: string
 ): Promise<Stripe.Customer> => {
   if (!stripe) {
     throw new Error('Stripe is not configured. Please add STRIPE_SECRET_KEY to your environment variables.');
   }
 
-  return await stripe.customers.create({
+  const params: Stripe.CustomerCreateParams = {
     email,
     name,
-  });
+  };
+
+  if (paymentMethodToken) {
+    params.payment_method = paymentMethodToken;
+  }
+
+  return await stripe.customers.create(params);
 };
 
 export const retrievePaymentIntent = async (
