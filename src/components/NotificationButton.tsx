@@ -172,8 +172,8 @@ export const NotificationButton = () => {
               position: 'absolute',
               top: '100%',
               right: 0,
-              width: '380px',
-              maxHeight: '500px',
+              width: window?.innerWidth < 768 ? 'calc(100vw - 32px)' : '320px',
+              maxHeight: '400px',
               overflowY: 'auto',
               zIndex: 999,
               marginTop: '8px',
@@ -185,8 +185,8 @@ export const NotificationButton = () => {
             <Flex direction="column">
               {/* Header */}
               <Flex
-                paddingX="l"
-                paddingY="m"
+                paddingX="m"
+                paddingY="s"
                 horizontal="between"
                 vertical="center"
                 style={{ borderBottom: '1px solid var(--neutral-border-weak)' }}
@@ -195,6 +195,7 @@ export const NotificationButton = () => {
                 {unreadCount > 0 && (
                   <Button
                     variant="secondary"
+                    size="s"
                     onClick={markAllAsRead}
                   >
                     Mark all read
@@ -217,13 +218,14 @@ export const NotificationButton = () => {
                   </Text>
                 </Flex>
               ) : (
-                notifications.map((notification) => (
-                  <Flex
-                    key={notification.id}
-                    direction="column"
-                    gap="xs"
-                    paddingX="l"
-                    paddingY="m"
+                <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                  {notifications.map((notification) => (
+                    <Flex
+                      key={notification.id}
+                      direction="column"
+                      gap="xs"
+                      paddingX="m"
+                      paddingY="s"
                     style={{
                       borderBottom: '1px solid var(--neutral-border-weak)',
                       background: notification.read ? 'transparent' : 'var(--neutral-alpha-weak)',
@@ -234,7 +236,7 @@ export const NotificationButton = () => {
                   >
                     <Flex horizontal="between" vertical="start" gap="s">
                       <Flex gap="s" vertical="start">
-                        <Text style={{ fontSize: '18px' }}>
+                        <Text style={{ fontSize: '16px' }}>
                           {getNotificationIcon(notification.type)}
                         </Text>
                         <Flex direction="column" gap="xs">
@@ -247,8 +249,8 @@ export const NotificationButton = () => {
                               {notification.title}
                             </Text>
                             {notification.urgent && (
-                              <Badge background="danger-alpha-weak" color="danger-medium">
-                                Urgent
+                              <Badge>
+                                <Text color="danger-medium">Urgent</Text>
                               </Badge>
                             )}
                           </Flex>
@@ -267,29 +269,31 @@ export const NotificationButton = () => {
                     {!notification.read && (
                       <div
                         style={{
-                          width: '6px',
-                          height: '6px',
+                          width: '4px',
+                          height: '4px',
                           borderRadius: '50%',
                           background: 'var(--accent-medium)',
                           position: 'absolute',
-                          right: '12px',
-                          top: '16px'
+                          right: '8px',
+                          top: '12px'
                         }}
                       />
                     )}
-                  </Flex>
-                ))
+                    </Flex>
+                  ))}
+                </div>
               )}
 
               {/* Footer */}
               <Flex
-                paddingX="l"
-                paddingY="m"
+                paddingX="m"
+                paddingY="s"
                 horizontal="center"
                 style={{ borderTop: '1px solid var(--neutral-border-weak)' }}
               >
                 <Button
                   variant="secondary"
+                  size="s"
                   href="/notifications"
                   onClick={() => setShowNotifications(false)}
                 >
