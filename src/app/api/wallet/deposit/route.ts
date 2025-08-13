@@ -25,34 +25,53 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Invalid amount" }, { status: 400 });
     }
 
+    // Determine if this is a test/demo account
+    const isTestAccount = userData.id.startsWith('demo-') || 
+                          userData.id.startsWith('test-') || 
+                          userData.email.includes('demo') || 
+                          userData.email.includes('test');
+
     const amountInCents = Math.round(amount * 100);
-    const customerId = userData.stripeCustomerId || 'cus_demo123'; // Use demo customer ID for test accounts
+    const customerId = userData.stripeCustomerId || (isTestAccount ? 'cus_demo123' : undefined);
 
-    // Create payment intent with test mode for demo accounts
-    const paymentIntent = await createPaymentIntent(
-      amountInCents,
-      'usd',
-      customerId,
-      userData.id.startsWith('demo-') || userData.id.startsWith('test-') // Enable test mode for demo accounts
-    );
+    try {
+      // Create payment intent with test mode for test accounts
+      const paymentIntent = await createPaymentIntent(
+        amountInCents,
+        'usd',
+        customerId,
+        isTestAccount // Enable test mode for test accounts
+      );
 
-    // Record the transaction
-    await createTransaction(userData.id, {
-      recipient_email: userData.email,
-      amount: amount,
-      type: 'deposit',
-      status: 'pending',
-      stripe_payment_intent_id: paymentIntent.id,
-      description: 'Wallet deposit'
-    });
+      // Record the transaction
+      await createTransaction(userData.id, {
+        recipient_email: userData.email,
+        amount: amount,
+        type: 'deposit',
+        status: isTestAccount ? 'completed' : 'pending', // Auto-complete for test accounts
+        stripe_payment_intent_id: paymentIntent.id,
+        description: isTestAccount ? 'Test wallet deposit' : 'Wallet deposit'
+      });
 
-    return NextResponse.json({
-      clientSecret: paymentIntent.client_secret,
-      paymentIntentId: paymentIntent.id,
-      amount: amountInCents,
-    });
+      // For test accounts, also update the wallet balance immediately
+      if (isTestAccount) {
+        const wallet = await getUserWallet(userData.id);
+        if (wallet) {
+          await updateWalletBalance(wallet.id, wallet.balance + amount);
+        }
+      }
+
+      return NextResponse.json({
+        clientSecret: paymentIntent.client_secret,
+        paymentIntentId: paymentIntent.id,
+        testMode: isTestAccount
+      });
+    } catch (error) {
+      console.error('Deposit error:', error);
+      return NextResponse.json({ message: "Payment processing error", error: (error as Error).message }, { status: 500 });
+    }
   } catch (error) {
     console.error('Deposit error:', error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ message: "Server error", error: (error as Error).message }, { status: 500 });
   }
 }
