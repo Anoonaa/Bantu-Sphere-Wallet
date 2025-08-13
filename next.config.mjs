@@ -13,6 +13,15 @@ const nextConfig = {
     compiler: "modern",
     silenceDeprecations: ["legacy-js-api"],
   },
+  async redirects() {
+    return [
+      {
+        source: "/work/bantu-sphere-mobile-wallet-app-development",
+        destination: "/work/bantu-cash-mobile-wallet-app-development",
+        permanent: true,
+      },
+    ];
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },

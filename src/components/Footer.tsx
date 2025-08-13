@@ -24,15 +24,11 @@ export const Footer = () => {
       >
         <Text variant="body-default-s" onBackground="neutral-strong">
           <Text onBackground="neutral-weak">© {currentYear} /</Text>
-          <Text paddingX="4">Bantu-Sphere Wallet</Text>
+          <Text paddingX="4">Bantu Cash</Text>
           <Text onBackground="neutral-weak">
             {/* Usage of this template requires attribution. Please don't remove the link to Once UI. */}
             / Powered by{" "}
-            <SmartLink
-              href="https://bantu-sphere.com"
-            >
-              Bantu-Sphere
-            </SmartLink>
+            <SmartLink href="https://bantu.cash">Bantu Cash</SmartLink>
           </Text>
         </Text>
         <Flex gap="16">

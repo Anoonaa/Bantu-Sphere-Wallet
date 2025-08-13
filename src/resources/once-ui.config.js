@@ -1,20 +1,21 @@
 import { home } from "./content";
 
 // IMPORTANT: Replace with your own domain address - it's used for SEO in meta tags and schema
-const baseURL = "https://wallet.bantu-sphere.com";
+const baseURL = "https://wallet.bantu.cash";
 
 const routes = {
-  "/": true,
-  "/login": true,
+  "/": true, // Landing page
+  "/about": true, // Public pages
+  "/blog": true,
+  "/work": true,
+  "/gallery": true,
+  "/login": true, // Auth pages
   "/signup": true,
-  "/dashboard": true,
+  "/dashboard": true, // Protected app pages
   "/send": true,
   "/receive": true,
   "/history": true,
   "/profile": true,
-  "/about": true,
-  "/blog": true,
-  "/work": true,
   "/qr": true,
   "/pricing": true,
   "/investment": true,
@@ -22,7 +23,7 @@ const routes = {
   "/analytics": true,
   "/savings": true,
   "/security": true,
-  "/gallery": true,
+  "/settings": true,
 };
 
 const display = {
@@ -34,7 +35,7 @@ const display = {
 // Enable password protection on selected routes
 // Set password in the .env file, refer to .env.example
 const protectedRoutes = {
-  "/work/bantu-sphere-mobile-wallet-app-development": true,
+  "/work/bantu-cash-mobile-wallet-app-development": true,
   "/dashboard": true,
   "/send": true,
   "/receive": true,
@@ -47,6 +48,8 @@ const protectedRoutes = {
   "/analytics": true,
   "/savings": true,
   "/security": true,
+  "/settings": true,
+  "/settings": true,
 };
 
 // Import and set font for each variant
@@ -201,9 +204,9 @@ const mailchimp = {
 const schema = {
   logo: "",
   type: "Organization",
-  name: "Bantu-Sphere",
+  name: "Bantu Cash",
   description: home.description,
-  email: "support@bantu-sphere.com",
+  email: "support@bantu.cash",
 };
 
 // social links

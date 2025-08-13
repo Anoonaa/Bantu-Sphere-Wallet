@@ -1,5 +1,5 @@
 #!/bin/bash
-echo "Building Bantu-Sphere Wallet..."
+echo "Building Bantu Cash..."
 npm run build
 
 if [ $? -eq 0 ]; then

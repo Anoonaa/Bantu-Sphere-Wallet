@@ -92,7 +92,7 @@ export default function QRPayments() {
               
               // Process the scanned QR code
               try {
-                if (decodedText.startsWith('bantu-sphere://pay')) {
+                if (decodedText.startsWith('bantu-cash://pay')) {
                   const url = new URL(decodedText);
                   const amount = url.searchParams.get('amount');
                   const description = url.searchParams.get('description');
@@ -158,7 +158,7 @@ export default function QRPayments() {
         const QRCode = (await import('qrcode')).default;
         
         // Create payment URL that can be scanned
-        const paymentUrl = `bantu-sphere://pay?id=${qrPayment.id}&amount=${paymentData.amount}&description=${encodeURIComponent(paymentData.description || '')}`;
+  const paymentUrl = `bantu-cash://pay?id=${qrPayment.id}&amount=${paymentData.amount}&description=${encodeURIComponent(paymentData.description || '')}`;
         
         const qrDataUrl = await QRCode.toDataURL(paymentUrl, {
           width: 256,
@@ -178,7 +178,7 @@ export default function QRPayments() {
       console.error('Error generating QR code:', error);
       // Generate a proper QR code even on error
       const QRCode = (await import('qrcode')).default;
-      const fallbackUrl = `bantu-sphere://pay?amount=${paymentData.amount}&description=${encodeURIComponent(paymentData.description || '')}`;
+  const fallbackUrl = `bantu-cash://pay?amount=${paymentData.amount}&description=${encodeURIComponent(paymentData.description || '')}`;
       
       try {
         const qrDataUrl = await QRCode.toDataURL(fallbackUrl, {
@@ -204,7 +204,7 @@ export default function QRPayments() {
         amount: parseFloat(paymentAmount),
         currency: 'USD',
         description: paymentDescription || 'Payment Request',
-        recipient: 'wallet-user@bantu-sphere.com',
+  recipient: 'wallet-user@bantu.cash',
         timestamp: new Date().toISOString()
       };
       

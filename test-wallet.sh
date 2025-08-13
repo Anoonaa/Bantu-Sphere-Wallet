@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# Bantu Sphere Wallet Testing Script
+# Bantu Cash Testing Script
 # This script tests all major functionality
 
-echo "🧪 Starting Bantu Sphere Wallet Comprehensive Testing..."
+echo "🧪 Starting Bantu Cash Comprehensive Testing..."
 echo "=================================================="
 
 # Base URL for testing

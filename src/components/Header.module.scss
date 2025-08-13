@@ -1,27 +1,61 @@
 @use "./breakpoints.scss" as breakpoints;
 
 .position {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    background: var(--surface-blur);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    z-index: 100;
 }
 
-.mask {
-    pointer-events: none;
-    backdrop-filter: blur(0.5rem);
-    background: linear-gradient(to bottom, var(--page-background), var(--static-transparent));
-    mask-image: linear-gradient(rgba(0,0,0) 25%, rgba(0, 0, 0, 0) 100%);
-    mask-size: 100% 100%;
+.scrolled {
+    background: var(--surface);
+    box-shadow: var(--shadow-s);
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-xs) var(--space-s);
+    background: var(--surface-raised);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-xs);
 }
 
 @media (max-width: breakpoints.$s) {
     .position {
+        bottom: 0;
         top: auto;
-        position: fixed;
-        bottom: var(--static-space-24);
     }
 
-    .mask {
-        transform: rotate(180deg);
-        bottom: 0;
+    .nav {
+        width: calc(100% - 2rem);
+        margin: 0 1rem 1rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        justify-content: space-between;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+}
+
+.hideOnMobile {
+    @media (max-width: breakpoints.$s) {
+        display: none;
+    }
+}
+
+.showOnlyMobile {
+    @media (min-width: breakpoints.$m) {
+        display: none;
     }
 }

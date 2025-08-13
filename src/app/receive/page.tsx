@@ -213,72 +213,68 @@ export default function Receive() {
         </Button>
       </Flex>
 
-      {/* Quick Amount Options */}
+      {/* Quick + Custom Amounts side-by-side to save space */}
       <Flex fillWidth horizontal="center">
-        <Card padding="xl" style={{ 
-          width: '100%',
-          maxWidth: '800px',
-          background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
-          border: '1px solid var(--brand-border-medium)'
-        }}>
-          <Flex direction="column" gap="l">
-            <Heading variant="heading-strong-m" align="center">Quick Add Amounts</Heading>
-            <Grid columns="4" gap="m">
-              {['25', '50', '100', '200'].map((quickAmount) => (
-                <Button
-                  key={quickAmount}
-                  variant="secondary"
-                  onClick={() => setAmount(quickAmount)}
-                  style={{
-                    borderColor: amount === quickAmount ? 'var(--brand-border-strong)' : undefined,
-                    background: amount === quickAmount ? 'var(--brand-alpha-weak)' : undefined
-                  }}
-                >
-                  ${quickAmount}
-                </Button>
-              ))}
-            </Grid>
-          </Flex>
-        </Card>
-      </Flex>
-
-      {/* Amount Input Form */}
-      <Flex fillWidth horizontal="center">
-        <Card padding="xl" style={{ width: '100%', maxWidth: '500px' }}>
-          <form onSubmit={handleAmountSubmit}>
-            <Flex direction="column" gap="l" horizontal="center">
-              <Heading variant="heading-strong-m" align="center">Custom Amount</Heading>
-              
-              <Flex direction="column" gap="s" style={{ width: '100%', maxWidth: '400px' }}>
-                <Input
-                  id="amount"
-                  type="number"
-                  label="Amount (USD)"
-                  placeholder="0.00"
-                  value={amount}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAmount(e.target.value)}
-                  step="0.01"
-                  min="0.01"
-                  required
-                  style={{ textAlign: 'center' }}
-                />
-              </Flex>
-
-              <Text variant="body-default-s" color="neutral-medium" align="center">
-                Enter any amount from $0.01 to $10,000. Funds will be added instantly to your Bantu-Sphere wallet.
-              </Text>
-
-              <Button 
-                type="submit" 
-                variant="tertiary" 
-                disabled={!amount || parseFloat(amount) <= 0}
-                size="l"
-              >
-                Continue to Payment → ${amount || '0.00'}
-              </Button>
+        <Grid columns="2" gap="xl" style={{ width: '100%', maxWidth: '1200px' }}>
+          {/* Quick Amounts */}
+          <Card padding="l" style={{ 
+            width: '100%',
+            background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
+            border: '1px solid var(--brand-border-medium)'
+          }}>
+            <Flex direction="column" gap="m">
+              <Heading variant="heading-strong-m">Quick Add Amounts</Heading>
+              <Grid columns="4" gap="s">
+                {['25', '50', '100', '200'].map((quickAmount) => (
+                  <Button
+                    key={quickAmount}
+                    variant={amount === quickAmount ? 'primary' : 'secondary'}
+                    onClick={() => setAmount(quickAmount)}
+                    size="s"
+                    style={{ height: '36px' }}
+                  >
+                    ${quickAmount}
+                  </Button>
+                ))}
+              </Grid>
             </Flex>
-          </form>
-        </Card>
+          </Card>
+
+          {/* Custom Amount matches quick "thin" look */}
+          <Card padding="l" style={{ width: '100%' }}>
+            <form onSubmit={handleAmountSubmit}>
+              <Flex direction="column" gap="m">
+                <Heading variant="heading-strong-m">Custom Amount</Heading>
+                <Flex direction="column" gap="s" style={{ maxWidth: '100%' }}>
+                  <Input
+                    id="amount"
+                    type="number"
+                    label="Amount (USD)"
+                    placeholder="0.00"
+                    value={amount}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAmount(e.target.value)}
+                    step="0.01"
+                    min="0.01"
+                    required
+                    style={{ textAlign: 'center', height: '36px' }}
+                  />
+                </Flex>
+                <Text variant="body-default-xs" color="neutral-medium">
+                  Enter any amount from $0.01 to $10,000. Funds will be added instantly to your wallet.
+                </Text>
+                <Button 
+                  type="submit" 
+                  variant="primary" 
+                  disabled={!amount || parseFloat(amount) <= 0}
+                  size="m"
+                  style={{ filter: 'brightness(1.15)' }}
+                >
+                  Continue to Payment → ${amount || '0.00'}
+                </Button>
+              </Flex>
+            </form>
+          </Card>
+        </Grid>
       </Flex>
 
       {/* Payment Methods Info */}

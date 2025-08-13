@@ -268,11 +268,12 @@ export default function Send() {
         </Card>
       )}
 
-      {/* Main Transfer Form */}
-  <Flex fillWidth horizontal="center">
-        <Card padding="xl" style={{ width: '100%', maxWidth: '600px' }}>
-          <form onSubmit={handleRecipientSubmit}>
-            <Flex direction="column" gap="l" horizontal="center">
+      {/* Main Transfer Form + Inline Card Side-by-side */}
+      <Flex fillWidth horizontal="center">
+        <Grid columns={showInlineCard ? '2' : '1'} gap="xl" style={{ width: '100%', maxWidth: '1200px' }}>
+          <Card padding="xl" style={{ width: '100%', maxWidth: showInlineCard ? '100%' : '600px' }}>
+            <form onSubmit={handleRecipientSubmit}>
+              <Flex direction="column" gap="l" horizontal="center">
               <Heading variant="heading-strong-m" align="center">Transfer Details</Heading>
               
               {/* Recipient Details */}
@@ -430,21 +431,7 @@ export default function Send() {
                 </Grid>
               </Flex>
 
-              {showInlineCard && (
-                <Card padding="l" style={{ width: '100%', maxWidth: '600px' }}>
-                  <Flex direction="column" gap="m">
-                    <Heading variant="heading-strong-m" align="center">
-                      Enter Card Details
-                    </Heading>
-                    <CardForm 
-                      onSubmit={async () => { setShowInlineCard(false); }}
-                      loading={loading}
-                      amount={formData.amount || '0.00'}
-                      showTestCards={true}
-                    />
-                  </Flex>
-                </Card>
-              )}
+              
 
               {error && (
                 <Text color="danger-medium" variant="body-default-s" align="center">
@@ -454,15 +441,33 @@ export default function Send() {
 
               <Button 
                 type="submit" 
-                variant="tertiary" 
+                variant="primary" 
                 disabled={!formData.recipientEmail || !formData.amount || parseFloat(formData.amount) <= 0 || (paymentMethod === 'bantucash' && parseFloat(formData.amount) > balance)}
                 size="l"
+                style={{ filter: 'brightness(1.15)' }}
               >
                 Review Transfer → ${formData.amount || '0.00'}
               </Button>
-            </Flex>
-          </form>
-        </Card>
+              </Flex>
+            </form>
+          </Card>
+
+          {showInlineCard && (
+            <Card padding="xl" style={{ width: '100%' }}>
+              <Flex direction="column" gap="m">
+                <Heading variant="heading-strong-m" align="center">
+                  Enter Card Details
+                </Heading>
+                <CardForm 
+                  onSubmit={async () => { setShowInlineCard(false); }}
+                  loading={loading}
+                  amount={formData.amount || '0.00'}
+                  showTestCards={true}
+                />
+              </Flex>
+            </Card>
+          )}
+        </Grid>
       </Flex>
 
       {/* Confirmation Dialog */}

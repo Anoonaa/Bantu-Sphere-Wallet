@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const wallet = await getUserWallet(userData.id);
     const mainBalance = wallet?.balance || 0;
 
-    // For now, simulate multi-currency by distributing the main balance
+  // For now, simulate multi-currency by distributing the main balance (keep full units, no /100)
     // In a real app, you'd have separate currency wallets
     const currencies = [
       { 
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
         symbol: '€', 
         rate: 0.85, 
         flag: '🇪🇺', 
-        balance: mainBalance * 0.3,
+  balance: Number((mainBalance * 0.3).toFixed(2)),
         isPrimary: false 
       },
       { 
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
         symbol: '£', 
         rate: 0.73, 
         flag: '🇬🇧', 
-        balance: mainBalance * 0.15,
+  balance: Number((mainBalance * 0.15).toFixed(2)),
         isPrimary: false 
       },
       { 
@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
         symbol: 'C$', 
         rate: 1.25, 
         flag: '🇨🇦', 
-        balance: mainBalance * 0.1,
+  balance: Number((mainBalance * 0.10).toFixed(2)),
         isPrimary: false 
       },
       { 
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
         symbol: '¥', 
         rate: 110.50, 
         flag: '🇯🇵', 
-        balance: mainBalance * 50,
+  balance: Number((mainBalance * 50).toFixed(2)),
         isPrimary: false 
       },
       { 
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
         symbol: 'A$', 
         rate: 1.35, 
         flag: '🇦🇺', 
-        balance: mainBalance * 0.08,
+  balance: Number((mainBalance * 0.08).toFixed(2)),
         isPrimary: false 
       }
     ];

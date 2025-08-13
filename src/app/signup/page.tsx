@@ -141,7 +141,7 @@ export default function Signup() {
       
       // Test card scenarios
       if (cardNumber === '4242424242424242') {
-        alert(`🎉 Welcome to Bantu-Sphere!\n\nYour ${selectedPlan.name} account has been created successfully.\nSubscription: $${selectedPlan.price}/${selectedPlan.period}\n\nYou can now access your wallet dashboard.`);
+  alert(`🎉 Welcome to Bantu Cash!\n\nYour ${selectedPlan.name} account has been created successfully.\nSubscription: $${selectedPlan.price}/${selectedPlan.period}\n\nYou can now access your wallet dashboard.`);
         // Redirect to login or dashboard
         window.location.href = '/login';
       } else if (cardNumber === '4000000000000002') {
@@ -149,7 +149,7 @@ export default function Signup() {
       } else if (cardNumber === '4000000000009995') {
         throw new Error('Insufficient funds on the card.');
       } else {
-        alert(`🎉 Welcome to Bantu-Sphere!\n\nYour ${selectedPlan.name} account has been created successfully.`);
+  alert(`🎉 Welcome to Bantu Cash!\n\nYour ${selectedPlan.name} account has been created successfully.`);
         window.location.href = '/login';
       }
     } catch (error: any) {
@@ -253,7 +253,7 @@ export default function Signup() {
             <Flex direction="column" gap="l">
               <Heading variant="heading-strong-m">Payment Information</Heading>
               <Text variant="body-default-s" color="neutral-medium">
-                Complete your registration with a subscription to start using Bantu-Sphere.
+                Complete your registration with a subscription to start using Bantu Cash.
               </Text>
               <CardForm 
                 onSubmit={handlePaymentSubmit}
@@ -273,7 +273,7 @@ export default function Signup() {
     <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl" horizontal="center">
       <Flex horizontal="center" vertical="center">
         <Heading variant="display-strong-s" align="center">
-          Create Your Bantu-Sphere Account
+          Create Your Bantu Cash Account
         </Heading>
       </Flex>
 

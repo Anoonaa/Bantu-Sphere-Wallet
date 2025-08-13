@@ -45,9 +45,17 @@ const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
       const routeEnabled = checkRouteEnabled();
       setIsRouteEnabled(routeEnabled);
 
-      if (protectedRoutes[pathname as keyof typeof protectedRoutes]) {
-        setIsPasswordRequired(true);
+      // Special handling for root path
+      if (pathname === "/") {
+        setLoading(false);
+        return;
+      }
 
+      // Check if current route is protected
+      const isProtectedRoute = protectedRoutes[pathname as keyof typeof protectedRoutes];
+      setIsPasswordRequired(isProtectedRoute);
+
+      if (isProtectedRoute) {
         try {
           const response = await fetch("/api/check-auth", {
             credentials: 'include' // Important for cookies
@@ -56,10 +64,16 @@ const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
             const data = await response.json();
             if (data.authenticated) {
               setIsAuthenticated(true);
+            } else if (pathname !== "/login" && pathname !== "/signup") {
+              // Redirect to login if not authenticated and trying to access protected route
+              window.location.href = "/login";
             }
           }
         } catch (error) {
           console.error("Auth check failed:", error);
+          if (pathname !== "/login" && pathname !== "/signup") {
+            window.location.href = "/login";
+          }
         }
       }
 
@@ -85,7 +99,7 @@ const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
     return (
       <Column paddingY="128" maxWidth={24} gap="24" center>
         <Heading align="center" wrap="balance">
-          Welcome to Bantu-Sphere Wallet
+          Welcome to Bantu Cash
         </Heading>
         <Column fillWidth gap="8" horizontal="center">
           <LoginForm />

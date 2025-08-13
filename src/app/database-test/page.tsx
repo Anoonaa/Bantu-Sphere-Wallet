@@ -38,7 +38,7 @@ export default function DatabaseTest() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
-          email: 'demo@bantu-sphere.com', 
+          email: 'demo@bantu.cash', 
           password: 'demo123' 
         })
       });
@@ -124,10 +124,10 @@ export default function DatabaseTest() {
           <Flex direction="column" gap="s">
             <Text variant="heading-strong-s">Demo Credentials:</Text>
             <Text variant="body-default-s" color="neutral-medium">
-              Email: demo@bantu-sphere.com | Password: demo123
+              Email: demo@bantu.cash | Password: demo123
             </Text>
             <Text variant="body-default-s" color="neutral-medium">
-              Email: test@bantu-sphere.com | Password: test123
+              Email: test@bantu.cash | Password: test123
             </Text>
           </Flex>
         </Flex>

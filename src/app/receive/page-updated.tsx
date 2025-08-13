@@ -226,7 +226,7 @@ export default function Receive() {
             </div>
 
             <Text variant="body-default-s" color="neutral-medium">
-              Enter any amount from $0.01 to $10,000. Funds will be added instantly to your Bantu-Sphere wallet.
+              Enter any amount from $0.01 to $10,000. Funds will be added instantly to your Bantu Cash wallet.
             </Text>
 
             <Button 

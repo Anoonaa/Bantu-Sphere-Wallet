@@ -130,7 +130,7 @@ export default function ProfilePage() {
             </Flex>
             <Flex direction="column" gap="xs">
               <Text variant="body-default-s" color="neutral-medium">Email Address</Text>
-              <Text variant="body-default-m" weight="strong">{user?.email || 'demo@bantu-sphere.com'}</Text>
+              <Text variant="body-default-m" weight="strong">{user?.email || 'demo@bantu.cash'}</Text>
             </Flex>
             <Flex direction="column" gap="xs">
               <Text variant="body-default-s" color="neutral-medium">User ID</Text>
@@ -157,7 +157,7 @@ export default function ProfilePage() {
             fontWeight: '700',
             letterSpacing: '-0.02em'
           }}>
-            ${(balance / 100).toFixed(2)}
+            ${balance.toFixed(2)}
           </Heading>
           <Text variant="body-default-s" color="success-medium">
             +$124.50 this month
@@ -230,106 +230,39 @@ export default function ProfilePage() {
         </Button>
       </Grid>
 
-      {/* Multi-Currency Wallet */}
-      <Card padding="m" fillWidth>
-        <Flex direction="column" gap="s">
-          <Heading variant="heading-strong-m">Multi-Currency Wallet</Heading>
-          <Grid columns="4" gap="s" fillWidth>
-            {currencies.slice(0, 4).map((currency) => (
-              <Flex key={currency.code} 
-                paddingX="m" 
-                paddingY="s" 
-                direction="column"
-                gap="xs"
-                horizontal="center"
-                vertical="center"
-                style={{ 
-                  border: '1px solid var(--neutral-border-weak)',
-                  borderRadius: 'var(--radius-s)',
-                  background: currency.isPrimary ? 'var(--brand-alpha-weak)' : 'var(--neutral-alpha-weak)',
-                  minHeight: '70px',
-                  minWidth: '80px'
-                }}
-              >
-                <Text style={{ fontSize: '1rem' }}>{currency.flag}</Text>
-                <Text variant="body-default-xs" color="neutral-medium" weight="strong">
-                  {currency.code}
-                </Text>
-                <Text variant="body-default-xs" color="neutral-strong" weight="strong">
-                  {currency.symbol}{(currency.balance / 100).toFixed(2)}
-                </Text>
-              </Flex>
+      {/* Security Settings (replaces Multi-Currency) */}
+      <Card padding="xl" fillWidth>
+        <Flex direction="column" gap="l">
+          <Heading variant="heading-strong-m">Security Settings</Heading>
+          <Grid columns="2" gap="m" fillWidth>
+            {[{title:'Two-Factor Authentication',desc:'Extra layer of security',icon:'shield',status:'Enabled',color:'success-medium'},
+              {title:'SMS Alerts',desc:'Get SMS alerts for activity',icon:'smartphone',status:'Enabled',color:'success-medium'},
+              {title:'Email Notifications',desc:'Receive account emails',icon:'mail',status:'Enabled',color:'success-medium'},
+              {title:'Transaction PIN',desc:'Require PIN for transfers',icon:'lock',status:'Disabled',color:'warning-medium'}].map((f) => (
+              <Card key={f.title} padding="l" style={{ border: '1px solid var(--neutral-border-weak)' }}>
+                <Flex horizontal="between" vertical="center">
+                  <Flex gap="m" vertical="center">
+                    <Icon name={f.icon as any} size="m" color={f.color as any} />
+                    <Text variant="body-default-m" weight="strong">{f.title}</Text>
+                  </Flex>
+                  <Badge background="neutral-alpha-weak" style={{ marginLeft: '8px', whiteSpace: 'nowrap' }}>{f.status}</Badge>
+                </Flex>
+                <Text variant="body-default-s" color="neutral-medium" style={{ marginTop: '0.5rem' }}>{f.desc}</Text>
+              </Card>
             ))}
           </Grid>
         </Flex>
       </Card>
 
-      {/* Recent Transactions */}
-      <Card padding="l" fillWidth>
+      {/* Account Actions (replaces Recent Transactions) */}
+      <Card padding="xl" fillWidth>
         <Flex direction="column" gap="m">
-          <Flex horizontal="between" vertical="center">
-            <Heading variant="heading-strong-m">Recent Transactions</Heading>
-            <Button href="/history" variant="tertiary">
-              View All
-            </Button>
-          </Flex>
-          
-          {transactions.length === 0 ? (
-            <Flex direction="column" gap="s" horizontal="center" paddingY="m">
-              <Icon name="creditCard" size="m" color="neutral-medium" />
-              <Text variant="body-default-s" color="neutral-medium" align="center">
-                No recent transactions
-              </Text>
-            </Flex>
-          ) : (
-            <Flex direction="column" gap="s">
-              {transactions.map((transaction) => (
-                <Flex
-                  key={transaction.id}
-                  horizontal="between"
-                  vertical="center"
-                  paddingY="s"
-                  paddingX="m"
-                  style={{
-                    border: '1px solid var(--neutral-border-weak)',
-                    borderRadius: 'var(--radius-s)',
-                    background: 'var(--neutral-alpha-weak)'
-                  }}
-                >
-                  <Flex gap="s" vertical="center">
-                    <div style={{
-                      width: '32px',
-                      height: '32px',
-                      background: transaction.isNegative ? 'var(--danger-alpha-weak)' : 'var(--success-alpha-weak)',
-                      borderRadius: '50%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}>
-                      <Icon 
-                        name={transaction.isNegative ? "arrowUp" : "arrowDown"} 
-                        size="xs" 
-                        color={transaction.isNegative ? "danger-medium" : "success-medium"} 
-                      />
-                    </div>
-                    <Flex direction="column" gap="xs">
-                      <Text variant="body-default-s" weight="strong">{transaction.description}</Text>
-                      <Text variant="body-default-xs" color="neutral-medium">
-                        {new Date(transaction.created).toLocaleDateString()} • {transaction.status}
-                      </Text>
-                    </Flex>
-                  </Flex>
-                  <Text 
-                    variant="body-default-s" 
-                    weight="strong"
-                    color={transaction.isNegative ? "danger-medium" : "success-medium"}
-                  >
-                    {transaction.isNegative ? '-' : '+'}${(transaction.amount / 100).toFixed(2)}
-                  </Text>
-                </Flex>
-              ))}
-            </Flex>
-          )}
+          <Heading variant="heading-strong-m">Account Actions</Heading>
+          <Grid columns="3" gap="m" fillWidth>
+            <Button href="/security" variant="secondary">Update Security Settings</Button>
+            <Button href="/history" variant="secondary">Download Transaction History</Button>
+            <Button href="/login" variant="secondary">Change Password</Button>
+          </Grid>
         </Flex>
       </Card>
     </Flex>

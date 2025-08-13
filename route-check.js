@@ -13,7 +13,7 @@ const routes = [
   '/profile'
 ];
 
-console.log('Bantu-Sphere Wallet Routes:');
+console.log('Bantu Cash Routes:');
 routes.forEach(route => {
   console.log(`✅ ${route}`);
 });

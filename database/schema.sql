@@ -1,4 +1,4 @@
--- Bantu Sphere Wallet Database Schema
+-- Bantu Cash Database Schema
 -- Run this in your Supabase SQL editor
 
 -- Enable UUID extension
@@ -112,8 +112,8 @@ CREATE POLICY "Users can manage own QR payments" ON qr_payments FOR ALL USING (a
 
 -- Insert demo users
 INSERT INTO users (id, email, name, password_hash) VALUES 
-('550e8400-e29b-41d4-a716-446655440000', 'demo@bantu-sphere.com', 'Demo User', 'demo123'),
-('550e8400-e29b-41d4-a716-446655440001', 'test@bantu-sphere.com', 'Test User', 'test123');
+('550e8400-e29b-41d4-a716-446655440000', 'demo@bantu.cash', 'Demo User', 'demo123'),
+('550e8400-e29b-41d4-a716-446655440001', 'test@bantu.cash', 'Test User', 'test123');
 
 -- Insert demo wallets
 INSERT INTO wallets (user_id, balance) VALUES 

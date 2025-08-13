@@ -13,9 +13,33 @@ export async function GET(request: NextRequest) {
     }
 
     // Parse user data from auth cookie
-    const userData = JSON.parse(authToken);
+    let userData;
+    try {
+      userData = JSON.parse(authToken);
+    } catch (e) {
+      return NextResponse.json({ error: "Invalid authentication token" }, { status: 401 });
+    }
+
     if (!userData || !userData.id) {
-      return NextResponse.json({ error: "Invalid authentication" }, { status: 401 });
+      return NextResponse.json({ error: "Invalid authentication data" }, { status: 401 });
+    }
+
+    // For demo purposes, return mock data if user ID starts with "demo-"
+    if (userData.id.startsWith('demo-')) {
+      return NextResponse.json({
+        transactions: [
+          {
+            id: '1',
+            type: 'receive',
+            amount: 500,
+            formattedAmount: '$500.00',
+            description: 'Initial deposit',
+            status: 'completed',
+            created: new Date().toISOString(),
+            isNegative: false
+          }
+        ]
+      });
     }
 
     // Fetch transactions from database

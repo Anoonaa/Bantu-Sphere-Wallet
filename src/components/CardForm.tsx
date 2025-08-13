@@ -475,12 +475,13 @@ export default function CardForm({ onSubmit, loading = false, amount, showTestCa
 
           <Button 
             type="submit" 
-            variant="tertiary" 
+            variant="primary" 
             disabled={loading}
             size="l"
             style={{ 
               fontSize: '16px',
-              fontWeight: '600'
+              fontWeight: '600',
+              filter: 'brightness(1.1)'
             }}
           >
             {loading ? 'Processing...' : amount ? `Pay $${amount}` : 'Complete Payment'}

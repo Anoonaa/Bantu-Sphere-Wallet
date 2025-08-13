@@ -2,9 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-
-import { Fade, Flex, Line, ToggleButton, Button } from "@once-ui-system/core";
-
+import { Flex, Line, ToggleButton, Button, Icon } from "@once-ui-system/core";
 import { routes, display, person, dashboard, send, receive, history, profile } from "@/resources";
 import { ThemeToggle } from "./ThemeToggle";
 import { NotificationButton } from "./NotificationButton";
@@ -12,7 +10,7 @@ import styles from "./Header.module.scss";
 
 type TimeDisplayProps = {
   timeZone: string;
-  locale?: string; // Optionally allow locale, defaulting to 'en-GB'
+  locale?: string;
 };
 
 const TimeDisplay: React.FC<TimeDisplayProps> = ({ timeZone, locale = "en-GB" }) => {
@@ -34,31 +32,29 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({ timeZone, locale = "en-GB" })
 
     updateTime();
     const intervalId = setInterval(updateTime, 1000);
-
     return () => clearInterval(intervalId);
   }, [timeZone, locale]);
 
   return <>{currentTime}</>;
 };
 
-export default TimeDisplay;
-
 export const Header = () => {
   const pathname = usePathname() ?? "";
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
     checkAuthStatus();
     
-    // Listen for custom auth events
-    const handleAuthChange = () => {
-      checkAuthStatus();
-    };
+    const handleAuthChange = () => checkAuthStatus();
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     
     window.addEventListener('auth-change', handleAuthChange);
+    window.addEventListener('scroll', handleScroll);
     
     return () => {
       window.removeEventListener('auth-change', handleAuthChange);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, [pathname]);
 
@@ -71,170 +67,110 @@ export const Header = () => {
     }
   };
 
+  if (!isAuthenticated) return null;
+
   return (
-    <>
-      {/* @ts-ignore */}
-      <Fade hide="s" fillWidth position="fixed" height="80" zIndex={9} />
-      <Fade style={{ display: 'block' }} fillWidth position="fixed" bottom="0" to="top" height="80" zIndex={9} />
-      
-      {/* Only show navigation if user is authenticated */}
-      {isAuthenticated && (
-        <Flex
-          fitHeight
-          position="unset"
-          className={styles.position}
-          as="header"
-          zIndex={9}
-          fillWidth
-          padding="8"
-          horizontal="center"
-          data-border="rounded"
-        >
-          <Flex paddingLeft="12" fillWidth vertical="center" textVariant="body-default-s">
-            {/* @ts-ignore */}
-            {display.location && <Flex hide="s">{person.location}</Flex>}
-          </Flex>
-          <Flex fillWidth horizontal="center">
-            <Flex
-              background="page"
-              border="neutral-alpha-weak"
-              radius="m-4"
-              shadow="l"
-              padding="4"
-              horizontal="center"
-              zIndex={1}
-            >
-              <Flex gap="4" vertical="center" textVariant="body-default-s" suppressHydrationWarning>
-              {routes["/"] && (
-                <ToggleButton prefixIcon="home" href="/" selected={pathname === "/"} />
-              )}
-              <Line background="neutral-alpha-medium" vert maxHeight="24" />
-              {routes["/dashboard"] && (
-                <>
-                  <ToggleButton
-                    className="s-flex-hide"
-                    prefixIcon="dashboard"
-                    href="/dashboard"
-                    label={dashboard.label}
-                    selected={pathname === "/dashboard"}
-                  />
-                  <ToggleButton
-                    className="s-flex-show"
-                    prefixIcon="dashboard"
-                    href="/dashboard"
-                    selected={pathname === "/dashboard"}
-                  />
-                </>
-              )}
-              {routes["/send"] && (
-                <>
-                  <ToggleButton
-                    className="s-flex-hide"
-                    prefixIcon="send"
-                    href="/send"
-                    label={send.label}
-                    selected={pathname.startsWith("/send")}
-                  />
-                  <ToggleButton
-                    className="s-flex-show"
-                    prefixIcon="send"
-                    href="/send"
-                    selected={pathname.startsWith("/send")}
-                  />
-                </>
-              )}
-              {routes["/receive"] && (
-                <>
-                  <ToggleButton
-                    className="s-flex-hide"
-                    prefixIcon="receive"
-                    href="/receive"
-                    label={receive.label}
-                    selected={pathname.startsWith("/receive")}
-                  />
-                  <ToggleButton
-                    className="s-flex-show"
-                    prefixIcon="receive"
-                    href="/receive"
-                    selected={pathname.startsWith("/receive")}
-                  />
-                </>
-              )}
-              {routes["/history"] && (
-                <>
-                  <ToggleButton
-                    className="s-flex-hide"
-                    prefixIcon="history"
-                    href="/history"
-                    label={history.label}
-                    selected={pathname.startsWith("/history")}
-                  />
-                  <ToggleButton
-                    className="s-flex-show"
-                    prefixIcon="history"
-                    href="/history"
-                    selected={pathname.startsWith("/history")}
-                  />
-                </>
-              )}
-              {routes["/profile"] && (
-                <>
-                  <ToggleButton
-                    className="s-flex-hide"
-                    prefixIcon="person"
-                    href="/profile"
-                    label={profile.label}
-                    selected={pathname.startsWith("/profile")}
-                  />
-                  <ToggleButton
-                    className="s-flex-show"
-                    prefixIcon="person"
-                    href="/profile"
-                    selected={pathname.startsWith("/profile")}
-                  />
-                </>
-              )}
-              {!isAuthenticated && (
-                <>
-                  <Line background="neutral-alpha-medium" vert maxHeight="24" />
-                  <Button
-                    href="/login"
-                    variant="primary"
-                    size="s"
-                  >
-                    Sign In
-                  </Button>
-                </>
-              )}
-              {isAuthenticated && (
-                <>
-                  <Line background="neutral-alpha-medium" vert maxHeight="24" />
-                  <NotificationButton />
-                </>
-              )}
-              {display.themeSwitcher && (
-                <>
-                  <Line background="neutral-alpha-medium" vert maxHeight="24" />
-                  <ThemeToggle />
-                </>
-              )}
-            </Flex>
-          </Flex>
-        </Flex>
-        <Flex fillWidth horizontal="end" vertical="center">
-          <Flex
-            paddingRight="12"
-            horizontal="end"
-            vertical="center"
-            textVariant="body-default-s"
-            gap="20"
+    <Flex
+      as="header"
+      className={`${styles.position} ${isScrolled ? styles.scrolled : ''}`}
+      zIndex={9}
+      fillWidth
+      padding="8"
+      horizontal="center"
+    >
+      <Flex fillWidth horizontal="center">
+        <nav className={styles.nav}>
+          <ToggleButton 
+            prefixIcon="home" 
+            href="/" 
+            selected={pathname === "/"} 
+            size="s"
+          />
+          <Line background="neutral-alpha-medium" vert maxHeight="24" />
+          
+          {/* Main Navigation */}
+          {routes["/dashboard"] && (
+            <ToggleButton
+              prefixIcon="dashboard"
+              href="/dashboard"
+              label="Dashboard"
+              selected={pathname === "/dashboard"}
+              size="s"
+            />
+          )}
+          {routes["/send"] && (
+            <ToggleButton
+              prefixIcon="send"
+              href="/send"
+              label="Send"
+              selected={pathname.startsWith("/send")}
+              size="s"
+            />
+          )}
+          {routes["/receive"] && (
+            <ToggleButton
+              prefixIcon="receive"
+              href="/receive"
+              label="Receive"
+              selected={pathname.startsWith("/receive")}
+              size="s"
+            />
+          )}
+          {routes["/history"] && (
+            <ToggleButton
+              prefixIcon="history"
+              href="/history"
+              label="History"
+              selected={pathname.startsWith("/history")}
+              size="s"
+            />
+          )}
+          {routes["/profile"] && (
+            <ToggleButton
+              prefixIcon="person"
+              href="/profile"
+              label="Profile"
+              selected={pathname.startsWith("/profile")}
+              size="s"
+            />
+          )}
+
+          <Line background="neutral-alpha-medium" vert maxHeight="24" />
+          
+          {/* Action Icons */}
+          <NotificationButton />
+          
+          <Button 
+            href="/settings" 
+            variant="secondary" 
+            size="s"
+            aria-label="Settings"
           >
-            {/* @ts-ignore */}
-            <Flex hide="s">{display.time && <TimeDisplay timeZone={person.location} />}</Flex>
-          </Flex>
-        </Flex>
+            <Icon name="gear" size="s" />
+          </Button>
+
+          {display.themeSwitcher && (
+            <>
+              <Line background="neutral-alpha-medium" vert maxHeight="24" />
+              <ThemeToggle />
+            </>
+          )}
+        </nav>
       </Flex>
-      )}
-    </>
+      
+      {/* Time Display */}
+      <Flex
+        fillWidth
+        horizontal="end"
+        vertical="center"
+        style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)' }}
+      >
+        {display.time && (
+          <Flex className={styles.hideOnMobile}>
+            <TimeDisplay timeZone={person.location} />
+          </Flex>
+        )}
+      </Flex>
+    </Flex>
   );
 };

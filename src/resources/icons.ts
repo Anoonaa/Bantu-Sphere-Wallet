@@ -14,6 +14,7 @@ import {
   HiOutlineRocketLaunch,
   HiBell,
   HiOutlineBell,
+  HiOutlineCog6Tooth,
 } from "react-icons/hi2";
 
 import {
@@ -49,7 +50,9 @@ export const iconLibrary: Record<string, IconType> = {
   document: HiOutlineDocument,
   rocket: HiOutlineRocketLaunch,
   bell: HiBell,
-  bellOutline: HiOutlineBell
+  bellOutline: HiOutlineBell,
+  gear: HiOutlineCog6Tooth,
+  settings: HiOutlineCog6Tooth,
 };
 
 export type IconLibrary = typeof iconLibrary;

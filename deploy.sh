@@ -6,7 +6,7 @@ echo "Committing changes..."
 git commit -m "Perfect wallet UI with centered layouts
 
 ✨ Design Improvements:
-- Center main headline 'Your Money, Simplified. Welcome to Bantu-Sphere.'
+- Center main headline 'Your Money, Simplified. Welcome to Bantu Cash.'
 - Center hero section text and elements on homepage
 - Center 'Latest Updates' section heading
 - Center success messages in transfer flows

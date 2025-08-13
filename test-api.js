@@ -1,4 +1,4 @@
-// Comprehensive API Testing Suite for Bantu Sphere Wallet
+// Comprehensive API Testing Suite for Bantu Cash
 const fetch = require('node-fetch');
 
 const BASE_URL = 'http://localhost:3000';
@@ -246,7 +246,7 @@ const testQRPayments = async () => {
 
 // Main test runner
 const runTests = async () => {
-  log('🧪 Starting Bantu Sphere Wallet API Testing Suite', 'info');
+  log('🧪 Starting Bantu Cash API Testing Suite', 'info');
   log('==================================================');
   
   try {

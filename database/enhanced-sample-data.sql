@@ -1,5 +1,5 @@
 -- Enhanced sample data for testing all features
--- This script adds comprehensive test data for the Bantu Sphere Wallet
+-- This script adds comprehensive test data for Bantu Cash
 
 -- Clear existing data (be careful in production!)
 DELETE FROM qr_payments;

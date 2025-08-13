@@ -34,7 +34,7 @@ export async function GET() {
     const { data: demoAuth, error: demoError } = await supabase
       .from('users')
       .select('*')
-      .eq('email', 'demo@bantu-sphere.com')
+  .eq('email', 'demo@bantu.cash')
       .eq('password_hash', 'demo123')
       .single()
 
@@ -42,7 +42,7 @@ export async function GET() {
     const { data: testAuth, error: testError } = await supabase
       .from('users')
       .select('*')
-      .eq('email', 'test@bantu-sphere.com')
+  .eq('email', 'test@bantu.cash')
       .eq('password_hash', 'test123')
       .single()
 

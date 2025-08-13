@@ -83,7 +83,7 @@ export async function testWalletOperations() {
     });
 
     const customer = await stripe.customers.create({
-      email: 'test@bantu-sphere.com',
+      email: 'test@bantu.cash',
       name: 'Test User',
       metadata: {
         wallet_user_id: 'test_123'

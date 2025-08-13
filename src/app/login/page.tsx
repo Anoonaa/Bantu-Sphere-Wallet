@@ -7,7 +7,7 @@ export default function Login() {
       <Flex direction="column" gap="xl" maxWidth={32} horizontal="center" style={{ width: '100%' }}>
         <Flex direction="column" gap="m" horizontal="center">
           <Heading variant="display-strong-l" align="center">
-            Welcome to Bantu-Sphere
+            Welcome to Bantu Cash
           </Heading>
           <Text variant="heading-default-m" color="neutral-medium" align="center" wrap="balance">
             Your secure digital wallet for fast, easy payments and transfers
@@ -31,7 +31,7 @@ export default function Login() {
         {/* Feature highlights */}
         <Flex direction="column" gap="l" paddingTop="xl">
           <Heading variant="heading-strong-m" align="center">
-            Why Choose Bantu-Sphere?
+            Why Choose Bantu Cash?
           </Heading>
           
           <Flex direction="column" gap="m">
