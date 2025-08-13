@@ -134,24 +134,30 @@ export default function Signup() {
     setLoading(true);
     
     try {
-      // Simulate account creation and subscription processing
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      
+      // Create token with Stripe
       const cardNumber = cardData.cardNumber.replace(/\s/g, '');
       
-      // Test card scenarios
-      if (cardNumber === '4242424242424242') {
-  alert(`🎉 Welcome to Bantu Cash!\n\nYour ${selectedPlan.name} account has been created successfully.\nSubscription: $${selectedPlan.price}/${selectedPlan.period}\n\nYou can now access your wallet dashboard.`);
-        // Redirect to login or dashboard
-        window.location.href = '/login';
-      } else if (cardNumber === '4000000000000002') {
-        throw new Error('Payment declined. Please try a different card.');
-      } else if (cardNumber === '4000000000009995') {
-        throw new Error('Insufficient funds on the card.');
-      } else {
-  alert(`🎉 Welcome to Bantu Cash!\n\nYour ${selectedPlan.name} account has been created successfully.`);
-        window.location.href = '/login';
+      // Create the account
+      const response = await fetch('/api/signup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...signupData,
+          planId: selectedPlan.id,
+          cardToken: cardNumber // In production, this would be a real Stripe token
+        }),
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to create account');
       }
+
+      alert(`🎉 Welcome to Bantu Cash!\n\nYour ${selectedPlan.name} account has been created successfully.\nSubscription: $${selectedPlan.price}/${selectedPlan.period}\n\nYou can now access your wallet dashboard.`);
+      window.location.href = '/login';
     } catch (error: any) {
       alert(`❌ Registration failed: ${error.message}`);
     } finally {
