@@ -51,6 +51,50 @@ export async function POST(request: NextRequest) {
         description: isTestAccount ? 'Test wallet deposit' : 'Wallet deposit'
       });
 
+      // For demo accounts, persist balance and a small history snapshot in a cookie
+      if (isTestAccount) {
+        const cookieHeader = request.headers.get("cookie") || "";
+        const parsed = cookie.parse(cookieHeader);
+        let demoState: any = {};
+        try {
+          demoState = parsed["demo-state"] ? JSON.parse(parsed["demo-state"]) : {};
+        } catch {}
+
+        demoState.wallets = demoState.wallets || {};
+        demoState.transactions = demoState.transactions || {};
+        demoState.wallets[userData.id] = {
+          balance: updatedWallet.balance
+        };
+        const tx = {
+          id: transaction.id,
+          type: transaction.type,
+          amount: transaction.amount,
+          description: transaction.description,
+          status: transaction.status,
+          created_at: transaction.created_at
+        };
+        const list = Array.isArray(demoState.transactions[userData.id]) ? demoState.transactions[userData.id] : [];
+        demoState.transactions[userData.id] = [tx, ...list].slice(0, 20);
+
+        const res = NextResponse.json({
+          clientSecret: paymentIntent.client_secret,
+          paymentIntentId: paymentIntent.id,
+          testMode: isTestAccount,
+          success: true,
+          message: isTestAccount ? 'Test deposit successful' : 'Deposit successful',
+          amount,
+          transaction,
+          newBalance: updatedWallet.balance
+        });
+        res.cookies.set('demo-state', JSON.stringify(demoState), {
+          path: '/',
+          httpOnly: false,
+          sameSite: 'lax',
+          maxAge: 60 * 60 * 24 * 7
+        });
+        return res;
+      }
+
       return NextResponse.json({
         clientSecret: paymentIntent.client_secret,
         paymentIntentId: paymentIntent.id,

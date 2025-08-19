@@ -211,20 +211,10 @@ export default function Send() {
 
   return (
     <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl" horizontal="center">
-      {/* Header with Balance */}
+      {/* Header */}
       <Flex fillWidth horizontal="between" vertical="center" style={{ maxWidth: '1200px', width: '100%' }}>
         <Flex direction="column" gap="xs">
           <Heading variant="display-strong-s">Send Money</Heading>
-          <Flex gap="m" vertical="center">
-            <Text variant="heading-default-m" color="brand-medium" weight="strong">
-              Balance: ${balance.toFixed(2)}
-            </Text>
-            {user && (
-              <Badge background="success-alpha-weak" color="success-medium">
-                {user.email}
-              </Badge>
-            )}
-          </Flex>
         </Flex>
         <Button href="/dashboard" variant="secondary">
           Back to Dashboard
@@ -268,13 +258,31 @@ export default function Send() {
         </Card>
       )}
 
-      {/* Main Transfer Form + Inline Card Side-by-side */}
+      {/* Main Transfer Form - Single Column Layout */}
       <Flex fillWidth horizontal="center">
-        <Grid columns={showInlineCard ? '2' : '1'} gap="xl" style={{ width: '100%', maxWidth: '1200px' }}>
-          <Card padding="xl" style={{ width: '100%', maxWidth: showInlineCard ? '100%' : '600px' }}>
-            <form onSubmit={handleRecipientSubmit}>
-              <Flex direction="column" gap="l" horizontal="center">
+        <Card padding="xl" style={{ width: '100%', maxWidth: '600px' }}>
+          <form onSubmit={handleRecipientSubmit}>
+            <Flex direction="column" gap="l" horizontal="center">
               <Heading variant="heading-strong-m" align="center">Transfer Details</Heading>
+              
+              {/* Balance Display in Transfer Form */}
+              <Card 
+                padding="l" 
+                fillWidth 
+                style={{ 
+                  background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
+                  border: '1px solid var(--brand-border-medium)'
+                }}
+              >
+                <Flex direction="column" gap="xs" horizontal="center">
+                  <Text variant="body-default-xs" color="neutral-medium" align="center">
+                    Available Balance
+                  </Text>
+                  <Heading variant="display-strong-m" color="brand-medium" align="center">
+                    ${balance.toFixed(2)}
+                  </Heading>
+                </Flex>
+              </Card>
               
               {/* Recipient Details */}
               <Grid columns="2" gap="m" fillWidth>
@@ -451,9 +459,12 @@ export default function Send() {
               </Flex>
             </form>
           </Card>
+        </Flex>
 
-          {showInlineCard && (
-            <Card padding="xl" style={{ width: '100%' }}>
+        {/* Banking/Card Information Below */}
+        {showInlineCard && (
+          <Flex fillWidth horizontal="center">
+            <Card padding="xl" style={{ width: '100%', maxWidth: '600px' }}>
               <Flex direction="column" gap="m">
                 <Heading variant="heading-strong-m" align="center">
                   Enter Card Details
@@ -466,9 +477,8 @@ export default function Send() {
                 />
               </Flex>
             </Card>
-          )}
-        </Grid>
-      </Flex>
+          </Flex>
+        )}
 
       {/* Confirmation Dialog */}
       {showConfirmation && (

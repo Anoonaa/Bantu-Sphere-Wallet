@@ -31,6 +31,8 @@ A modern, secure digital wallet application built with Next.js, TypeScript, and 
 - Webhook support for real-time updates
 - PCI DSS compliant payment handling
 
+For setup and usage details, see: [STRIPE_INTEGRATION.md](./STRIPE_INTEGRATION.md)
+
 ## 🚀 Quick Start
 
 ### Prerequisites

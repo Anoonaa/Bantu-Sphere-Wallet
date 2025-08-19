@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
 
     // Update sender's balance
     const newSenderBalance = senderWallet.balance - amount;
-    await updateWalletBalance(senderWallet.id, newSenderBalance);
+    await updateWalletBalance(senderWallet.id, newSenderBalance, userData.id);
 
     console.log('Sender balance updated:', {
       oldBalance: senderWallet.balance,
@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
       if (recipientWallet) {
         // Update recipient's balance
         const newRecipientBalance = recipientWallet.balance + amount;
-        await updateWalletBalance(recipientWallet.id, newRecipientBalance);
+        await updateWalletBalance(recipientWallet.id, newRecipientBalance, recipient.id);
         
         // Create receive transaction for recipient
         recipientTransaction = await createTransaction(recipient.id, {

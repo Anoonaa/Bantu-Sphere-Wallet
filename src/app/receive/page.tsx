@@ -144,11 +144,31 @@ const ReceivePage = () => {
         </Button>
       </Flex>
 
-      {/* Main Content - Two Column Layout */}
-      <Grid columns="2" gap="xl" fillWidth>
-        {/* Left Column - Amount Selection */}
-        <Card padding="xl">
+      {/* Main Content - Single Column Layout */}
+      <Flex fillWidth horizontal="center">
+        <Card padding="xl" style={{ width: '100%', maxWidth: '600px' }}>
           <Flex direction="column" gap="l">
+            <Heading variant="heading-strong-m" align="center">Add Money</Heading>
+            
+            {/* Balance Display in Add Money Form */}
+            <Card 
+              padding="l" 
+              fillWidth 
+              style={{ 
+                background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
+                border: '1px solid var(--brand-border-medium)'
+              }}
+            >
+              <Flex direction="column" gap="xs" horizontal="center">
+                <Text variant="body-default-xs" color="neutral-medium" align="center">
+                  Current Balance
+                </Text>
+                <Heading variant="display-strong-m" color="brand-medium" align="center">
+                  ${balance.toFixed(2)}
+                </Heading>
+              </Flex>
+            </Card>
+            
             {/* Quick Add Amounts */}
             <Flex direction="column" gap="m">
               <Heading variant="heading-strong-m">Quick Add Amounts</Heading>
@@ -209,12 +229,14 @@ const ReceivePage = () => {
             </Flex>
           </Flex>
         </Card>
+      </Flex>
 
-        {/* Right Column - Payment Form */}
-        {amount && countdownActive ? (
-          <Card padding="xl">
+      {/* Payment Form Below */}
+      {amount && countdownActive && (
+        <Flex fillWidth horizontal="center">
+          <Card padding="xl" style={{ width: '100%', maxWidth: '600px' }}>
             <Flex direction="column" gap="l">
-              <Heading variant="heading-strong-m">Payment Details</Heading>
+              <Heading variant="heading-strong-m" align="center">Payment Details</Heading>
               <CardForm 
                 onSubmit={handleCardPayment}
                 loading={loading}
@@ -223,20 +245,8 @@ const ReceivePage = () => {
               />
             </Flex>
           </Card>
-        ) : (
-          <Card padding="xl">
-            <Flex direction="column" gap="m" horizontal="center" vertical="center" style={{ height: '100%', minHeight: '300px' }}>
-              <Icon name="creditCard" size="xl" color="neutral-medium" />
-              <Text variant="body-strong-m" align="center" color="neutral-medium">
-                Select an amount to continue
-              </Text>
-              <Text variant="body-default-s" align="center" color="neutral-medium">
-                Your payment details will appear here
-              </Text>
-            </Flex>
-          </Card>
-        )}
-      </Grid>
+        </Flex>
+      )}
 
       {/* Security Features */}
       <Grid columns="3" gap="m" fillWidth>

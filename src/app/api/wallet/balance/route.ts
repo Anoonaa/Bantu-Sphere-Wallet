@@ -24,8 +24,23 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ message: "Invalid authentication data" }, { status: 401 });
     }
 
-    // Get wallet from database or demo storage
-    // The getUserWallet function now handles demo accounts internally
+    // If demo account, prefer cookie state when present
+    const cookieHeader = request.headers.get("cookie") || "";
+    const parsedCookies = cookie.parse(cookieHeader);
+    if (isDemoAccount(userData.id) && parsedCookies["demo-state"]) {
+      try {
+        const state = JSON.parse(parsedCookies["demo-state"]);
+        const demoWallet = state?.wallets?.[userData.id];
+        if (demoWallet && typeof demoWallet.balance === 'number') {
+          return NextResponse.json({
+            balance: demoWallet.balance,
+            formattedBalance: demoWallet.balance.toFixed(2),
+          });
+        }
+      } catch {}
+    }
+
+    // Fallback to database/demo-utils
     const wallet = await getUserWallet(userData.id);
     if (!wallet) {
       return NextResponse.json({ message: "Wallet not found" }, { status: 404 });

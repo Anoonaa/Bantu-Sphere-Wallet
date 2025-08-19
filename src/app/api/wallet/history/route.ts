@@ -5,8 +5,8 @@ import { isDemoAccount } from "@/lib/demo-utils";
 
 export async function GET(request: NextRequest) {
   try {
-    const cookieHeader = request.headers.get("cookie") || "";
-    const cookies = cookie.parse(cookieHeader);
+  const cookieHeader1 = request.headers.get("cookie") || "";
+  const cookies = cookie.parse(cookieHeader1);
     const authToken = cookies["auth-token"];
 
     if (!authToken) {
@@ -25,8 +25,30 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Invalid authentication data" }, { status: 401 });
     }
 
-    // Fetch transactions from database or demo storage
-    // The getUserTransactions function now handles demo accounts internally
+    // If demo account, prefer transactions from cookie when present
+  const cookieHeader2 = request.headers.get("cookie") || "";
+  const parsedCookies = cookie.parse(cookieHeader2);
+    if (isDemoAccount(userData.id) && parsedCookies["demo-state"]) {
+      try {
+        const state = JSON.parse(parsedCookies["demo-state"]);
+        const demoTx = state?.transactions?.[userData.id];
+        if (Array.isArray(demoTx)) {
+          const formattedTransactions = demoTx.map((tx: any) => ({
+            id: tx.id,
+            type: tx.type,
+            amount: tx.amount,
+            formattedAmount: `$${Number(tx.amount).toFixed(2)}`,
+            description: tx.description,
+            status: tx.status,
+            created: tx.created_at,
+            isNegative: tx.type === 'send'
+          }));
+          return NextResponse.json({ transactions: formattedTransactions });
+        }
+      } catch {}
+    }
+
+    // Otherwise fetch from database or demo utils
     const transactions = await getUserTransactions(userData.id);
 
     // Transform transactions to match frontend expectations
