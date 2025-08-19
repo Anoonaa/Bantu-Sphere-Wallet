@@ -66,12 +66,26 @@ export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null);
   const [balance, setBalance] = useState<number>(0);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [monthlyStats, setMonthlyStats] = useState<{
+    netChange: number;
+    formattedNetChange: string;
+    totalIncome: number;
+    totalExpenses: number;
+    transactionCount: number;
+  }>({
+    netChange: 0,
+    formattedNetChange: '+$0.00',
+    totalIncome: 0,
+    totalExpenses: 0,
+    transactionCount: 0
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchUserData();
     fetchBalance();
     fetchTransactions();
+    fetchMonthlyStats();
   }, []);
 
   const fetchUserData = async () => {
@@ -117,6 +131,22 @@ export default function Dashboard() {
       console.error('Error fetching transactions:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchMonthlyStats = async () => {
+    try {
+      const response = await fetch('/api/wallet/monthly-stats', {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setMonthlyStats(data.stats);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching monthly stats:', error);
     }
   };
 
@@ -173,8 +203,8 @@ export default function Dashboard() {
             }}>
               ${balance.toFixed(2)}
             </Heading>
-            <Text variant="body-default-s" color="success-medium">
-              +$124.50 this month
+            <Text variant="body-default-s" color={monthlyStats.netChange >= 0 ? "success-medium" : "danger-medium"}>
+              {monthlyStats.formattedNetChange} this month
             </Text>
           </Flex>
         </Card>

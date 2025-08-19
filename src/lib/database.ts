@@ -413,3 +413,159 @@ export async function authenticateUser(email: string, password: string): Promise
   if (error) return null;
   return data;
 }
+
+// Analytics and utility functions
+
+/**
+ * Get monthly transaction statistics for a user
+ */
+export async function getMonthlyTransactionStats(userId: string): Promise<{
+  totalIncome: number;
+  totalExpenses: number;
+  netChange: number;
+  transactionCount: number;
+}> {
+  if (isDemoAccount(userId)) {
+    const transactions = getDemoTransactions(userId);
+    const now = new Date();
+    const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    
+    const monthlyTransactions = transactions.filter(tx => 
+      new Date(tx.created_at) >= firstDayOfMonth
+    );
+    
+    const income = monthlyTransactions
+      .filter(tx => tx.type === 'receive' || tx.type === 'deposit')
+      .reduce((sum, tx) => sum + tx.amount, 0);
+    
+    const expenses = monthlyTransactions
+      .filter(tx => tx.type === 'send')
+      .reduce((sum, tx) => sum + tx.amount, 0);
+    
+    return {
+      totalIncome: income,
+      totalExpenses: expenses,
+      netChange: income - expenses,
+      transactionCount: monthlyTransactions.length
+    };
+  }
+
+  // For real accounts, get this month's transactions
+  const now = new Date();
+  const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  
+  const { data, error } = await supabaseAdmin
+    .from('transactions')
+    .select('amount, type')
+    .eq('user_id', userId)
+    .gte('created_at', firstDayOfMonth.toISOString())
+    .eq('status', 'completed');
+
+  if (error) throw error;
+  
+  const transactions = data || [];
+  const income = transactions
+    .filter(tx => tx.type === 'receive' || tx.type === 'deposit')
+    .reduce((sum, tx) => sum + tx.amount, 0);
+  
+  const expenses = transactions
+    .filter(tx => tx.type === 'send')
+    .reduce((sum, tx) => sum + tx.amount, 0);
+  
+  return {
+    totalIncome: income,
+    totalExpenses: expenses,
+    netChange: income - expenses,
+    transactionCount: transactions.length
+  };
+}
+
+/**
+ * Get recent recipients for a user (people they've sent money to)
+ */
+export async function getRecentRecipients(userId: string, limit: number = 10): Promise<{
+  id: string;
+  email: string;
+  name: string;
+  lastSent: string;
+  amount: number;
+}[]> {
+  if (isDemoAccount(userId)) {
+    const transactions = getDemoTransactions(userId);
+    const sendTransactions = transactions.filter(tx => tx.type === 'send');
+    
+    // Group by recipient email and get the most recent transaction for each
+    const recipientMap = new Map();
+    sendTransactions.forEach(tx => {
+      const email = tx.recipient_email;
+      if (!recipientMap.has(email) || new Date(tx.created_at) > new Date(recipientMap.get(email).created_at)) {
+        recipientMap.set(email, tx);
+      }
+    });
+    
+    return Array.from(recipientMap.values())
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, limit)
+      .map(tx => ({
+        id: tx.id,
+        email: tx.recipient_email,
+        name: extractRecipientName(tx.description, tx.recipient_email),
+        lastSent: tx.created_at,
+        amount: tx.amount
+      }));
+  }
+
+  // For real accounts, get recent send transactions
+  const { data, error } = await supabaseAdmin
+    .from('transactions')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('type', 'send')
+    .eq('status', 'completed')
+    .order('created_at', { ascending: false })
+    .limit(limit * 2); // Get more to deduplicate recipients
+
+  if (error) throw error;
+  
+  const transactions = data || [];
+  
+  // Group by recipient email and get the most recent transaction for each
+  const recipientMap = new Map();
+  transactions.forEach(tx => {
+    const email = tx.recipient_email;
+    if (!recipientMap.has(email) || new Date(tx.created_at) > new Date(recipientMap.get(email).created_at)) {
+      recipientMap.set(email, tx);
+    }
+  });
+  
+  return Array.from(recipientMap.values())
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .slice(0, limit)
+    .map(tx => ({
+      id: tx.id,
+      email: tx.recipient_email,
+      name: extractRecipientName(tx.description, tx.recipient_email),
+      lastSent: tx.created_at,
+      amount: tx.amount
+    }));
+}
+
+/**
+ * Extract recipient name from transaction description
+ */
+function extractRecipientName(description: string, email: string): string {
+  if (!description) {
+    return email.split('@')[0]; // fallback to email username
+  }
+
+  // Pattern: "Transfer to John Doe (email@example.com) via method"
+  const transferPattern = /Transfer to (.+?) \(/;
+  const match = description.match(transferPattern);
+  
+  if (match && match[1]) {
+    return match[1].trim();
+  }
+
+  // Fallback to email username
+  return email.split('@')[0];
+}

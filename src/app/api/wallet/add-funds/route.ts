@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cookie from "cookie";
 import { getUserWallet, updateWalletBalance, createTransaction } from "@/lib/database";
-import { isDemoAccount } from "@/lib/demo-utils";
+import { isDemoAccount, getDemoTransactions } from "@/lib/demo-utils";
 
 export async function POST(request: NextRequest) {
   try {
@@ -47,12 +47,49 @@ export async function POST(request: NextRequest) {
       description: description || `Wallet deposit of $${amount}`
     });
 
-    return NextResponse.json({
+    // Update demo-state cookie if demo user for persistence
+    const res = NextResponse.json({
       success: true,
       transaction,
       newBalance: updatedWallet.balance,
       formattedBalance: updatedWallet.balance.toFixed(2),
     });
+
+    // If this is a demo account, persist state in cookie
+    if (isDemoAccount(userData.id)) {
+      const cookies = cookie.parse(request.headers.get("cookie") || "");
+      let demoState: any = {};
+      try {
+        if (cookies["demo-state"]) {
+          demoState = JSON.parse(cookies["demo-state"]);
+        }
+      } catch (e) {
+        demoState = {};
+      }
+
+      // Update demo state with new balance and recent transactions
+      if (!demoState.wallets) demoState.wallets = {};
+      if (!demoState.transactions) demoState.transactions = {};
+
+      demoState.wallets[userData.id] = { balance: updatedWallet.balance };
+      demoState.transactions[userData.id] = getDemoTransactions(userData.id, 20).map(tx => ({
+        id: tx.id,
+        type: tx.type,
+        amount: tx.amount,
+        description: tx.description,
+        status: tx.status,
+        created_at: tx.created_at
+      }));
+
+      res.cookies.set('demo-state', JSON.stringify(demoState), {
+        httpOnly: false,
+        secure: false,
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 * 7 // 7 days
+      });
+    }
+
+    return res;
   } catch (error) {
     console.error('Add funds error:', error);
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });

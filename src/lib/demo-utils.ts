@@ -21,9 +21,68 @@ export function getDemoWallet(userId: string, initialBalance: number = 500) {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     };
+
+    // Add some sample transactions for new demo accounts
+    if (!demoTransactions[userId] || demoTransactions[userId].length === 0) {
+      initializeDemoTransactions(userId);
+    }
   }
   
   return demoWallets[userId];
+}
+
+/**
+ * Initialize sample transactions for a new demo account
+ */
+function initializeDemoTransactions(userId: string) {
+  if (!demoTransactions[userId]) {
+    demoTransactions[userId] = [];
+  }
+
+  const now = new Date();
+  const sampleTransactions = [
+    {
+      recipient_email: 'john.doe@example.com',
+      amount: 50,
+      type: 'send',
+      status: 'completed',
+      description: 'Transfer to John Doe (john.doe@example.com) via bantucash',
+      created_at: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString() // 5 days ago
+    },
+    {
+      recipient_email: 'sarah.smith@example.com',
+      amount: 25,
+      type: 'send',
+      status: 'completed',
+      description: 'Transfer to Sarah Smith (sarah.smith@example.com) via ecocash',
+      created_at: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000).toISOString() // 3 days ago
+    },
+    {
+      amount: 100,
+      type: 'deposit',
+      status: 'completed',
+      description: 'Wallet deposit of $100',
+      created_at: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString() // 2 days ago
+    },
+    {
+      recipient_email: 'mike.johnson@example.com',
+      amount: 75,
+      type: 'send',
+      status: 'completed',
+      description: 'Transfer to Mike Johnson (mike.johnson@example.com) via bank',
+      created_at: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000).toISOString() // 1 day ago
+    }
+  ];
+
+  sampleTransactions.forEach(txData => {
+    const transaction = {
+      id: `tx_${uuidv4()}`,
+      user_id: userId,
+      ...txData,
+      updated_at: txData.created_at
+    };
+    demoTransactions[userId].push(transaction);
+  });
 }
 
 /**
