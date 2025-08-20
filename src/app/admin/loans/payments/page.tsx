@@ -8,7 +8,6 @@ import {
   Button, 
   Card, 
   Input,
-  Select,
   Textarea,
   Badge,
   Spinner
@@ -181,18 +180,19 @@ export default function RecordPaymentPage() {
             <Flex direction="column" gap="l">
               <Heading variant="heading-strong-m">Select Loan</Heading>
               
-              <Select
-                id="loan-select"
-                label="Active Loan"
-                value={selectedLoan}
+              <Text variant="body-default-s" color="neutral-medium">Active Loan</Text>
+              <select 
+                value={selectedLoan} 
                 onChange={(e) => setSelectedLoan(e.target.value)}
-                options={[
-                  { value: "", label: "Choose a loan" },
-                  ...loans.map((loan) => ({
-                    value: loan.id,
-                    label: `${loan.reference_number} - ${loan.borrower.first_name} ${loan.borrower.last_name} ($${loan.principal_amount})`
-                  }))
-                ]}
+                style={{
+                  padding: '0.75rem',
+                  border: '1px solid var(--neutral-border-medium)',
+                  borderRadius: 'var(--radius-s)',
+                  background: 'var(--neutral-background-weak)',
+                  color: 'var(--neutral-text-strong)',
+                  width: '100%',
+                  textAlign: 'center'
+                }}
                 required
               >
                 <option value="">Choose a loan</option>
@@ -202,7 +202,7 @@ export default function RecordPaymentPage() {
                     (${loan.balance_remaining.toFixed(2)} remaining)
                   </option>
                 ))}
-              </Select>
+              </select>
 
               {selectedLoanData && (
                 <Card padding="m" style={{ border: '1px solid var(--neutral-border-weak)' }}>
@@ -244,9 +244,9 @@ export default function RecordPaymentPage() {
               <Heading variant="heading-strong-m">Payment Details</Heading>
               
               <Flex direction="column" gap="m">
+                <Text variant="body-default-s" color="neutral-medium">Payment Amount ($)</Text>
                 <Input
                   id="paymentAmount"
-                  label="Payment Amount ($)"
                   value={paymentAmount}
                   onChange={(e) => setPaymentAmount(e.target.value)}
                   type="number"
@@ -257,29 +257,31 @@ export default function RecordPaymentPage() {
                   style={{ textAlign: 'center' }}
                 />
 
-                <Select
-                  id="payment-method-select"
-                  label="Payment Method"
-                  value={paymentMethod}
+                <Text variant="body-default-s" color="neutral-medium">Payment Method</Text>
+                <select 
+                  value={paymentMethod} 
                   onChange={(e) => setPaymentMethod(e.target.value)}
-                  options={[
-                    { value: "wallet", label: "Wallet Transfer" },
-                    { value: "bank_transfer", label: "Bank Transfer" },
-                    { value: "cash", label: "Cash" },
-                    { value: "mobile_money", label: "Mobile Money" },
-                    { value: "other", label: "Other" }
-                  ]}
+                  style={{
+                    padding: '0.75rem',
+                    border: '1px solid var(--neutral-border-medium)',
+                    borderRadius: 'var(--radius-s)',
+                    background: 'var(--neutral-background-weak)',
+                    color: 'var(--neutral-text-strong)',
+                    width: '100%',
+                    textAlign: 'center'
+                  }}
                 >
+                  <option value="">Select payment method</option>
                   <option value="wallet">Wallet Transfer</option>
                   <option value="bank_transfer">Bank Transfer</option>
                   <option value="cash">Cash</option>
                   <option value="mobile_money">Mobile Money</option>
                   <option value="other">Other</option>
-                </Select>
+                </select>
 
+                <Text variant="body-default-s" color="neutral-medium">Notes (Optional)</Text>
                 <Textarea
                   id="notes"
-                  label="Notes (Optional)"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Add any notes about this payment..."

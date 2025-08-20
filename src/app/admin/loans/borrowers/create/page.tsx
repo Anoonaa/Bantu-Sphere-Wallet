@@ -6,16 +6,8 @@ import {
   Heading, 
   Text, 
   Button, 
-  Card,                 <Input
-                  id="idNumber"
-                  label="ID Number"
-                  value={idNumber}
-                  onChange={(e) => setIdNumber(e.target.value)}
-                  placeholder="Enter ID number"
-                  required
-                  style={{ textAlign: 'center' }}
-                />t,
-  Select,
+  Card,
+  Input,
   Textarea
 } from "@once-ui-system/core";
 import { useRouter } from "next/navigation";
@@ -100,10 +92,10 @@ export default function CreateBorrowerPage() {
               <Heading variant="heading-strong-m">Personal Information</Heading>
               
               <Flex direction="column" gap="m">
+                <Text variant="body-default-s" color="neutral-medium">First Name & Last Name</Text>
                 <Flex gap="m">
                   <Input
                     id="firstName"
-                    label="First Name"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="Enter first name"
@@ -112,7 +104,6 @@ export default function CreateBorrowerPage() {
                   />
                   <Input
                     id="lastName"
-                    label="Last Name"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="Enter last name"
@@ -121,9 +112,9 @@ export default function CreateBorrowerPage() {
                   />
                 </Flex>
 
+                <Text variant="body-default-s" color="neutral-medium">ID Number</Text>
                 <Input
                   id="idNumber"
-                  label="ID Number"
                   value={idNumber}
                   onChange={(e) => setIdNumber(e.target.value)}
                   placeholder="Enter national ID or passport number"
@@ -131,9 +122,9 @@ export default function CreateBorrowerPage() {
                   style={{ textAlign: 'center' }}
                 />
 
+                <Text variant="body-default-s" color="neutral-medium">Address</Text>
                 <Textarea
                   id="address"
-                  label="Address"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="Enter full residential address"
@@ -151,9 +142,9 @@ export default function CreateBorrowerPage() {
               <Heading variant="heading-strong-m">Contact Information</Heading>
               
               <Flex direction="column" gap="m">
+                <Text variant="body-default-s" color="neutral-medium">Email Address</Text>
                 <Input
                   id="email"
-                  label="Email Address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   type="email"
@@ -162,9 +153,9 @@ export default function CreateBorrowerPage() {
                   style={{ textAlign: 'center' }}
                 />
 
+                <Text variant="body-default-s" color="neutral-medium">Phone Number</Text>
                 <Input
                   id="phone"
-                  label="Phone Number"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   type="tel"
@@ -182,27 +173,30 @@ export default function CreateBorrowerPage() {
               <Heading variant="heading-strong-m">Employment & Financial Information</Heading>
               
               <Flex direction="column" gap="m">
-                <Select
-                  id="employment-status-select"
-                  label="Employment Status"
-                  value={employmentStatus}
+                <Text variant="body-default-s" color="neutral-medium">Employment Status</Text>
+                <select 
+                  value={employmentStatus} 
                   onChange={(e) => setEmploymentStatus(e.target.value)}
-                  options={[
-                    { value: "employed", label: "Employed" },
-                    { value: "self_employed", label: "Self Employed" },
-                    { value: "business_owner", label: "Business Owner" },
-                    { value: "unemployed", label: "Unemployed" }
-                  ]}
+                  style={{
+                    padding: '0.75rem',
+                    border: '1px solid var(--neutral-border-medium)',
+                    borderRadius: 'var(--radius-s)',
+                    background: 'var(--neutral-background-weak)',
+                    color: 'var(--neutral-text-strong)',
+                    width: '100%',
+                    textAlign: 'center'
+                  }}
                 >
+                  <option value="">Select employment status</option>
                   <option value="employed">Employed</option>
                   <option value="self_employed">Self Employed</option>
                   <option value="business_owner">Business Owner</option>
                   <option value="unemployed">Unemployed</option>
-                </Select>
+                </select>
 
+                <Text variant="body-default-s" color="neutral-medium">Monthly Income ($)</Text>
                 <Input
                   id="monthlyIncome"
-                  label="Monthly Income ($)"
                   value={monthlyIncome}
                   onChange={(e) => setMonthlyIncome(e.target.value)}
                   type="number"
@@ -212,9 +206,9 @@ export default function CreateBorrowerPage() {
                   style={{ textAlign: 'center' }}
                 />
 
+                <Text variant="body-default-s" color="neutral-medium">Credit Score (Optional)</Text>
                 <Input
                   id="creditScore"
-                  label="Credit Score (Optional)"
                   value={creditScore}
                   onChange={(e) => setCreditScore(e.target.value)}
                   type="number"
@@ -224,9 +218,9 @@ export default function CreateBorrowerPage() {
                   style={{ textAlign: 'center' }}
                 />
 
+                <Text variant="body-default-s" color="neutral-medium">Default Interest Rate (%) (Optional)</Text>
                 <Input
                   id="defaultInterestRate"
-                  label="Default Interest Rate (%) (Optional)"
                   value={defaultInterestRate}
                   onChange={(e) => setDefaultInterestRate(e.target.value)}
                   type="number"

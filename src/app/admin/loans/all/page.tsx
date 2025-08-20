@@ -8,7 +8,6 @@ import {
   Button, 
   Card, 
   Input,
-  Select,
   Badge,
   Spinner,
   Icon
@@ -126,25 +125,25 @@ export default function AllLoansPage() {
             placeholder="Search by loan reference, borrower name, or email..."
             style={{ flex: 1, minWidth: '300px', textAlign: 'center' }}
           />
-          <Select
-            id="status-filter"
-            value={statusFilter}
+          <select 
+            value={statusFilter} 
             onChange={(e) => setStatusFilter(e.target.value)}
-            options={[
-              { value: "all", label: "All Status" },
-              { value: "pending", label: "Pending" },
-              { value: "active", label: "Active" },
-              { value: "completed", label: "Completed" },
-              { value: "defaulted", label: "Defaulted" }
-            ]}
-            style={{ minWidth: '150px' }}
+            style={{
+              padding: '0.75rem',
+              border: '1px solid var(--neutral-border-medium)',
+              borderRadius: 'var(--radius-s)',
+              background: 'var(--neutral-background-weak)',
+              color: 'var(--neutral-text-strong)',
+              minWidth: '150px',
+              textAlign: 'center'
+            }}
           >
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
             <option value="active">Active</option>
             <option value="completed">Completed</option>
             <option value="defaulted">Defaulted</option>
-          </Select>
+          </select>
           <Text variant="body-default-s" color="neutral-medium">
             {filteredLoans.length} of {loans.length} loans
           </Text>

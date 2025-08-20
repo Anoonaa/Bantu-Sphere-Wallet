@@ -8,7 +8,6 @@ import {
   Button, 
   Card, 
   Input,
-  Select,
   Textarea,
   Spinner,
   Badge
@@ -189,24 +188,29 @@ export default function CreateLoanPage() {
               <Heading variant="heading-strong-m">Borrower Information</Heading>
               
               <Flex direction="column" gap="m">
-                <Select
-                  id="borrower-select"
-                  label="Select Borrower"
-                  value={selectedBorrower}
+                <Text variant="body-default-s" color="neutral-medium">Select Borrower</Text>
+                <select 
+                  value={selectedBorrower} 
                   onChange={(e) => setSelectedBorrower(e.target.value)}
-                  options={borrowers.map((borrower) => ({
-                    value: borrower.id,
-                    label: `${borrower.first_name} ${borrower.last_name} (${borrower.email})`
-                  }))}
+                  style={{
+                    padding: '0.75rem',
+                    border: '1px solid var(--neutral-border-medium)',
+                    borderRadius: 'var(--radius-s)',
+                    background: 'var(--neutral-background-weak)',
+                    color: 'var(--neutral-text-strong)',
+                    width: '100%',
+                    textAlign: 'center'
+                  }}
                   required
                 >
+                  <option value="">Select a borrower</option>
                   {borrowers.map((borrower) => (
                     <option key={borrower.id} value={borrower.id}>
                       {borrower.first_name} {borrower.last_name} ({borrower.email})
                       {borrower.default_interest_rate && ` - ${borrower.default_interest_rate}% rate`}
                     </option>
                   ))}
-                </Select>
+                </select>
 
                 {selectedBorrower && (
                   <Flex gap="m">
@@ -236,23 +240,28 @@ export default function CreateLoanPage() {
               <Heading variant="heading-strong-m">Loan Details</Heading>
               
               <Flex direction="column" gap="m">
-                <Select
-                  id="loan-type-select"
-                  label="Loan Type"
-                  value={loanType}
+                <Text variant="body-default-s" color="neutral-medium">Loan Type</Text>
+                <select 
+                  value={loanType} 
                   onChange={(e) => setLoanType(e.target.value)}
-                  options={[
-                    { value: "personal", label: "Personal Loan" },
-                    { value: "business", label: "Business Loan" }
-                  ]}
+                  style={{
+                    padding: '0.75rem',
+                    border: '1px solid var(--neutral-border-medium)',
+                    borderRadius: 'var(--radius-s)',
+                    background: 'var(--neutral-background-weak)',
+                    color: 'var(--neutral-text-strong)',
+                    width: '100%',
+                    textAlign: 'center'
+                  }}
                 >
+                  <option value="">Select loan type</option>
                   <option value="personal">Personal Loan</option>
                   <option value="business">Business Loan</option>
-                </Select>
+                </select>
 
+                <Text variant="body-default-s" color="neutral-medium">Principal Amount</Text>
                 <Input
                   id="principal-amount"
-                  label="Principal Amount"
                   value={principalAmount}
                   onChange={(e) => setPrincipalAmount(e.target.value)}
                   type="number"
@@ -263,9 +272,9 @@ export default function CreateLoanPage() {
                   style={{ textAlign: 'center' }}
                 />
 
+                <Text variant="body-default-s" color="neutral-medium">Interest Rate (%)</Text>
                 <Input
                   id="interest-rate"
-                  label="Interest Rate"
                   value={interestRate}
                   onChange={(e) => setInterestRate(e.target.value)}
                   type="number"
@@ -277,21 +286,21 @@ export default function CreateLoanPage() {
                   style={{ textAlign: 'center' }}
                 />
 
-                <Select
-                  id="term-length-select"
-                  label="Term Length"
-                  value={termMonths}
+                <Text variant="body-default-s" color="neutral-medium">Term Length</Text>
+                <select 
+                  value={termMonths} 
                   onChange={(e) => setTermMonths(e.target.value)}
-                  options={[
-                    { value: "1", label: "1 Month" },
-                    { value: "2", label: "2 Months" },
-                    { value: "3", label: "3 Months" },
-                    { value: "6", label: "6 Months" },
-                    { value: "12", label: "12 Months" },
-                    { value: "24", label: "24 Months" },
-                    { value: "36", label: "36 Months" }
-                  ]}
+                  style={{
+                    padding: '0.75rem',
+                    border: '1px solid var(--neutral-border-medium)',
+                    borderRadius: 'var(--radius-s)',
+                    background: 'var(--neutral-background-weak)',
+                    color: 'var(--neutral-text-strong)',
+                    width: '100%',
+                    textAlign: 'center'
+                  }}
                 >
+                  <option value="">Select term length</option>
                   <option value="1">1 Month</option>
                   <option value="2">2 Months</option>
                   <option value="3">3 Months</option>
@@ -299,20 +308,20 @@ export default function CreateLoanPage() {
                   <option value="12">12 Months</option>
                   <option value="24">24 Months</option>
                   <option value="36">36 Months</option>
-                </Select>
+                </select>
 
+                <Text variant="body-default-s" color="neutral-medium">Purpose (Optional)</Text>
                 <Input
                   id="purpose"
-                  label="Purpose (Optional)"
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
                   placeholder="e.g., Emergency expenses, Business expansion"
                   style={{ textAlign: 'center' }}
                 />
 
+                <Text variant="body-default-s" color="neutral-medium">Notes (Optional)</Text>
                 <Textarea
                   id="notes"
-                  label="Notes (Optional)"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Additional notes about this loan"
