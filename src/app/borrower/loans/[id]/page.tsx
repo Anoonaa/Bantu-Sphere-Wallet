@@ -59,12 +59,14 @@ export default function LoanDetailPage() {
 
   const fetchLoanDetails = async () => {
     try {
-      const response = await fetch(`/api/admin/loans/${loanId}`, {
+      const response = await fetch(`/api/borrower/loans/${loanId}`, {
         credentials: 'include'
       });
       if (response.ok) {
         const data = await response.json();
         setLoan(data.loan);
+      } else {
+        console.error('Failed to fetch loan details:', response.status);
       }
     } catch (error) {
       console.error('Error fetching loan details:', error);

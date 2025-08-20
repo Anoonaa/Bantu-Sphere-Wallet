@@ -801,6 +801,36 @@ export async function updateLoanStatus(loanId: string, status: Loan['status'], a
 }
 
 /**
+ * Get loan by ID with borrower information
+ */
+export async function getLoanById(loanId: string): Promise<(Loan & { borrower: Borrower }) | null> {
+  ensureLoanDataInitialized();
+  
+  const loan = demoLoans[loanId];
+  if (!loan) return null;
+  
+  const borrower = demoBorrowers[loan.borrower_id];
+  if (!borrower) return null;
+  
+  return {
+    ...loan,
+    borrower
+  };
+  
+  // In production:
+  // const { data, error } = await supabaseAdmin
+  //   .from('loans')
+  //   .select(`
+  //     *,
+  //     borrower:borrowers(*)
+  //   `)
+  //   .eq('id', loanId)
+  //   .single();
+  // if (error) return null;
+  // return data;
+}
+
+/**
  * Record loan payment
  */
 export async function recordLoanPayment(paymentData: {
