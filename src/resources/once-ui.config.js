@@ -30,8 +30,9 @@ const routes = {
   "/admin/loans/payments": true,
   "/admin/loans/borrowers": true,
   "/admin/loans/borrowers/create": true,
+  "/admin/loans/borrowers/view": true, // Individual borrower views
   "/admin/loans/all": true,
-  "/admin/loans/view": true,
+  "/admin/loans/view": true, // Individual loan views
   "/borrower": true, // Borrower portal
   "/borrower/loans": true,
 };
