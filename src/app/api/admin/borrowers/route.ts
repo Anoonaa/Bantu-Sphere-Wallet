@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllBorrowers, createBorrower } from '@/lib/database';
+import { mockDB } from '@/lib/mock-db';
 
 export async function GET(request: NextRequest) {
   try {
-    const borrowers = await getAllBorrowers();
+    const borrowers = mockDB.getAllBorrowers();
     
     return NextResponse.json({
       success: true,
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const borrower = await createBorrower({
+    const borrower = mockDB.createBorrower({
       first_name,
       last_name,
       email,
@@ -73,12 +73,11 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating borrower:', error);
     
-    // Handle unique constraint errors (e.g., duplicate email)
-    if (error instanceof Error && error.message.includes('duplicate') || 
-        error instanceof Error && error.message.includes('unique')) {
+    // Handle specific error messages from mock database
+    if (error instanceof Error && error.message.includes('Maximum of 3 new borrowers')) {
       return NextResponse.json(
-        { success: false, message: 'A borrower with this email already exists' },
-        { status: 409 }
+        { success: false, message: error.message },
+        { status: 400 }
       );
     }
     

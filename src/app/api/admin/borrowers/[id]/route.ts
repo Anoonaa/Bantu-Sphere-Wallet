@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getBorrowerById } from '../../../../../lib/database';
+import { mockDB } from '@/lib/mock-db';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const borrowerId = params.id;
+    const { id: borrowerId } = await params;
 
     if (!borrowerId) {
       return NextResponse.json(
@@ -15,7 +15,7 @@ export async function GET(
       );
     }
 
-    const borrower = await getBorrowerById(borrowerId);
+    const borrower = mockDB.getBorrowerById(borrowerId);
 
     if (!borrower) {
       return NextResponse.json(
@@ -40,10 +40,10 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const borrowerId = params.id;
+    const { id: borrowerId } = await params;
     const updates = await request.json();
 
     if (!borrowerId) {
@@ -72,10 +72,10 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const borrowerId = params.id;
+    const { id: borrowerId } = await params;
 
     if (!borrowerId) {
       return NextResponse.json(

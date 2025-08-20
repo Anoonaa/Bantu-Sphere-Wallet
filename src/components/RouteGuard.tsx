@@ -46,10 +46,31 @@ const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
       setIsRouteEnabled(routeEnabled);
 
       // Get list of public routes
-      const publicRoutes = ['/', '/login', '/signup', '/about', '/blog'];
+      const publicRoutes = [
+        '/', 
+        '/login', 
+        '/signup', 
+        '/about', 
+        '/blog',
+        '/admin',
+        '/admin/loans',
+        '/admin/loans/create',
+        '/admin/loans/payments',
+        '/admin/loans/borrowers',
+        '/admin/loans/borrowers/create',
+        '/admin/loans/borrowers/view',
+        '/admin/loans/all',
+        '/admin/loans/view',
+        '/borrower',
+        '/borrower/loans'
+      ];
       
       // Check if current route is public
-      if (publicRoutes.includes(pathname || '')) {
+      const isPublicRoute = publicRoutes.includes(pathname || '') || 
+                           pathname?.startsWith('/admin/') || 
+                           pathname?.startsWith('/borrower/');
+      
+      if (isPublicRoute) {
         setLoading(false);
         return;
       }

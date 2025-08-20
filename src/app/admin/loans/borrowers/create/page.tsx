@@ -61,7 +61,8 @@ export default function CreateBorrowerPage() {
 
       if (response.ok) {
         const data = await response.json();
-        router.push(`/admin/loans/borrowers/view/${data.borrower.id}`);
+        alert('Borrower created successfully!');
+        router.push('/admin/loans/borrowers');
       } else {
         const error = await response.json();
         alert(`Error creating borrower: ${error.message}`);

@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllLoans } from '@/lib/database';
+import { mockDB } from '@/lib/mock-db';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const loanId = params.id;
+    const { id: loanId } = await params;
 
     if (!loanId) {
       return NextResponse.json(
@@ -15,9 +15,8 @@ export async function GET(
       );
     }
 
-    // Get all loans and find the specific one
-    const loans = await getAllLoans();
-    const loan = loans.find(l => l.id === loanId);
+    // Get loan from mock database
+    const loan = mockDB.getLoanById(loanId);
 
     if (!loan) {
       return NextResponse.json(

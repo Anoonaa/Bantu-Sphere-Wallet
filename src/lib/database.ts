@@ -20,29 +20,39 @@ import {
 } from './loan-utils'
 
 // Supabase configuration with fallbacks
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'your_supabase_project_url';
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'your_supabase_service_role_key';
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder_key';
 
 // Log warnings if environment variables are not set
 if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
-  console.warn('⚠️ NEXT_PUBLIC_SUPABASE_URL environment variable is not set. Please update your .env file.');
+  console.warn('⚠️ NEXT_PUBLIC_SUPABASE_URL environment variable is not set. Using demo mode.');
 }
 
 if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-  console.warn('⚠️ SUPABASE_SERVICE_ROLE_KEY environment variable is not set. Please update your .env file.');
+  console.warn('⚠️ SUPABASE_SERVICE_ROLE_KEY environment variable is not set. Using demo mode.');
 }
 
 // Create admin client that bypasses RLS for server-side operations
-export const supabaseAdmin = createClient(
-  supabaseUrl,
-  supabaseServiceRoleKey,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false
-    }
+// Only create if proper credentials are provided
+let supabaseAdmin: any = null;
+try {
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    supabaseAdmin = createClient(
+      supabaseUrl,
+      supabaseServiceRoleKey,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false
+        }
+      }
+    );
   }
-)
+} catch (error) {
+  console.warn('⚠️ Failed to initialize Supabase client. Using demo mode only.');
+}
+
+export { supabaseAdmin };
 
 // User Management
 export async function createUser(email: string, name: string, password: string) {
@@ -480,12 +490,12 @@ export async function getMonthlyTransactionStats(userId: string): Promise<{
   
   const transactions = data || [];
   const income = transactions
-    .filter(tx => tx.type === 'receive' || tx.type === 'deposit')
-    .reduce((sum, tx) => sum + tx.amount, 0);
+    .filter((tx: any) => tx.type === 'receive' || tx.type === 'deposit')
+    .reduce((sum: number, tx: any) => sum + tx.amount, 0);
   
   const expenses = transactions
-    .filter(tx => tx.type === 'send')
-    .reduce((sum, tx) => sum + tx.amount, 0);
+    .filter((tx: any) => tx.type === 'send')
+    .reduce((sum: number, tx: any) => sum + tx.amount, 0);
   
   return {
     totalIncome: income,
@@ -546,7 +556,7 @@ export async function getRecentRecipients(userId: string, limit: number = 10): P
   
   // Group by recipient email and get the most recent transaction for each
   const recipientMap = new Map();
-  transactions.forEach(tx => {
+  transactions.forEach((tx: any) => {
     const email = tx.recipient_email;
     if (!recipientMap.has(email) || new Date(tx.created_at) > new Date(recipientMap.get(email).created_at)) {
       recipientMap.set(email, tx);

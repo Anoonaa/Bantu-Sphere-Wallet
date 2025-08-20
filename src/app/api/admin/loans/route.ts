@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllLoans, createLoan } from '@/lib/database';
+import { mockDB } from '@/lib/mock-db';
 
 export async function GET(request: NextRequest) {
   try {
@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
     const status = url.searchParams.get('status');
     const borrowerId = url.searchParams.get('borrower_id');
 
-    let loans = await getAllLoans();
+    let loans = mockDB.getAllLoans();
     
     // Apply filters manually
     if (status && status !== 'all') {
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const loan = await createLoan({
+    const loan = mockDB.createLoan({
       borrower_id,
       loan_type_id: loan_type || 'personal',
       principal_amount: parseFloat(principal_amount),
