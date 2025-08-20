@@ -169,8 +169,8 @@ export default function CreateLoanPage() {
     }
     
     if (borrowerMode === "new") {
-      if (!newBorrowerData.first_name || !newBorrowerData.last_name || !newBorrowerData.email) {
-        alert('Please fill in all required borrower fields (name and email)');
+      if (!newBorrowerData.first_name || !newBorrowerData.last_name || !newBorrowerData.email || !newBorrowerData.phone || !newBorrowerData.address || !newBorrowerData.id_number) {
+        alert('Please fill in all required borrower fields (name, email, phone, address, and ID number)');
         return;
       }
     }
@@ -365,13 +365,36 @@ export default function CreateLoanPage() {
                     </Flex>
                     
                     <Flex direction="column" gap="xs">
-                      <Text variant="body-default-xs" color="neutral-medium">Phone</Text>
+                      <Text variant="body-default-xs" color="neutral-medium">Phone *</Text>
                       <Input
                         id="new-borrower-phone"
                         type="tel"
                         value={newBorrowerData.phone}
                         onChange={(e) => setNewBorrowerData(prev => ({ ...prev, phone: e.target.value }))}
                         placeholder="Enter phone number"
+                        required={borrowerMode === 'new'}
+                      />
+                    </Flex>
+                    
+                    <Flex direction="column" gap="xs">
+                      <Text variant="body-default-xs" color="neutral-medium">Address *</Text>
+                      <Input
+                        id="new-borrower-address"
+                        value={newBorrowerData.address}
+                        onChange={(e) => setNewBorrowerData(prev => ({ ...prev, address: e.target.value }))}
+                        placeholder="Enter full address"
+                        required={borrowerMode === 'new'}
+                      />
+                    </Flex>
+                    
+                    <Flex direction="column" gap="xs">
+                      <Text variant="body-default-xs" color="neutral-medium">ID Number *</Text>
+                      <Input
+                        id="new-borrower-id-number"
+                        value={newBorrowerData.id_number}
+                        onChange={(e) => setNewBorrowerData(prev => ({ ...prev, id_number: e.target.value }))}
+                        placeholder="Enter ID number"
+                        required={borrowerMode === 'new'}
                       />
                     </Flex>
                   </Flex>
@@ -638,7 +661,11 @@ export default function CreateLoanPage() {
               type="submit"
               variant="primary"
               loading={submitting}
-              disabled={!selectedBorrower || !principalAmount || !interestRate}
+              disabled={
+                (borrowerMode === 'existing' && !selectedBorrower) ||
+                (borrowerMode === 'new' && (!newBorrowerData.first_name || !newBorrowerData.last_name || !newBorrowerData.email || !newBorrowerData.phone || !newBorrowerData.address || !newBorrowerData.id_number)) ||
+                !principalAmount || !interestRate
+              }
             >
               Create Loan
             </Button>
