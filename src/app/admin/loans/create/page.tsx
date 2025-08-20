@@ -42,12 +42,27 @@ export default function CreateLoanPage() {
   const [calculation, setCalculation] = useState<LoanCalculation | null>(null);
 
   // Form state
+  const [borrowerMode, setBorrowerMode] = useState<"existing" | "new">("existing");
   const [selectedBorrower, setSelectedBorrower] = useState("");
   const [loanType, setLoanType] = useState("personal");
   const [principalAmount, setPrincipalAmount] = useState("");
   const [interestRate, setInterestRate] = useState("");
   const [termMonths, setTermMonths] = useState("3");
   const [purpose, setPurpose] = useState("");
+
+  // New borrower form state
+  const [newBorrowerData, setNewBorrowerData] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+    phone: "",
+    address: "",
+    id_number: "",
+    employment_status: "employed" as "employed" | "self_employed" | "unemployed" | "business_owner",
+    monthly_income: "",
+    credit_score: "",
+    default_interest_rate: ""
+  });
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
@@ -56,13 +71,15 @@ export default function CreateLoanPage() {
 
   useEffect(() => {
     // Auto-calculate when borrower is selected
-    if (selectedBorrower && borrowers.length > 0) {
+    if (borrowerMode === "existing" && selectedBorrower && borrowers.length > 0) {
       const borrower = borrowers.find(b => b.id === selectedBorrower);
       if (borrower && borrower.default_interest_rate) {
         setInterestRate(borrower.default_interest_rate.toString());
       }
+    } else if (borrowerMode === "new" && newBorrowerData.default_interest_rate) {
+      setInterestRate(newBorrowerData.default_interest_rate);
     }
-  }, [selectedBorrower, borrowers]);
+  }, [borrowerMode, selectedBorrower, borrowers, newBorrowerData.default_interest_rate]);
 
   useEffect(() => {
     // Calculate loan details when key values change
@@ -112,17 +129,67 @@ export default function CreateLoanPage() {
     });
   };
 
+  const createNewBorrower = async () => {
+    const response = await fetch('/api/admin/borrowers', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({
+        first_name: newBorrowerData.first_name,
+        last_name: newBorrowerData.last_name,
+        email: newBorrowerData.email,
+        phone: newBorrowerData.phone,
+        address: newBorrowerData.address,
+        id_number: newBorrowerData.id_number,
+        employment_status: newBorrowerData.employment_status,
+        monthly_income: parseFloat(newBorrowerData.monthly_income) || 0,
+        credit_score: parseInt(newBorrowerData.credit_score) || undefined,
+        default_interest_rate: parseFloat(newBorrowerData.default_interest_rate) || undefined,
+        status: 'active'
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to create borrower');
+    }
+
+    const data = await response.json();
+    return data.borrower.id;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!selectedBorrower || !principalAmount || !interestRate || !termMonths) {
-      alert('Please fill in all required fields');
+    // Validate required fields based on mode
+    if (borrowerMode === "existing" && !selectedBorrower) {
+      alert('Please select a borrower');
+      return;
+    }
+    
+    if (borrowerMode === "new") {
+      if (!newBorrowerData.first_name || !newBorrowerData.last_name || !newBorrowerData.email) {
+        alert('Please fill in all required borrower fields (name and email)');
+        return;
+      }
+    }
+    
+    if (!principalAmount || !interestRate || !termMonths) {
+      alert('Please fill in all required loan fields');
       return;
     }
 
     setSubmitting(true);
 
     try {
+      let borrowerId = selectedBorrower;
+      
+      // Create new borrower if needed
+      if (borrowerMode === "new") {
+        borrowerId = await createNewBorrower();
+      }
+
       const response = await fetch('/api/admin/loans', {
         method: 'POST',
         headers: {
@@ -130,7 +197,7 @@ export default function CreateLoanPage() {
         },
         credentials: 'include',
         body: JSON.stringify({
-          borrower_id: selectedBorrower,
+          borrower_id: borrowerId,
           loan_type: loanType,
           principal_amount: parseFloat(principalAmount),
           interest_rate: parseFloat(interestRate),
@@ -176,7 +243,7 @@ export default function CreateLoanPage() {
       <Flex direction="column" gap="xs">
         <Heading variant="display-strong-s">Create New Loan</Heading>
         <Text variant="body-default-l" color="neutral-medium">
-          Set up a new loan for an existing borrower
+          Set up a new loan for an existing borrower or create a new borrower
         </Text>
       </Flex>
 
@@ -187,40 +254,64 @@ export default function CreateLoanPage() {
             <Flex direction="column" gap="l">
               <Heading variant="heading-strong-m">Borrower Information</Heading>
               
+              {/* Borrower Mode Toggle */}
               <Flex direction="column" gap="m">
-                <Text variant="body-default-s" color="neutral-medium">Select Borrower</Text>
-                <select 
-                  value={selectedBorrower} 
-                  onChange={(e) => setSelectedBorrower(e.target.value)}
-                  style={{
-                    padding: '0.75rem',
-                    border: '1px solid var(--neutral-border-medium)',
-                    borderRadius: 'var(--radius-s)',
-                    background: 'var(--neutral-background-weak)',
-                    color: 'var(--neutral-text-strong)',
-                    width: '100%',
-                    textAlign: 'center',
-                    appearance: 'none',
-                    cursor: 'pointer',
-                    backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-                    backgroundPosition: 'right 0.5rem center',
-                    backgroundRepeat: 'no-repeat',
-                    backgroundSize: '1.5em 1.5em',
-                    paddingRight: '2.5rem'
-                  }}
-                  required
-                >
-                  <option value="">Select a borrower</option>
-                  {borrowers.map((borrower) => (
-                    <option key={borrower.id} value={borrower.id}>
-                      {borrower.first_name} {borrower.last_name} ({borrower.email})
-                      {borrower.default_interest_rate && ` - ${borrower.default_interest_rate}% rate`}
-                    </option>
-                  ))}
-                </select>
+                <Text variant="body-default-s" color="neutral-medium">Borrower Options</Text>
+                <Flex gap="s">
+                  <Button
+                    variant={borrowerMode === 'existing' ? 'primary' : 'secondary'}
+                    size="s"
+                    onClick={() => setBorrowerMode('existing')}
+                    style={{ flex: 1 }}
+                  >
+                    Select Existing
+                  </Button>
+                  <Button
+                    variant={borrowerMode === 'new' ? 'primary' : 'secondary'}
+                    size="s"
+                    onClick={() => setBorrowerMode('new')}
+                    style={{ flex: 1 }}
+                  >
+                    Create New
+                  </Button>
+                </Flex>
+              </Flex>
 
-                {selectedBorrower && (
-                  <Flex gap="m">
+              {borrowerMode === 'existing' ? (
+                /* Existing Borrower Selection */
+                <Flex direction="column" gap="m">
+                  <Text variant="body-default-s" color="neutral-medium">Select Borrower</Text>
+                  <select 
+                    value={selectedBorrower} 
+                    onChange={(e) => setSelectedBorrower(e.target.value)}
+                    style={{
+                      padding: '0.75rem',
+                      border: '1px solid var(--neutral-border-medium)',
+                      borderRadius: 'var(--radius-s)',
+                      background: 'var(--neutral-background-weak)',
+                      color: 'var(--neutral-text-strong)',
+                      width: '100%',
+                      textAlign: 'center',
+                      appearance: 'none',
+                      cursor: 'pointer',
+                      backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+                      backgroundPosition: 'right 0.5rem center',
+                      backgroundRepeat: 'no-repeat',
+                      backgroundSize: '1.5em 1.5em',
+                      paddingRight: '2.5rem'
+                    }}
+                    required={borrowerMode === 'existing'}
+                  >
+                    <option value="">Select a borrower</option>
+                    {borrowers.map((borrower) => (
+                      <option key={borrower.id} value={borrower.id}>
+                        {borrower.first_name} {borrower.last_name} ({borrower.email})
+                        {borrower.default_interest_rate && ` - ${borrower.default_interest_rate}% rate`}
+                      </option>
+                    ))}
+                  </select>
+
+                  {selectedBorrower && (
                     <Button 
                       href="/admin/loans/borrowers" 
                       variant="tertiary" 
@@ -228,16 +319,140 @@ export default function CreateLoanPage() {
                     >
                       Manage Borrowers
                     </Button>
-                    <Button 
-                      href="/admin/loans/borrowers/create" 
-                      variant="tertiary" 
-                      size="s"
-                    >
-                      Add New Borrower
-                    </Button>
+                  )}
+                </Flex>
+              ) : (
+                /* New Borrower Form */
+                <Flex direction="column" gap="l">
+                  <Text variant="body-default-s" color="neutral-medium">Create New Borrower</Text>
+                  
+                  {/* Personal Information */}
+                  <Flex direction="column" gap="m">
+                    <Text variant="body-default-xs" color="neutral-strong">Personal Information</Text>
+                    <Flex direction="row" gap="m">
+                      <Flex direction="column" gap="xs" style={{ flex: 1 }}>
+                        <Text variant="body-default-xs" color="neutral-medium">First Name *</Text>
+                        <Input
+                          id="new-borrower-first-name"
+                          value={newBorrowerData.first_name}
+                          onChange={(e) => setNewBorrowerData(prev => ({ ...prev, first_name: e.target.value }))}
+                          placeholder="Enter first name"
+                          required={borrowerMode === 'new'}
+                        />
+                      </Flex>
+                      <Flex direction="column" gap="xs" style={{ flex: 1 }}>
+                        <Text variant="body-default-xs" color="neutral-medium">Last Name *</Text>
+                        <Input
+                          id="new-borrower-last-name"
+                          value={newBorrowerData.last_name}
+                          onChange={(e) => setNewBorrowerData(prev => ({ ...prev, last_name: e.target.value }))}
+                          placeholder="Enter last name"
+                          required={borrowerMode === 'new'}
+                        />
+                      </Flex>
+                    </Flex>
+                    
+                    <Flex direction="column" gap="xs">
+                      <Text variant="body-default-xs" color="neutral-medium">Email *</Text>
+                      <Input
+                        id="new-borrower-email"
+                        type="email"
+                        value={newBorrowerData.email}
+                        onChange={(e) => setNewBorrowerData(prev => ({ ...prev, email: e.target.value }))}
+                        placeholder="Enter email address"
+                        required={borrowerMode === 'new'}
+                      />
+                    </Flex>
+                    
+                    <Flex direction="column" gap="xs">
+                      <Text variant="body-default-xs" color="neutral-medium">Phone</Text>
+                      <Input
+                        id="new-borrower-phone"
+                        type="tel"
+                        value={newBorrowerData.phone}
+                        onChange={(e) => setNewBorrowerData(prev => ({ ...prev, phone: e.target.value }))}
+                        placeholder="Enter phone number"
+                      />
+                    </Flex>
                   </Flex>
-                )}
-              </Flex>
+
+                  {/* Financial Information */}
+                  <Flex direction="column" gap="m">
+                    <Text variant="body-default-xs" color="neutral-strong">Financial Information</Text>
+                    <Flex direction="row" gap="m">
+                      <Flex direction="column" gap="xs" style={{ flex: 1 }}>
+                        <Text variant="body-default-xs" color="neutral-medium">Monthly Income</Text>
+                        <Input
+                          id="new-borrower-monthly-income"
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={newBorrowerData.monthly_income}
+                          onChange={(e) => setNewBorrowerData(prev => ({ ...prev, monthly_income: e.target.value }))}
+                          placeholder="0.00"
+                        />
+                      </Flex>
+                      <Flex direction="column" gap="xs" style={{ flex: 1 }}>
+                        <Text variant="body-default-xs" color="neutral-medium">Credit Score</Text>
+                        <Input
+                          id="new-borrower-credit-score"
+                          type="number"
+                          min="300"
+                          max="850"
+                          value={newBorrowerData.credit_score}
+                          onChange={(e) => setNewBorrowerData(prev => ({ ...prev, credit_score: e.target.value }))}
+                          placeholder="Credit score"
+                        />
+                      </Flex>
+                    </Flex>
+                    
+                    <Flex direction="column" gap="xs">
+                      <Text variant="body-default-xs" color="neutral-medium">Employment Status</Text>
+                      <select 
+                        value={newBorrowerData.employment_status} 
+                        onChange={(e) => setNewBorrowerData(prev => ({ ...prev, employment_status: e.target.value as "employed" | "self_employed" | "unemployed" | "business_owner" }))}
+                        style={{
+                          padding: '0.75rem',
+                          border: '1px solid var(--neutral-border-medium)',
+                          borderRadius: 'var(--radius-s)',
+                          background: 'var(--neutral-background-weak)',
+                          color: 'var(--neutral-text-strong)',
+                          width: '100%',
+                          textAlign: 'center',
+                          appearance: 'none',
+                          cursor: 'pointer',
+                          backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+                          backgroundPosition: 'right 0.5rem center',
+                          backgroundRepeat: 'no-repeat',
+                          backgroundSize: '1.5em 1.5em',
+                          paddingRight: '2.5rem'
+                        }}
+                      >
+                        <option value="">Select employment status</option>
+                        <option value="employed">Employed</option>
+                        <option value="self-employed">Self-Employed</option>
+                        <option value="unemployed">Unemployed</option>
+                        <option value="retired">Retired</option>
+                        <option value="student">Student</option>
+                      </select>
+                    </Flex>
+                    
+                    <Flex direction="column" gap="xs">
+                      <Text variant="body-default-xs" color="neutral-medium">Default Interest Rate (%)</Text>
+                      <Input
+                        id="new-borrower-interest-rate"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max="100"
+                        value={newBorrowerData.default_interest_rate}
+                        onChange={(e) => setNewBorrowerData(prev => ({ ...prev, default_interest_rate: e.target.value }))}
+                        placeholder="Enter default rate"
+                      />
+                    </Flex>
+                  </Flex>
+                </Flex>
+              )}
             </Flex>
           </Card>
 
