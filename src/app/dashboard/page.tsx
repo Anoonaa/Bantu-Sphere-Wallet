@@ -45,9 +45,9 @@ interface QuickAction {
 
 const quickActions: QuickAction[] = [
   { title: 'Multi-Currency Wallet', icon: 'globe', href: '/currencies', color: 'accent-medium', description: '' },
-  { title: 'Transfer Money', icon: 'send', href: '/send', color: 'success-medium', description: '' },
+  { title: 'Send Money', icon: 'send', href: '/send', color: 'success-medium', description: '' },
   { title: 'Add Funds', icon: 'download', href: '/receive', color: 'brand-medium', description: '' },
-  { title: 'Quick Pay', icon: 'qrCode', href: '/qr', color: 'info-medium', description: '' },
+  { title: 'QR Payments', icon: 'qrCode', href: '/qr', color: 'info-medium', description: '' },
   { title: 'Loan Management', icon: 'creditCard', href: '/admin/loans', color: 'warning-medium', description: 'Admin loan system' },
   { title: 'Analytics', icon: 'chart', href: '/analytics', color: 'neutral-medium', description: '' },
   { title: 'Security', icon: 'shield', href: '/security', color: 'danger-medium', description: '' }

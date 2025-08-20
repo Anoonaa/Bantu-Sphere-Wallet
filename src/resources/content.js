@@ -228,6 +228,13 @@ const profile = {
   description: `Manage your account settings and preferences`,
 };
 
+const qr = {
+  path: "/qr",
+  label: "QR Code",
+  title: `QR Code Payments – Bantu Cash`,
+  description: `Generate and scan QR codes for instant payments`,
+};
+
 const blog = {
   path: "/blog",
   label: "Updates",
@@ -297,4 +304,4 @@ const gallery = {
   ],
 };
 
-export { person, social, newsletter, home, about, dashboard, send, receive, history, profile, blog, work, gallery };
+export { person, social, newsletter, home, about, dashboard, send, receive, history, profile, qr, blog, work, gallery };
