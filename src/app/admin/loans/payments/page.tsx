@@ -191,7 +191,14 @@ export default function RecordPaymentPage() {
                   background: 'var(--neutral-background-weak)',
                   color: 'var(--neutral-text-strong)',
                   width: '100%',
-                  textAlign: 'center'
+                  textAlign: 'center',
+                  appearance: 'none',
+                  cursor: 'pointer',
+                  backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+                  backgroundPosition: 'right 0.5rem center',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundSize: '1.5em 1.5em',
+                  paddingRight: '2.5rem'
                 }}
                 required
               >
@@ -268,7 +275,14 @@ export default function RecordPaymentPage() {
                     background: 'var(--neutral-background-weak)',
                     color: 'var(--neutral-text-strong)',
                     width: '100%',
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    appearance: 'none',
+                    cursor: 'pointer',
+                    backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+                    backgroundPosition: 'right 0.5rem center',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundSize: '1.5em 1.5em',
+                    paddingRight: '2.5rem'
                   }}
                 >
                   <option value="">Select payment method</option>

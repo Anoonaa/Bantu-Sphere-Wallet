@@ -128,14 +128,25 @@ export default function AdminLoanDashboard() {
 
       {/* Portfolio Statistics */}
       {stats && (
-        <Grid columns="4" gap="m" fillWidth>
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
+          gap: 'var(--space-m)', 
+          width: '100%' 
+        }}>
           <Card padding="l" style={{ 
             background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
-            border: '1px solid var(--brand-border-medium)'
+            border: '1px solid var(--brand-border-medium)',
+            minWidth: '0',
+            overflow: 'hidden'
           }}>
-            <Flex direction="column" gap="s">
+            <Flex direction="column" gap="s" style={{ minWidth: '0' }}>
               <Text variant="body-default-s" color="neutral-medium">Total Portfolio</Text>
-              <Heading variant="display-strong-m" color="brand-medium">
+              <Heading variant="display-strong-s" color="brand-medium" style={{ 
+                wordBreak: 'break-word',
+                fontSize: 'clamp(1.25rem, 2.5vw, 1.75rem)',
+                lineHeight: '1.2'
+              }}>
                 {formatCurrency(stats.totalPrincipal)}
               </Heading>
               <Text variant="body-default-xs" color="neutral-medium">
@@ -146,11 +157,17 @@ export default function AdminLoanDashboard() {
 
           <Card padding="l" style={{ 
             background: 'linear-gradient(135deg, var(--success-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
-            border: '1px solid var(--success-border-medium)'
+            border: '1px solid var(--success-border-medium)',
+            minWidth: '0',
+            overflow: 'hidden'
           }}>
-            <Flex direction="column" gap="s">
+            <Flex direction="column" gap="s" style={{ minWidth: '0' }}>
               <Text variant="body-default-s" color="neutral-medium">Outstanding</Text>
-              <Heading variant="display-strong-m" color="success-medium">
+              <Heading variant="display-strong-s" color="success-medium" style={{ 
+                wordBreak: 'break-word',
+                fontSize: 'clamp(1.25rem, 2.5vw, 1.75rem)',
+                lineHeight: '1.2'
+              }}>
                 {formatCurrency(stats.totalOutstanding)}
               </Heading>
               <Text variant="body-default-xs" color="neutral-medium">
@@ -161,11 +178,17 @@ export default function AdminLoanDashboard() {
 
           <Card padding="l" style={{ 
             background: 'linear-gradient(135deg, var(--info-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
-            border: '1px solid var(--info-border-medium)'
+            border: '1px solid var(--info-border-medium)',
+            minWidth: '0',
+            overflow: 'hidden'
           }}>
-            <Flex direction="column" gap="s">
+            <Flex direction="column" gap="s" style={{ minWidth: '0' }}>
               <Text variant="body-default-s" color="neutral-medium">Collected</Text>
-              <Heading variant="display-strong-m" color="info-medium">
+              <Heading variant="display-strong-s" color="info-medium" style={{ 
+                wordBreak: 'break-word',
+                fontSize: 'clamp(1.25rem, 2.5vw, 1.75rem)',
+                lineHeight: '1.2'
+              }}>
                 {formatCurrency(stats.totalCollected)}
               </Heading>
               <Text variant="body-default-xs" color="neutral-medium">
@@ -180,13 +203,20 @@ export default function AdminLoanDashboard() {
               'linear-gradient(135deg, var(--neutral-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
             border: stats.overdueLoans > 0 ? 
               '1px solid var(--danger-border-medium)' : 
-              '1px solid var(--neutral-border-medium)'
+              '1px solid var(--neutral-border-medium)',
+            minWidth: '0',
+            overflow: 'hidden'
           }}>
-            <Flex direction="column" gap="s">
+            <Flex direction="column" gap="s" style={{ minWidth: '0' }}>
               <Text variant="body-default-s" color="neutral-medium">Overdue</Text>
               <Heading 
-                variant="display-strong-m" 
+                variant="display-strong-s" 
                 color={stats.overdueLoans > 0 ? "danger-medium" : "neutral-medium"}
+                style={{ 
+                  wordBreak: 'break-word',
+                  fontSize: 'clamp(1.25rem, 2.5vw, 1.75rem)',
+                  lineHeight: '1.2'
+                }}
               >
                 {stats.overdueLoans}
               </Heading>
@@ -195,7 +225,7 @@ export default function AdminLoanDashboard() {
               </Text>
             </Flex>
           </Card>
-        </Grid>
+        </div>
       )}
 
       {/* Quick Actions */}
