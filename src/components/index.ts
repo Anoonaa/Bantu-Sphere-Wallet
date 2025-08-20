@@ -9,3 +9,4 @@ export { ScrollToHash } from "@/components/ScrollToHash";
 export { ThemeToggle } from "@/components/ThemeToggle";
 export { CustomMDX } from "@/components/mdx";
 export { LoginForm } from "@/components/LoginForm";
+export { default as CurrencyConverter } from "@/components/CurrencyConverter";

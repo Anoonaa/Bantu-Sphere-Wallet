@@ -15,6 +15,7 @@ import {
   Row,
   Column 
 } from "@once-ui-system/core";
+import { CurrencyConverter } from "@/components";
 
 interface User {
   id: string;
@@ -242,6 +243,9 @@ export default function Dashboard() {
           </Flex>
         </Card>
       </Grid>
+
+      {/* Currency Converter */}
+      <CurrencyConverter balance={balance} />
 
       {/* Security Settings */}
       <Card padding="xl" fillWidth>
