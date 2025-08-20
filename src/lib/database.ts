@@ -3,6 +3,21 @@ import { createClient } from '@supabase/supabase-js'
 import type { User, Wallet, Transaction, BankAccount, QRPayment } from './supabase'
 import { isDemoAccount, getDemoWallet, updateDemoWalletBalance, 
   recordDemoTransaction, getDemoTransactions } from './demo-utils'
+import { 
+  demoBorrowers, 
+  demoLoans, 
+  demoLoanPayments, 
+  getLoanTypes, 
+  getBorrowerLoans, 
+  getLoanPayments,
+  calculateLoanDetails,
+  generateLoanReference,
+  initializeDemoLoanData,
+  type Borrower,
+  type Loan,
+  type LoanPayment,
+  type LoanType
+} from './loan-utils'
 
 // Supabase configuration with fallbacks
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'your_supabase_project_url';
@@ -568,4 +583,342 @@ function extractRecipientName(description: string, email: string): string {
 
   // Fallback to email username
   return email.split('@')[0];
+}
+
+// ============================================================================
+// LOAN MANAGEMENT FUNCTIONS
+// ============================================================================
+
+// Initialize demo loan data on first load
+let loanDataInitialized = false;
+function ensureLoanDataInitialized() {
+  if (!loanDataInitialized) {
+    initializeDemoLoanData();
+    loanDataInitialized = true;
+  }
+}
+
+/**
+ * Get all borrowers (admin function)
+ */
+export async function getAllBorrowers(): Promise<Borrower[]> {
+  ensureLoanDataInitialized();
+  
+  // For demo mode, return demo borrowers
+  return Object.values(demoBorrowers);
+  
+  // In production, query from database
+  // const { data, error } = await supabaseAdmin
+  //   .from('borrowers')
+  //   .select('*')
+  //   .order('created_at', { ascending: false });
+  // if (error) throw error;
+  // return data || [];
+}
+
+/**
+ * Get borrower by ID
+ */
+export async function getBorrowerById(borrowerId: string): Promise<Borrower | null> {
+  ensureLoanDataInitialized();
+  
+  return demoBorrowers[borrowerId] || null;
+  
+  // In production:
+  // const { data, error } = await supabaseAdmin
+  //   .from('borrowers')
+  //   .select('*')
+  //   .eq('id', borrowerId)
+  //   .single();
+  // if (error) return null;
+  // return data;
+}
+
+/**
+ * Create new borrower
+ */
+export async function createBorrower(borrowerData: Omit<Borrower, 'id' | 'created_at' | 'updated_at'>): Promise<Borrower> {
+  ensureLoanDataInitialized();
+  
+  const borrower: Borrower = {
+    id: `borrower_${Date.now()}`,
+    ...borrowerData,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  };
+  
+  demoBorrowers[borrower.id] = borrower;
+  return borrower;
+  
+  // In production:
+  // const { data, error } = await supabaseAdmin
+  //   .from('borrowers')
+  //   .insert(borrowerData)
+  //   .select()
+  //   .single();
+  // if (error) throw error;
+  // return data;
+}
+
+/**
+ * Get all loans (admin function)
+ */
+export async function getAllLoans(): Promise<(Loan & { borrower: Borrower })[]> {
+  ensureLoanDataInitialized();
+  
+  const loans = Object.values(demoLoans);
+  const loansWithBorrowers = loans.map(loan => ({
+    ...loan,
+    borrower: demoBorrowers[loan.borrower_id]
+  }));
+  
+  return loansWithBorrowers;
+  
+  // In production:
+  // const { data, error } = await supabaseAdmin
+  //   .from('loans')
+  //   .select(`
+  //     *,
+  //     borrower:borrowers(*)
+  //   `)
+  //   .order('created_at', { ascending: false });
+  // if (error) throw error;
+  // return data || [];
+}
+
+/**
+ * Get loans for a specific borrower
+ */
+export async function getLoansForBorrower(borrowerId: string): Promise<Loan[]> {
+  ensureLoanDataInitialized();
+  
+  return getBorrowerLoans(borrowerId);
+  
+  // In production:
+  // const { data, error } = await supabaseAdmin
+  //   .from('loans')
+  //   .select('*')
+  //   .eq('borrower_id', borrowerId)
+  //   .order('created_at', { ascending: false });
+  // if (error) throw error;
+  // return data || [];
+}
+
+/**
+ * Get loans for a user (borrower portal)
+ */
+export async function getLoansForUser(userId: string): Promise<Loan[]> {
+  ensureLoanDataInitialized();
+  
+  // Find borrower by user_id
+  const borrower = Object.values(demoBorrowers).find(b => b.user_id === userId);
+  if (!borrower) return [];
+  
+  return getBorrowerLoans(borrower.id);
+}
+
+/**
+ * Create new loan
+ */
+export async function createLoan(loanData: {
+  borrower_id: string;
+  loan_type_id: string;
+  principal_amount: number;
+  interest_rate: number;
+  term_months: number;
+  purpose: string;
+  collateral_description?: string;
+  admin_notes?: string;
+}): Promise<Loan> {
+  ensureLoanDataInitialized();
+  
+  const loanDetails = calculateLoanDetails(
+    loanData.principal_amount,
+    loanData.interest_rate,
+    loanData.term_months
+  );
+  
+  const loan: Loan = {
+    id: `loan_${Date.now()}`,
+    reference_number: generateLoanReference(),
+    total_interest: loanDetails.totalInterest,
+    total_amount: loanDetails.totalAmount,
+    monthly_payment: loanDetails.monthlyPayment,
+    amount_paid: 0,
+    balance_remaining: loanDetails.totalAmount,
+    status: 'pending',
+    due_date: new Date(Date.now() + (loanData.term_months * 30 * 24 * 60 * 60 * 1000)).toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    ...loanData
+  };
+  
+  demoLoans[loan.id] = loan;
+  return loan;
+  
+  // In production:
+  // const { data, error } = await supabaseAdmin
+  //   .from('loans')
+  //   .insert(loan)
+  //   .select()
+  //   .single();
+  // if (error) throw error;
+  // return data;
+}
+
+/**
+ * Update loan status
+ */
+export async function updateLoanStatus(loanId: string, status: Loan['status'], adminNotes?: string): Promise<Loan> {
+  ensureLoanDataInitialized();
+  
+  const loan = demoLoans[loanId];
+  if (!loan) throw new Error('Loan not found');
+  
+  loan.status = status;
+  loan.updated_at = new Date().toISOString();
+  
+  if (status === 'approved' && !loan.disbursement_date) {
+    loan.disbursement_date = new Date().toISOString();
+    loan.next_payment_date = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  }
+  
+  if (adminNotes) {
+    loan.admin_notes = adminNotes;
+  }
+  
+  return loan;
+  
+  // In production:
+  // const { data, error } = await supabaseAdmin
+  //   .from('loans')
+  //   .update({ status, admin_notes: adminNotes, updated_at: new Date().toISOString() })
+  //   .eq('id', loanId)
+  //   .select()
+  //   .single();
+  // if (error) throw error;
+  // return data;
+}
+
+/**
+ * Record loan payment
+ */
+export async function recordLoanPayment(paymentData: {
+  loan_id: string;
+  payment_amount: number;
+  payment_method: LoanPayment['payment_method'];
+  transaction_id?: string;
+  admin_id?: string;
+  notes?: string;
+}): Promise<{ payment: LoanPayment; updatedLoan: Loan }> {
+  ensureLoanDataInitialized();
+  
+  const loan = demoLoans[paymentData.loan_id];
+  if (!loan) throw new Error('Loan not found');
+  
+  // Create payment record
+  const payment: LoanPayment = {
+    id: `payment_${Date.now()}`,
+    payment_date: new Date().toISOString(),
+    payment_type: 'regular',
+    created_at: new Date().toISOString(),
+    ...paymentData
+  };
+  
+  // Add to payments array
+  if (!demoLoanPayments[loan.id]) {
+    demoLoanPayments[loan.id] = [];
+  }
+  demoLoanPayments[loan.id].push(payment);
+  
+  // Update loan balance
+  loan.amount_paid += paymentData.payment_amount;
+  loan.balance_remaining = Math.max(0, loan.total_amount - loan.amount_paid);
+  loan.updated_at = new Date().toISOString();
+  
+  // Update next payment date
+  if (loan.balance_remaining > 0) {
+    const nextDate = new Date(loan.next_payment_date || Date.now());
+    nextDate.setMonth(nextDate.getMonth() + 1);
+    loan.next_payment_date = nextDate.toISOString();
+  } else {
+    loan.status = 'completed';
+    loan.next_payment_date = undefined;
+  }
+  
+  return { payment, updatedLoan: loan };
+  
+  // In production, this would be a transaction to update both loan and create payment
+}
+
+/**
+ * Get loan payment history
+ */
+export async function getLoanPaymentHistory(loanId: string): Promise<LoanPayment[]> {
+  ensureLoanDataInitialized();
+  
+  return getLoanPayments(loanId);
+  
+  // In production:
+  // const { data, error } = await supabaseAdmin
+  //   .from('loan_payments')
+  //   .select('*')
+  //   .eq('loan_id', loanId)
+  //   .order('payment_date', { ascending: false });
+  // if (error) throw error;
+  // return data || [];
+}
+
+/**
+ * Get loan portfolio statistics (admin dashboard)
+ */
+export async function getLoanPortfolioStats(): Promise<{
+  totalLoans: number;
+  activeLoans: number;
+  totalPrincipal: number;
+  totalOutstanding: number;
+  totalCollected: number;
+  overdueLoans: number;
+  averageInterestRate: number;
+}> {
+  ensureLoanDataInitialized();
+  
+  const loans = Object.values(demoLoans);
+  const activeLoans = loans.filter(l => l.status === 'active');
+  const overdueLoans = loans.filter(l => {
+    if (l.status !== 'active' || !l.next_payment_date) return false;
+    return new Date(l.next_payment_date) < new Date();
+  });
+  
+  const totalPrincipal = loans.reduce((sum, l) => sum + l.principal_amount, 0);
+  const totalOutstanding = activeLoans.reduce((sum, l) => sum + l.balance_remaining, 0);
+  const totalCollected = loans.reduce((sum, l) => sum + l.amount_paid, 0);
+  const averageRate = loans.length > 0 ? 
+    loans.reduce((sum, l) => sum + l.interest_rate, 0) / loans.length : 0;
+  
+  return {
+    totalLoans: loans.length,
+    activeLoans: activeLoans.length,
+    totalPrincipal,
+    totalOutstanding,
+    totalCollected,
+    overdueLoans: overdueLoans.length,
+    averageInterestRate: Math.round(averageRate * 100) / 100
+  };
+}
+
+/**
+ * Get available loan types
+ */
+export async function getAvailableLoanTypes(): Promise<LoanType[]> {
+  return getLoanTypes();
+  
+  // In production:
+  // const { data, error } = await supabaseAdmin
+  //   .from('loan_types')
+  //   .select('*')
+  //   .eq('status', 'active')
+  //   .order('name');
+  // if (error) throw error;
+  // return data || [];
 }
