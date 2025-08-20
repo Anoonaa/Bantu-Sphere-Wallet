@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Flex, Card, Text, Input, Button, Icon, Heading } from '@once-ui-system/core';
+import { Flex, Card, Text, Input, Button, Icon, Heading, Grid } from '@once-ui-system/core';
 
 interface CurrencyRate {
   code: string;
@@ -136,13 +136,13 @@ export default function CurrencyConverter({ balance }: CurrencyConverterProps) {
   };
 
   return (
-    <Card padding="xl" fillWidth style={{ 
+    <Card padding="l" fillWidth style={{ 
       background: 'linear-gradient(135deg, var(--neutral-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
       border: '1px solid var(--neutral-border-medium)'
     }}>
-      <Flex direction="column" gap="m">
+      <Flex direction="column" gap="s">
         <Flex horizontal="between" vertical="center">
-          <Heading variant="heading-strong-m">Currency Converter</Heading>
+          <Heading variant="heading-strong-s">Currency Converter</Heading>
           <Flex horizontal="center" vertical="center" gap="xs">
             <Button
               variant="tertiary"
@@ -150,144 +150,144 @@ export default function CurrencyConverter({ balance }: CurrencyConverterProps) {
               prefixIcon="refresh"
               onClick={fetchExchangeRates}
               disabled={loading}
+              style={{ padding: '4px 8px', fontSize: '12px' }}
             >
               {loading ? 'Updating...' : 'Refresh'}
             </Button>
             {lastUpdated && (
               <Text variant="body-default-xs" color="neutral-medium">
-                Updated: {lastUpdated}
+                {lastUpdated}
               </Text>
             )}
           </Flex>
         </Flex>
 
-        <Flex direction="column" gap="l">
-          {/* From Currency */}
-          <Flex direction="column" gap="s">
-            <Text variant="body-default-s" color="neutral-medium">From</Text>
-            <Flex gap="m" vertical="center">
-              <Flex fillWidth>
-                <select
-                  id="from-currency"
-                  value={fromCurrency}
-                  onChange={(e) => setFromCurrency(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--neutral-border-medium)',
-                    background: 'var(--neutral-background-medium)',
-                    color: 'var(--neutral-on-background-strong)',
-                    fontSize: '14px'
-                  }}
-                >
-                  {currencies.map(currency => (
-                    <option key={currency.code} value={currency.code}>
-                      {currency.flag} {currency.code} - {currency.name}
-                    </option>
-                  ))}
-                </select>
-              </Flex>
-              <Flex fillWidth>
-                <Input
-                  id="from-amount"
-                  type="number"
-                  value={amount}
-                  onChange={(e: any) => setAmount(e.target.value)}
-                  placeholder="Enter amount"
-                />
-              </Flex>
+        {/* Compact Conversion Interface */}
+        <Grid columns="3" gap="s" fillWidth style={{ alignItems: 'center' }}>
+          {/* From Currency & Amount */}
+          <Flex direction="column" gap="xs">
+            <Text variant="body-default-xs" color="neutral-medium">From</Text>
+            <Flex direction="column" gap="xs">
+              <select
+                id="from-currency"
+                value={fromCurrency}
+                onChange={(e) => setFromCurrency(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '8px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--neutral-border-medium)',
+                  background: 'var(--neutral-background-medium)',
+                  color: 'var(--neutral-on-background-strong)',
+                  fontSize: '12px'
+                }}
+              >
+                {currencies.map(currency => (
+                  <option key={currency.code} value={currency.code}>
+                    {currency.flag} {currency.code}
+                  </option>
+                ))}
+              </select>
+              <Input
+                id="from-amount"
+                type="number"
+                value={amount}
+                onChange={(e: any) => setAmount(e.target.value)}
+                placeholder="Amount"
+                style={{ 
+                  fontSize: '12px',
+                  padding: '6px 8px',
+                  height: '32px'
+                }}
+              />
             </Flex>
           </Flex>
 
           {/* Swap Button */}
-          <Flex horizontal="center">
+          <Flex horizontal="center" vertical="center" style={{ paddingTop: '16px' }}>
             <Button
               variant="secondary"
               size="s"
-              prefixIcon="swap_vert"
+              prefixIcon="swap_horiz"
               onClick={swapCurrencies}
-              style={{ minWidth: 'auto', padding: '8px' }}
-            >
-              Swap
-            </Button>
+              style={{ 
+                minWidth: 'auto', 
+                padding: '6px',
+                height: '32px',
+                width: '32px'
+              }}
+            />
           </Flex>
 
-          {/* To Currency */}
-          <Flex direction="column" gap="s">
-            <Text variant="body-default-s" color="neutral-medium">To</Text>
-            <Flex gap="m" vertical="center">
-              <Flex fillWidth>
-                <select
-                  id="to-currency"
-                  value={toCurrency}
-                  onChange={(e) => setToCurrency(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--neutral-border-medium)',
-                    background: 'var(--neutral-background-medium)',
-                    color: 'var(--neutral-on-background-strong)',
-                    fontSize: '14px'
-                  }}
-                >
-                  {currencies.map(currency => (
-                    <option key={currency.code} value={currency.code}>
-                      {currency.flag} {currency.code} - {currency.name}
-                    </option>
-                  ))}
-                </select>
-              </Flex>
-              <Flex fillWidth>
-                <Card padding="m" fillWidth style={{ 
-                  background: 'var(--accent-alpha-weak)',
-                  border: '1px solid var(--accent-border-medium)'
-                }}>
-                  <Text variant="heading-strong-m" color="accent-strong">
-                    {exchangeRates[toCurrency]?.flag} {formatCurrency(convertedAmount, toCurrency)}
-                  </Text>
-                </Card>
-              </Flex>
+          {/* To Currency & Result */}
+          <Flex direction="column" gap="xs">
+            <Text variant="body-default-xs" color="neutral-medium">To</Text>
+            <Flex direction="column" gap="xs">
+              <select
+                id="to-currency"
+                value={toCurrency}
+                onChange={(e) => setToCurrency(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '8px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--neutral-border-medium)',
+                  background: 'var(--neutral-background-medium)',
+                  color: 'var(--neutral-on-background-strong)',
+                  fontSize: '12px'
+                }}
+              >
+                {currencies.map(currency => (
+                  <option key={currency.code} value={currency.code}>
+                    {currency.flag} {currency.code}
+                  </option>
+                ))}
+              </select>
+              <Card padding="xs" fillWidth style={{ 
+                background: 'var(--accent-alpha-weak)',
+                border: '1px solid var(--accent-border-medium)',
+                height: '32px',
+                display: 'flex',
+                alignItems: 'center'
+              }}>
+                <Text variant="body-default-s" color="accent-strong" style={{ fontSize: '12px' }}>
+                  {exchangeRates[toCurrency]?.flag} {formatCurrency(convertedAmount, toCurrency)}
+                </Text>
+              </Card>
             </Flex>
           </Flex>
+        </Grid>
 
-          {/* Exchange Rate Info */}
+        {/* Compact Rate Info & Quick Actions */}
+        <Flex horizontal="between" vertical="center" gap="s">
+          {/* Exchange Rate */}
           {exchangeRates[fromCurrency] && exchangeRates[toCurrency] && (
-            <Card padding="m" fillWidth style={{ 
-              background: 'var(--info-alpha-weak)',
-              border: '1px solid var(--info-border-medium)'
-            }}>
-              <Flex horizontal="between" vertical="center">
-                <Text variant="body-default-s" color="info-medium">
-                  1 {fromCurrency} = {(exchangeRates[toCurrency].rate / exchangeRates[fromCurrency].rate).toFixed(4)} {toCurrency}
-                </Text>
-                <Text variant="body-default-xs" color="neutral-medium">
-                  Live rates
-                </Text>
-              </Flex>
-            </Card>
+            <Text variant="body-default-xs" color="info-medium">
+              1 {fromCurrency} = {(exchangeRates[toCurrency].rate / exchangeRates[fromCurrency].rate).toFixed(4)} {toCurrency}
+            </Text>
           )}
 
-          {/* Popular Conversions */}
-          <Flex direction="column" gap="s">
-            <Text variant="body-default-s" color="neutral-medium">Quick Convert Your Balance</Text>
-            <Flex gap="s" wrap={true}>
-              {['EUR', 'GBP', 'CAD', 'KES', 'NGN'].map(currency => (
-                <Button
-                  key={currency}
-                  variant="tertiary"
-                  size="s"
-                  onClick={() => {
-                    setFromCurrency('USD');
-                    setToCurrency(currency);
-                    setAmount(balance.toString());
-                  }}
-                >
-                  {exchangeRates[currency]?.flag} {currency}
-                </Button>
-              ))}
-            </Flex>
+          {/* Quick Convert Buttons */}
+          <Flex gap="xs">
+            {['EUR', 'GBP', 'KES', 'NGN'].map(currency => (
+              <Button
+                key={currency}
+                variant="tertiary"
+                size="s"
+                onClick={() => {
+                  setFromCurrency('USD');
+                  setToCurrency(currency);
+                  setAmount(balance.toString());
+                }}
+                style={{ 
+                  padding: '4px 6px',
+                  fontSize: '10px',
+                  minWidth: 'auto'
+                }}
+              >
+                {exchangeRates[currency]?.flag}
+              </Button>
+            ))}
           </Flex>
         </Flex>
       </Flex>
