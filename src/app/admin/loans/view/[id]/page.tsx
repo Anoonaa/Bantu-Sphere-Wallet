@@ -12,7 +12,6 @@ import {
   Icon,
   Input,
   Textarea,
-  Select,
   Grid
 } from "@once-ui-system/core";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
@@ -431,23 +430,32 @@ export default function LoanDetailPage() {
                   placeholder="e.g., 5.5"
                   style={{ textAlign: 'center' }}
                 />
-                <Select
-                  id="status"
-                  label="Status"
-                  value={editLoanData.status}
+                <Text variant="body-default-s" color="neutral-medium">Status</Text>
+                <select 
+                  value={editLoanData.status} 
                   onChange={(e) => setEditLoanData({...editLoanData, status: e.target.value})}
-                  options={[
-                    { value: 'pending', label: 'Pending' },
-                    { value: 'active', label: 'Active' },
-                    { value: 'completed', label: 'Completed' },
-                    { value: 'defaulted', label: 'Defaulted' }
-                  ]}
+                  style={{
+                    padding: '0.75rem',
+                    border: '1px solid var(--neutral-border-medium)',
+                    borderRadius: 'var(--radius-s)',
+                    background: 'var(--neutral-background-weak)',
+                    color: 'var(--neutral-text-strong)',
+                    width: '100%',
+                    textAlign: 'center',
+                    appearance: 'none',
+                    cursor: 'pointer',
+                    backgroundImage: `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e")`,
+                    backgroundPosition: 'right 0.5rem center',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundSize: '1.5em 1.5em',
+                    paddingRight: '2.5rem'
+                  }}
                 >
                   <option value="pending">Pending</option>
                   <option value="active">Active</option>
                   <option value="completed">Completed</option>
                   <option value="defaulted">Defaulted</option>
-                </Select>
+                </select>
                 <Textarea
                   id="notes"
                   label="Notes"
@@ -677,23 +685,32 @@ export default function LoanDetailPage() {
               placeholder="0.00"
               style={{ textAlign: 'center' }}
             />
-            <Select
-              id="fee-type"
-              label="Fee Type"
-              value={feeData.type}
+            <Text variant="body-default-s" color="neutral-medium">Fee Type</Text>
+            <select 
+              value={feeData.type} 
               onChange={(e) => setFeeData({...feeData, type: e.target.value})}
-              options={[
-                { value: 'late_fee', label: 'Late Fee' },
-                { value: 'processing_fee', label: 'Processing Fee' },
-                { value: 'penalty', label: 'Penalty' },
-                { value: 'other', label: 'Other' }
-              ]}
+              style={{
+                padding: '0.75rem',
+                border: '1px solid var(--neutral-border-medium)',
+                borderRadius: 'var(--radius-s)',
+                background: 'var(--neutral-background-weak)',
+                color: 'var(--neutral-text-strong)',
+                width: '100%',
+                textAlign: 'center',
+                appearance: 'none',
+                cursor: 'pointer',
+                backgroundImage: `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e")`,
+                backgroundPosition: 'right 0.5rem center',
+                backgroundRepeat: 'no-repeat',
+                backgroundSize: '1.5em 1.5em',
+                paddingRight: '2.5rem'
+              }}
             >
               <option value="late_fee">Late Fee</option>
               <option value="processing_fee">Processing Fee</option>
               <option value="penalty">Penalty</option>
               <option value="other">Other</option>
-            </Select>
+            </select>
             <Textarea
               id="fee-description"
               label="Description"
@@ -735,23 +752,32 @@ export default function LoanDetailPage() {
             <Heading variant="heading-strong-m" style={{ textAlign: 'center' }}>
               Mark Payment Status
             </Heading>
-            <Select
-              id="payment-status"
-              label="Payment Status"
-              value={paymentMarkData.status}
+            <Text variant="body-default-s" color="neutral-medium">Payment Status</Text>
+            <select 
+              value={paymentMarkData.status} 
               onChange={(e) => setPaymentMarkData({...paymentMarkData, status: e.target.value})}
-              options={[
-                { value: 'missed', label: 'Missed Payment' },
-                { value: 'partial', label: 'Partial Payment' },
-                { value: 'late', label: 'Late Payment' },
-                { value: 'on_time', label: 'On Time' }
-              ]}
+              style={{
+                padding: '0.75rem',
+                border: '1px solid var(--neutral-border-medium)',
+                borderRadius: 'var(--radius-s)',
+                background: 'var(--neutral-background-weak)',
+                color: 'var(--neutral-text-strong)',
+                width: '100%',
+                textAlign: 'center',
+                appearance: 'none',
+                cursor: 'pointer',
+                backgroundImage: `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e")`,
+                backgroundPosition: 'right 0.5rem center',
+                backgroundRepeat: 'no-repeat',
+                backgroundSize: '1.5em 1.5em',
+                paddingRight: '2.5rem'
+              }}
             >
               <option value="missed">Missed Payment</option>
               <option value="partial">Partial Payment</option>
               <option value="late">Late Payment</option>
               <option value="on_time">On Time</option>
-            </Select>
+            </select>
             <Input
               id="days-overdue"
               label="Days Overdue"
@@ -802,25 +828,33 @@ export default function LoanDetailPage() {
             <Heading variant="heading-strong-m" style={{ textAlign: 'center' }}>
               Add Admin Note
             </Heading>
-            <Select
-              id="note-type"
-              label="Note Type"
-              value={noteData.note_type}
+            <Text variant="body-default-s" color="neutral-medium">Note Type</Text>
+            <select 
+              value={noteData.note_type} 
               onChange={(e) => setNoteData({...noteData, note_type: e.target.value})}
-              options={[
-                { value: 'general', label: 'General' },
-                { value: 'payment', label: 'Payment' },
-                { value: 'contact', label: 'Contact' },
-                { value: 'collection', label: 'Collection' },
-                { value: 'modification', label: 'Modification' }
-              ]}
+              style={{
+                padding: '0.75rem',
+                border: '1px solid var(--neutral-border-medium)',
+                borderRadius: 'var(--radius-s)',
+                background: 'var(--neutral-background-weak)',
+                color: 'var(--neutral-text-strong)',
+                width: '100%',
+                textAlign: 'center',
+                appearance: 'none',
+                cursor: 'pointer',
+                backgroundImage: `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e")`,
+                backgroundPosition: 'right 0.5rem center',
+                backgroundRepeat: 'no-repeat',
+                backgroundSize: '1.5em 1.5em',
+                paddingRight: '2.5rem'
+              }}
             >
               <option value="general">General</option>
               <option value="payment">Payment</option>
               <option value="contact">Contact</option>
               <option value="collection">Collection</option>
               <option value="modification">Modification</option>
-            </Select>
+            </select>
             <Textarea
               id="note-text"
               label="Note"
