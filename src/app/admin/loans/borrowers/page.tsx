@@ -121,7 +121,7 @@ export default function BorrowersPage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search borrowers by name, email, or phone..."
-            style={{ flex: 1 }}
+            style={{ flex: 1, textAlign: 'center' }}
           />
           <Text variant="body-default-s" color="neutral-medium">
             {filteredBorrowers.length} of {borrowers.length} borrowers

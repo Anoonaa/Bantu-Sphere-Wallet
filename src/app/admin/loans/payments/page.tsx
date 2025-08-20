@@ -254,6 +254,7 @@ export default function RecordPaymentPage() {
                   min="0.01"
                   placeholder="0.00"
                   required
+                  style={{ textAlign: 'center' }}
                 />
 
                 <Select
@@ -281,8 +282,9 @@ export default function RecordPaymentPage() {
                   label="Notes (Optional)"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Additional notes about this payment"
+                  placeholder="Add any notes about this payment..."
                   rows={3}
+                  style={{ textAlign: 'center' }}
                 />
               </Flex>
             </Flex>

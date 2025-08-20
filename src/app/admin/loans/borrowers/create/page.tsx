@@ -6,8 +6,15 @@ import {
   Heading, 
   Text, 
   Button, 
-  Card, 
-  Input,
+  Card,                 <Input
+                  id="idNumber"
+                  label="ID Number"
+                  value={idNumber}
+                  onChange={(e) => setIdNumber(e.target.value)}
+                  placeholder="Enter ID number"
+                  required
+                  style={{ textAlign: 'center' }}
+                />t,
   Select,
   Textarea
 } from "@once-ui-system/core";
@@ -101,7 +108,7 @@ export default function CreateBorrowerPage() {
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="Enter first name"
                     required
-                    style={{ flex: 1 }}
+                    style={{ flex: 1, textAlign: 'center' }}
                   />
                   <Input
                     id="lastName"
@@ -110,7 +117,7 @@ export default function CreateBorrowerPage() {
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="Enter last name"
                     required
-                    style={{ flex: 1 }}
+                    style={{ flex: 1, textAlign: 'center' }}
                   />
                 </Flex>
 
@@ -121,6 +128,7 @@ export default function CreateBorrowerPage() {
                   onChange={(e) => setIdNumber(e.target.value)}
                   placeholder="Enter national ID or passport number"
                   required
+                  style={{ textAlign: 'center' }}
                 />
 
                 <Textarea
@@ -131,6 +139,7 @@ export default function CreateBorrowerPage() {
                   placeholder="Enter full residential address"
                   rows={3}
                   required
+                  style={{ textAlign: 'center' }}
                 />
               </Flex>
             </Flex>
@@ -150,6 +159,7 @@ export default function CreateBorrowerPage() {
                   type="email"
                   placeholder="Enter email address"
                   required
+                  style={{ textAlign: 'center' }}
                 />
 
                 <Input
@@ -160,6 +170,7 @@ export default function CreateBorrowerPage() {
                   type="tel"
                   placeholder="Enter phone number"
                   required
+                  style={{ textAlign: 'center' }}
                 />
               </Flex>
             </Flex>
@@ -198,6 +209,7 @@ export default function CreateBorrowerPage() {
                   step="0.01"
                   min="0"
                   placeholder="0.00"
+                  style={{ textAlign: 'center' }}
                 />
 
                 <Input
@@ -209,6 +221,7 @@ export default function CreateBorrowerPage() {
                   min="300"
                   max="850"
                   placeholder="e.g., 700"
+                  style={{ textAlign: 'center' }}
                 />
 
                 <Input
@@ -221,6 +234,7 @@ export default function CreateBorrowerPage() {
                   min="0"
                   max="100"
                   placeholder="e.g., 30.0"
+                  style={{ textAlign: 'center' }}
                 />
               </Flex>
             </Flex>

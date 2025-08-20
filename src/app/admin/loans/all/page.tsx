@@ -124,7 +124,7 @@ export default function AllLoansPage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by loan reference, borrower name, or email..."
-            style={{ flex: 1, minWidth: '300px' }}
+            style={{ flex: 1, minWidth: '300px', textAlign: 'center' }}
           />
           <Select
             id="status-filter"

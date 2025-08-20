@@ -428,6 +428,8 @@ export default function LoanDetailPage() {
                   onChange={(e) => setEditLoanData({...editLoanData, interest_rate: e.target.value})}
                   type="number"
                   step="0.1"
+                  placeholder="e.g., 5.5"
+                  style={{ textAlign: 'center' }}
                 />
                 <Select
                   id="status"
@@ -452,8 +454,10 @@ export default function LoanDetailPage() {
                   value={editLoanData.notes}
                   onChange={(e) => setEditLoanData({...editLoanData, notes: e.target.value})}
                   rows={3}
+                  placeholder="Add any notes about this loan..."
+                  style={{ textAlign: 'center' }}
                 />
-                <Flex gap="s">
+                <Flex gap="s" style={{ marginTop: '16px' }}>
                   <Button variant="primary" size="s" onClick={handleLoanUpdate}>
                     Save Changes
                   </Button>
@@ -645,9 +649,24 @@ export default function LoanDetailPage() {
       
       {/* Add Fee Modal */}
       {isAddingFee && (
-        <Card padding="xl" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 1000, minWidth: '400px' }}>
+        <Card 
+          padding="xl" 
+          style={{ 
+            position: 'fixed', 
+            top: '50%', 
+            left: '50%', 
+            transform: 'translate(-50%, -50%)', 
+            zIndex: 1000, 
+            minWidth: '400px',
+            maxWidth: '500px',
+            border: '1px solid var(--neutral-border-medium)',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)'
+          }}
+        >
           <Flex direction="column" gap="l">
-            <Heading variant="heading-strong-m">Add Fee/Charge</Heading>
+            <Heading variant="heading-strong-m" style={{ textAlign: 'center' }}>
+              Add Fee/Charge
+            </Heading>
             <Input
               id="fee-amount"
               label="Amount ($)"
@@ -655,6 +674,8 @@ export default function LoanDetailPage() {
               onChange={(e) => setFeeData({...feeData, amount: e.target.value})}
               type="number"
               step="0.01"
+              placeholder="0.00"
+              style={{ textAlign: 'center' }}
             />
             <Select
               id="fee-type"
@@ -679,12 +700,14 @@ export default function LoanDetailPage() {
               value={feeData.description}
               onChange={(e) => setFeeData({...feeData, description: e.target.value})}
               rows={3}
+              placeholder="Describe the fee or charge..."
+              style={{ textAlign: 'center' }}
             />
-            <Flex gap="s">
-              <Button variant="primary" onClick={handleAddFee}>
+            <Flex gap="m" style={{ marginTop: '16px' }}>
+              <Button variant="primary" onClick={handleAddFee} fillWidth>
                 Add Fee
               </Button>
-              <Button variant="tertiary" onClick={() => setIsAddingFee(false)}>
+              <Button variant="tertiary" onClick={() => setIsAddingFee(false)} fillWidth>
                 Cancel
               </Button>
             </Flex>
@@ -694,9 +717,24 @@ export default function LoanDetailPage() {
 
       {/* Mark Payment Status Modal */}
       {isMarkingPayment && (
-        <Card padding="xl" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 1000, minWidth: '400px' }}>
+        <Card 
+          padding="xl" 
+          style={{ 
+            position: 'fixed', 
+            top: '50%', 
+            left: '50%', 
+            transform: 'translate(-50%, -50%)', 
+            zIndex: 1000, 
+            minWidth: '400px',
+            maxWidth: '500px',
+            border: '1px solid var(--neutral-border-medium)',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)'
+          }}
+        >
           <Flex direction="column" gap="l">
-            <Heading variant="heading-strong-m">Mark Payment Status</Heading>
+            <Heading variant="heading-strong-m" style={{ textAlign: 'center' }}>
+              Mark Payment Status
+            </Heading>
             <Select
               id="payment-status"
               label="Payment Status"
@@ -720,6 +758,8 @@ export default function LoanDetailPage() {
               value={paymentMarkData.days_overdue}
               onChange={(e) => setPaymentMarkData({...paymentMarkData, days_overdue: e.target.value})}
               type="number"
+              placeholder="0"
+              style={{ textAlign: 'center' }}
             />
             <Textarea
               id="payment-notes"
@@ -727,12 +767,14 @@ export default function LoanDetailPage() {
               value={paymentMarkData.notes}
               onChange={(e) => setPaymentMarkData({...paymentMarkData, notes: e.target.value})}
               rows={3}
+              placeholder="Add notes about this payment status..."
+              style={{ textAlign: 'center' }}
             />
-            <Flex gap="s">
-              <Button variant="primary" onClick={handleMarkPaymentStatus}>
+            <Flex gap="m" style={{ marginTop: '16px' }}>
+              <Button variant="primary" onClick={handleMarkPaymentStatus} fillWidth>
                 Update Status
               </Button>
-              <Button variant="tertiary" onClick={() => setIsMarkingPayment(false)}>
+              <Button variant="tertiary" onClick={() => setIsMarkingPayment(false)} fillWidth>
                 Cancel
               </Button>
             </Flex>
@@ -742,9 +784,24 @@ export default function LoanDetailPage() {
 
       {/* Add Note Modal */}
       {isAddingNote && (
-        <Card padding="xl" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 1000, minWidth: '400px' }}>
+        <Card 
+          padding="xl" 
+          style={{ 
+            position: 'fixed', 
+            top: '50%', 
+            left: '50%', 
+            transform: 'translate(-50%, -50%)', 
+            zIndex: 1000, 
+            minWidth: '400px',
+            maxWidth: '500px',
+            border: '1px solid var(--neutral-border-medium)',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)'
+          }}
+        >
           <Flex direction="column" gap="l">
-            <Heading variant="heading-strong-m">Add Admin Note</Heading>
+            <Heading variant="heading-strong-m" style={{ textAlign: 'center' }}>
+              Add Admin Note
+            </Heading>
             <Select
               id="note-type"
               label="Note Type"
@@ -770,12 +827,14 @@ export default function LoanDetailPage() {
               value={noteData.note_text}
               onChange={(e) => setNoteData({...noteData, note_text: e.target.value})}
               rows={4}
+              placeholder="Enter your admin note here..."
+              style={{ textAlign: 'center' }}
             />
-            <Flex gap="s">
-              <Button variant="primary" onClick={handleAddNote}>
+            <Flex gap="m" style={{ marginTop: '16px' }}>
+              <Button variant="primary" onClick={handleAddNote} fillWidth>
                 Add Note
               </Button>
-              <Button variant="tertiary" onClick={() => setIsAddingNote(false)}>
+              <Button variant="tertiary" onClick={() => setIsAddingNote(false)} fillWidth>
                 Cancel
               </Button>
             </Flex>
@@ -792,8 +851,10 @@ export default function LoanDetailPage() {
             left: 0, 
             right: 0, 
             bottom: 0, 
-            backgroundColor: 'rgba(0,0,0,0.5)', 
-            zIndex: 999 
+            backgroundColor: 'rgba(0, 0, 0, 0.6)', 
+            zIndex: 999,
+            backdropFilter: 'blur(4px)',
+            transition: 'all 0.2s ease'
           }}
           onClick={() => {
             setIsAddingFee(false);

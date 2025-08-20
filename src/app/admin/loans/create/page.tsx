@@ -260,6 +260,7 @@ export default function CreateLoanPage() {
                   min="0"
                   placeholder="0.00"
                   required
+                  style={{ textAlign: 'center' }}
                 />
 
                 <Input
@@ -273,6 +274,7 @@ export default function CreateLoanPage() {
                   max="100"
                   placeholder="30.0"
                   required
+                  style={{ textAlign: 'center' }}
                 />
 
                 <Select
@@ -305,6 +307,7 @@ export default function CreateLoanPage() {
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
                   placeholder="e.g., Emergency expenses, Business expansion"
+                  style={{ textAlign: 'center' }}
                 />
 
                 <Textarea
@@ -314,6 +317,7 @@ export default function CreateLoanPage() {
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Additional notes about this loan"
                   rows={3}
+                  style={{ textAlign: 'center' }}
                 />
               </Flex>
             </Flex>
