@@ -9,8 +9,12 @@ import {
   Card, 
   Badge,
   Spinner,
-  Icon
+  Icon,
+  Input,
+  Grid
 } from "@once-ui-system/core";
+import CardForm from "../../../components/CardForm";
+import { CardData } from "../../../types";
 
 interface Loan {
   id: string;
@@ -32,6 +36,12 @@ export default function BorrowerPortalPage() {
   const [loans, setLoans] = useState<Loan[]>([]);
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState("");
+  
+  // Payment states
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [selectedLoan, setSelectedLoan] = useState<Loan | null>(null);
+  const [paymentAmount, setPaymentAmount] = useState("");
+  const [paymentLoading, setPaymentLoading] = useState(false);
 
   useEffect(() => {
     // Get user email from localStorage (in a real app, this would come from auth)
@@ -53,6 +63,69 @@ export default function BorrowerPortalPage() {
       console.error('Error fetching borrower loans:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePaymentClick = (loan: Loan) => {
+    setSelectedLoan(loan);
+    setPaymentAmount("");
+    setShowPaymentModal(true);
+  };
+
+  const handlePaymentSubmit = async (cardData: CardData) => {
+    if (!selectedLoan || !paymentAmount) {
+      alert('Please enter a payment amount');
+      return;
+    }
+
+    const amount = parseFloat(paymentAmount);
+    if (isNaN(amount) || amount <= 0) {
+      alert('Please enter a valid payment amount');
+      return;
+    }
+
+    if (amount > selectedLoan.balance_remaining) {
+      if (!confirm(`Payment amount exceeds remaining balance by $${(amount - selectedLoan.balance_remaining).toFixed(2)}. Continue?`)) {
+        return;
+      }
+    }
+
+    setPaymentLoading(true);
+
+    try {
+      // Simulate payment processing
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // In a real app, this would call a payment API
+      const response = await fetch('/api/borrower/payments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          loan_id: selectedLoan.id,
+          payment_amount: amount,
+          payment_method: 'card',
+          card_data: cardData
+        }),
+      });
+
+      if (response.ok) {
+        alert(`✅ Successfully paid $${amount.toFixed(2)} towards your loan!`);
+        setShowPaymentModal(false);
+        setSelectedLoan(null);
+        setPaymentAmount("");
+        // Refresh loans data
+        fetchBorrowerLoans(userEmail);
+      } else {
+        const error = await response.json();
+        alert(`❌ Payment failed: ${error.message}`);
+      }
+    } catch (error: any) {
+      alert(`❌ ${error.message || 'Payment failed. Please try again.'}`);
+    } finally {
+      setPaymentLoading(false);
     }
   };
 
@@ -283,6 +356,26 @@ export default function BorrowerPortalPage() {
                     </Text>
                   </Flex>
                 )}
+
+                {/* Payment Actions */}
+                <Flex gap="m">
+                  {loan.status === 'active' && loan.balance_remaining > 0 && (
+                    <Button 
+                      variant="primary" 
+                      size="s"
+                      onClick={() => handlePaymentClick(loan)}
+                    >
+                      Make Payment
+                    </Button>
+                  )}
+                  <Button 
+                    href={`/borrower/loans/${loan.id}`}
+                    variant="tertiary" 
+                    size="s"
+                  >
+                    View Details
+                  </Button>
+                </Flex>
               </Flex>
             </Card>
           ))
@@ -318,6 +411,158 @@ export default function BorrowerPortalPage() {
           </Flex>
         </Flex>
       </Card>
+
+      {/* Payment Modal */}
+      {showPaymentModal && selectedLoan && (
+        <>
+          {/* Modal Backdrop */}
+          <div 
+            style={{ 
+              position: 'fixed', 
+              top: 0, 
+              left: 0, 
+              right: 0, 
+              bottom: 0, 
+              backgroundColor: 'rgba(0, 0, 0, 0.6)', 
+              zIndex: 999,
+              backdropFilter: 'blur(4px)',
+              transition: 'all 0.2s ease'
+            }}
+            onClick={() => setShowPaymentModal(false)}
+          />
+          
+          {/* Payment Modal */}
+          <div
+            style={{
+              position: 'fixed',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              zIndex: 1000,
+              width: '90%',
+              maxWidth: '900px',
+              maxHeight: '90vh',
+              overflow: 'auto'
+            }}
+          >
+            <Flex fillWidth paddingX="m" paddingY="xl" direction="column" gap="xl">
+              <Flex fillWidth horizontal="between" vertical="center">
+                <Heading variant="display-strong-s">
+                  Pay Loan: {selectedLoan.reference_number}
+                </Heading>
+                <Button onClick={() => setShowPaymentModal(false)} variant="secondary">
+                  Cancel
+                </Button>
+              </Flex>
+
+              <Grid columns="2" gap="xl" fillWidth>
+                {/* Loan Summary */}
+                <Card padding="xl" style={{ 
+                  background: 'linear-gradient(135deg, var(--brand-alpha-weak) 0%, var(--accent-alpha-weak) 100%)',
+                  border: '1px solid var(--brand-border-medium)'
+                }}>
+                  <Flex direction="column" gap="l">
+                    <Heading variant="heading-strong-m">Loan Summary</Heading>
+                    
+                    <Flex direction="column" gap="m">
+                      <Flex horizontal="between">
+                        <Text variant="body-default-s" color="neutral-medium">Outstanding Balance</Text>
+                        <Text variant="body-strong-m" color="brand-medium">
+                          {formatCurrency(selectedLoan.balance_remaining)}
+                        </Text>
+                      </Flex>
+                      
+                      <Flex horizontal="between">
+                        <Text variant="body-default-s" color="neutral-medium">Total Amount</Text>
+                        <Text variant="body-default-s">
+                          {formatCurrency(selectedLoan.total_amount)}
+                        </Text>
+                      </Flex>
+                      
+                      <Flex horizontal="between">
+                        <Text variant="body-default-s" color="neutral-medium">Amount Paid</Text>
+                        <Text variant="body-default-s" color="success-medium">
+                          {formatCurrency(selectedLoan.amount_paid)}
+                        </Text>
+                      </Flex>
+
+                      <Flex horizontal="between">
+                        <Text variant="body-default-s" color="neutral-medium">Interest Rate</Text>
+                        <Text variant="body-default-s">
+                          {selectedLoan.interest_rate}%
+                        </Text>
+                      </Flex>
+                    </Flex>
+
+                    <Flex direction="column" gap="m">
+                      <Text variant="body-default-s" color="neutral-medium">Payment Amount</Text>
+                      <Input
+                        id="payment-amount"
+                        type="number"
+                        placeholder="Enter amount"
+                        value={paymentAmount}
+                        onChange={(e) => setPaymentAmount(e.target.value)}
+                        min="0.01"
+                        max={selectedLoan.balance_remaining.toString()}
+                        step="0.01"
+                        style={{ 
+                          height: '48px', 
+                          fontSize: '1.1rem',
+                          textAlign: 'center'
+                        }}
+                      />
+                      <Text variant="body-default-xs" color="neutral-medium">
+                        Maximum: {formatCurrency(selectedLoan.balance_remaining)}
+                      </Text>
+                    </Flex>
+
+                    {paymentAmount && parseFloat(paymentAmount) > 0 && (
+                      <Flex direction="column" gap="xs" style={{
+                        padding: '12px',
+                        background: 'var(--success-alpha-weak)',
+                        borderRadius: '8px',
+                        border: '1px solid var(--success-border-weak)'
+                      }}>
+                        <Text variant="body-strong-s" color="success-medium">
+                          Payment Preview
+                        </Text>
+                        <Flex horizontal="between">
+                          <Text variant="body-default-s">Payment Amount:</Text>
+                          <Text variant="body-strong-s" color="success-medium">
+                            {formatCurrency(parseFloat(paymentAmount))}
+                          </Text>
+                        </Flex>
+                        <Flex horizontal="between">
+                          <Text variant="body-default-s">Remaining Balance:</Text>
+                          <Text variant="body-strong-s">
+                            {formatCurrency(Math.max(0, selectedLoan.balance_remaining - parseFloat(paymentAmount)))}
+                          </Text>
+                        </Flex>
+                      </Flex>
+                    )}
+                  </Flex>
+                </Card>
+
+                {/* Payment Form */}
+                <Card padding="xl">
+                  <Flex direction="column" gap="l">
+                    <Heading variant="heading-strong-m">Payment Method</Heading>
+                    <Text variant="body-default-s" color="neutral-medium">
+                      Enter your payment details to complete the transaction
+                    </Text>
+                    <CardForm 
+                      onSubmit={handlePaymentSubmit}
+                      loading={paymentLoading}
+                      amount={paymentAmount}
+                      showTestCards={true}
+                    />
+                  </Flex>
+                </Card>
+              </Grid>
+            </Flex>
+          </div>
+        </>
+      )}
     </Flex>
   );
 }

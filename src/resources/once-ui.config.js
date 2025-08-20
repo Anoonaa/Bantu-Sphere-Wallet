@@ -35,6 +35,7 @@ const routes = {
   "/admin/loans/view": true, // Individual loan views
   "/borrower": true, // Borrower portal
   "/borrower/loans": true,
+  "/borrower/loans/[id]": true, // Individual loan views for borrowers
 };
 
 const display = {
