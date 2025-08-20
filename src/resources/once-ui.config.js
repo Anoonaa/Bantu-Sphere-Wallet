@@ -24,6 +24,16 @@ const routes = {
   "/savings": true,
   "/security": true,
   "/settings": true,
+  "/admin": true, // Admin dashboard
+  "/admin/loans": true, // Loan management
+  "/admin/loans/create": true,
+  "/admin/loans/payments": true,
+  "/admin/loans/borrowers": true,
+  "/admin/loans/borrowers/create": true,
+  "/admin/loans/all": true,
+  "/admin/loans/view": true,
+  "/borrower": true, // Borrower portal
+  "/borrower/loans": true,
 };
 
 const display = {
